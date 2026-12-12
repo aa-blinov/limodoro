@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T00:00:00+05:00",
+  "title": "Design System: Limodoro",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#13171f",
+        "tonalRamp": ["#0e1116", "#13171f", "#181c25", "#202632", "#2a3140", "#3a4354", "#8a93a4", "#c2c7d0"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#181c25",
+        "tonalRamp": ["#13171f", "#181c25", "#1a1f28", "#202632", "#2a3140", "#3a4354", "#8a93a4", "#c2c7d0"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#c2c7d0",
+        "tonalRamp": ["#30343b", "#4c525d", "#656a75", "#8a93a4", "#a9b1c0", "#c2c7d0", "#d9dee6", "#e9ecef"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#8a93a4",
+        "tonalRamp": ["#30343b", "#4c525d", "#656a75", "#8a93a4", "#a9b1c0", "#c2c7d0", "#d9dee6", "#e9ecef"]
+      },
+      "accent": {
+        "role": "accent",
+        "displayName": "Lime",
+        "canonical": "#95d600",
+        "tonalRamp": ["#263600", "#3c5200", "#556f00", "#6f8f00", "#84b000", "#95d600", "#adf21f", "#c8ff5e"]
+      },
+      "accent-light": {
+        "role": "accent",
+        "displayName": "Lime on Light",
+        "canonical": "#4e7000",
+        "tonalRamp": ["#2a3d00", "#4e7000", "#668f00", "#7fae00", "#95d600", "#b9f24d", "#d4ff8a", "#ecffcc"]
+      }
+    },
+    "typographyMeta": {
+      "ui": {
+        "family": "JetBrains Mono Variable",
+        "fallback": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "weights": [400, 500, 700, 800],
+        "usage": "interface, numerals, the timer display"
+      },
+      "reading": {
+        "family": "Literata Variable",
+        "fallback": "Georgia, serif",
+        "weights": [200, 400, 700, 900],
+        "usage": "onboarding and long-form explanations"
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 12px 40px rgba(0, 0, 0, .35)",
+        "usage": "sheets and dialogs above the scrim"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2, 0, 0, 1)",
+        "usage": "theme reveal, sheet and dialog transitions"
+      },
+      {
+        "name": "quick",
+        "value": "200ms",
+        "usage": "toggles, thumb and switch movement"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "minWidth": "0px",
+        "appWidth": "680px"
+      },
+      {
+        "name": "wide",
+        "minWidth": "720px",
+        "appWidth": "680px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ring",
+      "role": "primary progress display",
+      "notes": "SVG arc with 60 minute ticks and a draggable dot; sets the current session only"
+    },
+    {
+      "name": "Primary button",
+      "role": "main action",
+      "notes": "lime fill, dark ink, full width in its column"
+    },
+    {
+      "name": "Ghost button",
+      "role": "secondary action",
+      "notes": "transparent, 1 px border, muted ink"
+    },
+    {
+      "name": "Stepper",
+      "role": "numeric setting",
+      "notes": "two 44 px buttons around a monospaced value"
+    },
+    {
+      "name": "Switch",
+      "role": "boolean setting",
+      "notes": "52 by 32 px track, 16 px thumb, accent when on"
+    },
+    {
+      "name": "Game tile",
+      "role": "game entry",
+      "notes": "bordered card with icon, title and info affordance"
+    }
+  ],
+  "narrative": {
+    "northStar": "a quiet instrument",
+    "overview": "A near-black field, one lime accent, and type that carries the interface. The timer is the largest object on the screen; everything else waits until it is needed.",
+    "keyCharacteristics": [
+      "dark surfaces one step apart, separated by 1 px borders",
+      "one accent per screen",
+      "monospaced numerals that do not shift",
+      "small radii and no decorative gradients"
+    ],
+    "rules": [
+      "the timer dominates the main screen",
+      "every target is at least 44 dp",
+      "state is written in words as well as colour"
+    ],
+    "dos": [
+      "keep borders thin and radii small",
+      "let the ring be the only circular shape",
+      "bundle fonts so the app renders offline"
+    ],
+    "donts": [
+      "no second accent for emphasis",
+      "no gradients as decoration",
+      "no emoji in the interface or the documents"
+    ]
+  }
+}

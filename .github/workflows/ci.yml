@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: yarn
+
+      - name: Install
+        run: yarn install --frozen-lockfile
+
+      - name: Test the core
+        run: yarn test
+
+      - name: Smoke-test the games
+        run: yarn test:games
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Build the APK
+        run: |
+          export PATH="$ANDROID_HOME/build-tools/34.0.0:$PATH"
+          SKIP_SIGN=1 sh scripts/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: limodoro-apk
+          path: build/Pomodoro-unsigned.apk
+          if-no-files-found: error
