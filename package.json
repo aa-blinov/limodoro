@@ -12,6 +12,6 @@
     "build": "sh scripts/build.sh"
   },
   "devDependencies": {
-    "jsdom": "^20.0.3"
+    "jsdom": "^31.0.1"
   }
 }
