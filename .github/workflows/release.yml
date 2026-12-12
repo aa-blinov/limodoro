@@ -13,7 +13,7 @@ jobs:
     name: Release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -30,7 +30,7 @@ jobs:
               ;;
           esac
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
         run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
@@ -43,7 +43,7 @@ jobs:
           export PATH="$ANDROID_HOME/build-tools/34.0.0:$PATH"
           sh scripts/build.sh
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           files: build/Pomodoro*.apk
