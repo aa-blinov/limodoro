@@ -16,7 +16,7 @@ Build it yourself:
 sh scripts/build.sh
 ```
 
-You need an Android SDK with build-tools 29+ and platform-34. The script finds it
+You need JDK 17 and an Android SDK with build-tools 29+ and platform-34. The script finds it
 through `ANDROID_HOME` or the default locations and writes the result to
 `build/Pomodoro.apk`.
 

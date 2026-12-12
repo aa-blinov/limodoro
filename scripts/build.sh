@@ -21,7 +21,7 @@ mkdir -p build/classes build/dex
 "$AAPT" package -f -M AndroidManifest.xml -S res -A assets -I "$AJAR" -F build/base.apk
 
 javac -source 8 -target 8 -bootclasspath "$AJAR" -d build/classes \
-    src/cloud/timer/neo/*.java 2>&1 | grep -v "bootstrap class path" || true
+    src/cloud/timer/neo/*.java
 
 "$D8" --lib "$AJAR" --output build/dex $(find build/classes -name '*.class')
 

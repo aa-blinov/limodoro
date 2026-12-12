@@ -35,6 +35,11 @@ jobs:
       - name: Smoke-test the games
         run: yarn test:games
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Install Android SDK packages
         run: |
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"

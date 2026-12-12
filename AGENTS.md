@@ -14,7 +14,7 @@ yarn build               # sh scripts/build.sh -> build/Pomodoro.apk
 SKIP_SIGN=1 sh scripts/build.sh   # unsigned APK, for CI
 ```
 
-Build tools: Android SDK with build-tools 29+ and platform-34. `scripts/build.sh`
+Build tools: JDK 17 and an Android SDK with build-tools 29+ and platform-34. JDK 21 makes d8 8.2.2 crash on the anonymous class in TimerService. `scripts/build.sh`
 looks for them in `ANDROID_HOME` first, then at `/opt/android-platform34` and
 `/opt/android-bt/android-14` on the owner's machine. `aapt`, `javac`, `d8`,
 `zipalign` and `apksigner` must be on `PATH` when the defaults are absent.
