@@ -1,5 +1,5 @@
 const fs=require('fs');const {JSDOM,VirtualConsole}=require('jsdom');
-const dir='/root/work/timer/assets/';
+const dir=require('path').join(__dirname,'..','assets')+'/';
 let html=fs.readFileSync(dir+'index.html','utf8');
 const css=fs.readFileSync(dir+'styles.css','utf8');
 const files={core:'core.js',app:'app.js',games:'games.js',boot:'boot.js'};

@@ -1,58 +1,62 @@
 # Limodoro
 
-Помодоро-таймер для Android в стиле блога [blinov.monster](https://blinov.monster):
-тёмный фон, лаймовый акцент, JetBrains Mono и Literata, а к перерывам — 114
-мини-игр. Работает офлайн, без аккаунта и без сетевых запросов.
+A pomodoro timer for Android in the style of the [blinov.monster](https://blinov.monster)
+blog: dark ground, lime accent, JetBrains Mono and Literata, and 114 small games
+for the breaks. It runs offline, with no account and no network requests.
 
-## Установка
+## Install
 
-Готовый APK лежит в разделе Releases: скачайте последний и установите, разрешив
-установку из неизвестных источников. Пакет `cloud.timer.neo`, поэтому обновления
-ставятся поверх предыдущих версий и сохраняют настройки и статистику.
+The ready APK is on the Releases page: download the latest one and install it,
+allowing installs from unknown sources. The package is `cloud.timer.neo`, so
+updates install over the previous version and keep your settings and statistics.
 
-Собрать самому:
+Build it yourself:
 
 ```sh
 sh scripts/build.sh
 ```
 
-Нужны Android SDK: build-tools 29+ и platform-34. Скрипт ищет их в `ANDROID_HOME`
-или в путях по умолчанию и кладёт результат в `build/Pomodoro.apk`.
+You need an Android SDK with build-tools 29+ and platform-34. The script finds it
+through `ANDROID_HOME` or the default locations and writes the result to
+`build/Pomodoro.apk`.
 
-## Что делает
+## What it does
 
-- **Помодоро** с классическими интервалами: 25 минут фокуса, 5 короткого
-  перерыва, 15 длинного, длинный каждые 4 сессии. Значения меняются в настройках.
-- **Кольцо** с перетаскиванием меняет длительность только текущей сессии и не
-  трогает сохранённые настройки.
-- **Фоновый таймер**: foreground-сервис держит отсчёт при выключенном экране и
-  поднимает будильник вовремя.
-- **Звук и вибрация**: шесть встроенных сигналов, импорт своего файла, тонкая
-  настройка силы тактильного отклика.
-- **Статистика**: сессии и минуты по дням, цель дня, график недели, оценка
-  качества фокуса, экспорт истории.
-- **Оформление**: светлая, тёмная и системная тема, шесть акцентных палитр.
-- **Игры** на отдельной вкладке: логика, реакция, память, аркады и настольные.
+- **Pomodoro** with the classic intervals: 25 minutes of focus, 5 of short rest,
+  15 of long rest, and a long break every four sessions. The values are editable.
+- **A draggable ring** that changes the current session only and never rewrites
+  your saved settings.
+- **A background timer**: a foreground service keeps the countdown alive with the
+  screen off and fires the alarm on time.
+- **Sound and haptics**: six built-in signals, importing your own audio, and an
+  adjustable strength for the tactile feedback.
+- **Statistics**: sessions and minutes by day, a daily goal, a weekly chart, a
+  quality rating, and an export of the history.
+- **Theming**: light, dark and system modes, with six accent palettes.
+- **Games** on their own tab: logic, reaction, memory, arcade and board.
 
-## Разработка
+## Development
 
-Код разделён на чистое ядро, контроллер, игры и инициализацию; подробности и
-границы слоёв — в [docs/architecture.md](docs/architecture.md).
+The code is split into a pure core, a controller, the games and the boot step;
+the layers and their boundaries are described in
+[docs/architecture.md](docs/architecture.md).
 
 ```sh
 yarn install
-yarn test              # юнит-тесты ядра
-yarn test:games    # открывает все 114 игр в jsdom
-yarn build         # собирает APK
+yarn test              # unit tests for the core
+yarn test:games        # opens all 114 games in jsdom
+yarn build             # builds the APK
 ```
 
-Структура: `assets/core.js` (чистые функции без DOM), `assets/app.js` (таймер,
-настройки, темы, аудио, статистика), `assets/games.js` (игры), `assets/boot.js`
-(запуск), `src/cloud/timer/neo/` (WebView и foreground-сервис), `tests/`.
+Layout: `assets/core.js` (pure functions, no DOM), `assets/app.js` (timer,
+settings, themes, audio, statistics), `assets/games.js` (the games),
+`assets/boot.js` (startup), `src/cloud/timer/neo/` (the WebView and the
+foreground service), `tests/`.
 
-Подпись: ключ в репозиторий не входит. Для сборки подписи положите его в
-`keys/keystore.jks` или задайте `SKIP_SIGN=1`, чтобы получить неподписанный APK.
+Signing: the key is not in the repository. Put it in `keys/keystore.jks` to sign
+a build, or set `SKIP_SIGN=1` to get an unsigned APK.
 
-## Лицензия
+## License
 
-Проект распространяется по лицензии [MIT](LICENSE). Copyright (c) Alexander Blinov.
+The project is released under the [MIT license](LICENSE). Copyright (c) Alexander
+Blinov.

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limodoro — a pomodoro timer for Android</title>
+<meta name="description" content="A quiet pomodoro timer for Android in the blinov.monster style, with 114 break games. Offline, no account, no network.">
+<meta property="og:title" content="Limodoro">
+<meta property="og:description" content="A quiet pomodoro timer for Android with 114 break games. Offline.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true"></span>
+      Limodoro
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#build">Build</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+    <a class="header-github" href="https://github.com/aa-blinov/limodoro">GitHub</a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Pomodoro for Android</p>
+      <h1>Focus in blocks.<br>Rest in play.</h1>
+      <p class="lead">
+        A quiet timer in the blinov.monster style: one ring, one lime accent,
+        and a library of 114 small games for the minutes in between. Offline,
+        no account, no network.
+      </p>
+      <div class="actions">
+        <a class="button button-primary" href="https://github.com/aa-blinov/limodoro/releases/latest">Download the APK</a>
+        <a class="button" href="https://github.com/aa-blinov/limodoro">Read the source</a>
+      </div>
+      <p class="note">Android 6.0 and later. Package cloud.timer.neo. Updates install over the previous version.</p>
+    </section>
+
+    <section id="features">
+      <h2>What it does</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Classic intervals</h3>
+          <p>25 minutes of focus, 5 of short rest, 15 of long rest, a long break every fourth session. The values are yours to change.</p>
+        </div>
+        <div class="card">
+          <h3>A ring you can drag</h3>
+          <p>Stretch the current session without rewriting your saved settings. The ring changes one session and nothing else.</p>
+        </div>
+        <div class="card">
+          <h3>Runs with the screen off</h3>
+          <p>A native foreground service owns the countdown. The alarm fires even when the app is in the background.</p>
+        </div>
+        <div class="card">
+          <h3>Sound and touch</h3>
+          <p>Six built-in signals, your own audio file, and haptics you can turn off or soften.</p>
+        </div>
+        <div class="card">
+          <h3>Statistics that stay local</h3>
+          <p>Daily sessions and minutes, a weekly chart, a daily goal and a quality rating. Exported when you ask, never uploaded.</p>
+        </div>
+        <div class="card">
+          <h3>114 games</h3>
+          <p>Logic, reaction, memory, arcade and board games on their own tab. Opening one pauses the timer.</p>
+        </div>
+        <div class="card">
+          <h3>Six accents</h3>
+          <p>Dark, light or system theme, with white, orange, cyan, yellow and violet accents beside the lime.</p>
+        </div>
+        <div class="card">
+          <h3>Your fonts, bundled</h3>
+          <p>JetBrains Mono and Literata ship inside the APK, so the app looks the same offline.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install</h2>
+      <div class="steps">
+        <div class="step">
+          <h3>1. Download</h3>
+          <p>Take the latest APK from the releases page.</p>
+        </div>
+        <div class="step">
+          <h3>2. Allow the source</h3>
+          <p>Android will ask you to allow installs from this source. That is expected for a sideloaded app.</p>
+        </div>
+        <div class="step">
+          <h3>3. Open and start</h3>
+          <p>The first launch walks through the timer in four short steps. Then press start.</p>
+        </div>
+      </div>
+      <p class="note">The signing key is not in the repository, so every public build is signed by the maintainer and updates install over older versions.</p>
+    </section>
+
+    <section id="build">
+      <h2>Build it yourself</h2>
+      <p class="lead">No Gradle. aapt, javac, d8, zipalign and apksigner, wrapped in one script.</p>
+      <pre><code>git clone https://github.com/aa-blinov/limodoro.git
+cd limodoro
+yarn install
+yarn test
+SKIP_SIGN=1 sh scripts/build.sh</code></pre>
+      <p class="note">Needs Node 18 and an Android SDK with build-tools and platform-34. The script finds the SDK through ANDROID_HOME. Without a keystore it produces an unsigned APK.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy</h2>
+      <p class="lead">
+        No network requests, no analytics, no accounts. Settings, statistics and
+        timer state live in the WebView's local storage on your phone and go
+        nowhere else.
+      </p>
+      <p class="note">The full product record is in <a href="https://github.com/aa-blinov/limodoro/blob/main/PRODUCT.md">PRODUCT.md</a>; the design system is in <a href="https://github.com/aa-blinov/limodoro/blob/main/DESIGN.md">DESIGN.md</a>.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>Copyright <span data-year>2026</span> Alexander Blinov. MIT licensed.</span>
+    <span>
+      <a href="https://github.com/aa-blinov/limodoro/blob/main/LICENSE">License</a> ·
+      <a href="https://github.com/aa-blinov/limodoro">Source</a> ·
+      <a href="https://blinov.monster">Blog</a>
+    </span>
+  </div>
+</footer>
+
+<script src="site/site.js"></script>
+</body>
+</html>

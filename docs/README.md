@@ -6,6 +6,7 @@ the code.
 
 | Document | What it covers |
 | --- | --- |
+| [index.html](index.html) | The landing page published on GitHub Pages. |
 | [architecture.md](architecture.md) | The layers, the module table, the data flow, the boundaries, and the decisions that are easy to mistake for accidents. |
 | [screenshots/README.md](screenshots/README.md) | Which screenshots belong here and how they are produced. |
 | [../README.md](../README.md) | The front door: what it does and how to run it. |

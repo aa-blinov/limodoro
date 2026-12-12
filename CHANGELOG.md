@@ -21,6 +21,8 @@ Keep a Changelog format.
   from a CI keystore.
 - Adopted the golden-repo house standard: README order, PRODUCT, DESIGN,
   AGENTS, CHANGELOG, community files, workflows and the docs index.
+- Added a landing page in `docs/` published with GitHub Pages, and wrote the
+  repository documents in English.
 
 ### Fixed
 
