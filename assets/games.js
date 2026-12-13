@@ -7062,11 +7062,11 @@ function showQualityRow() {
     $$('.quality-btn', btns).forEach(function (b) {
       b.addEventListener('click', function () {
         var k = todayStr();
-        var rec = history[k] || { s: 0, m: 0 };
+        var rec = historyMap[k] || { s: 0, m: 0 };
         rec.q = rec.q || [];
         rec.q.push(parseInt(b.dataset.q, 10));
-        history[k] = rec;
-        MonoStore.setJSON(HISTK, history);
+        historyMap[k] = rec;
+        MonoStore.setJSON(HISTK, historyMap);
         renderStats();
         hideQualityRow();
         toast('Оценка сохранена');

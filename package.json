@@ -1,13 +1,13 @@
 {
   "name": "limodoro",
-  "version": "6.16.0",
+  "version": "6.17.0",
   "private": true,
   "description": "Pomodoro timer for Android in the blinov.monster style, with 114 break games.",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "test": "node tests/core.test.js",
+    "test": "node tests/core.test.js && node tests/globals.test.js",
     "test:games": "node tests/smoke-games.js",
     "build": "sh scripts/build.sh"
   },

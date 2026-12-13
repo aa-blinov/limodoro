@@ -35,6 +35,16 @@ through `ANDROID_HOME` or the default locations and writes the result to
 - **Theming**: light, dark and system modes, with six accent palettes.
 - **Games** on their own tab: logic, reaction, memory, arcade and board.
 
+## Screenshots
+
+| Focus, dark | Settings | Games |
+| --- | --- | --- |
+| ![Focus session in the dark theme](docs/screenshots/timer-focus-dark.png) | ![Settings with statistics](docs/screenshots/settings-dark.png) | ![The games tab](docs/screenshots/games-dark.png) |
+
+These are the real app rendered in Chromium at a phone viewport, not
+screenshots from a physical device; the full set, including the light theme, is
+in [docs/screenshots](docs/screenshots).
+
 ## Development
 
 The code is split into a pure core, a controller, the games and the boot step;
@@ -43,7 +53,7 @@ the layers and their boundaries are described in
 
 ```sh
 yarn install
-yarn test              # unit tests for the core
+yarn test              # core logic, plus a check for globals that collide with window
 yarn test:games        # opens all 114 games in jsdom
 yarn build             # builds the APK
 ```

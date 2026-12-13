@@ -289,6 +289,34 @@ h2 {
   color: var(--muted);
 }
 
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--gap-lg);
+  justify-items: center;
+}
+
+.shot {
+  margin: 0;
+  width: 100%;
+  max-width: 240px;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.shot figcaption {
+  margin-top: var(--gap-sm);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 .steps {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

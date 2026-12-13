@@ -107,12 +107,12 @@ function todayStr() {
 }
 if (stats.date !== todayStr()) stats = { date: todayStr(), sessions: 0, minutes: 0 };
 var HISTK = 'pomo.v2.history';
-var history = readJSON(HISTK) || {};
+var historyMap = readJSON(HISTK) || {};
 (function seedHistory() {
   var k = todayStr();
-  if (!history[k] || history[k].s < stats.sessions) {
-    history[k] = { s: stats.sessions, m: stats.minutes };
-    MonoStore.setJSON(HISTK, history);
+  if (!historyMap[k] || historyMap[k].s < stats.sessions) {
+    historyMap[k] = { s: stats.sessions, m: stats.minutes };
+    MonoStore.setJSON(HISTK, historyMap);
   }
 })();
 
@@ -343,11 +343,11 @@ function nativeConsumeAlarm() {
 
 function recordHistory(minutes) {
   var k = todayStr();
-  var rec = history[k] || { s: 0, m: 0 };
+  var rec = historyMap[k] || { s: 0, m: 0 };
   rec.s += 1;
   rec.m += minutes;
-  history[k] = rec;
-  MonoStore.setJSON(HISTK, history);
+  historyMap[k] = rec;
+  MonoStore.setJSON(HISTK, historyMap);
 }
 
 function dateKeyMinus(daysAgo) { return MonoCore.dateKeyMinus(daysAgo, Date.now()); }
@@ -363,7 +363,7 @@ function renderStats() {
     var counts = [];
     for (var i = 6; i >= 0; i--) {
       var k = dateKeyMinus(i);
-      var v = (history[k] && history[k].s) || 0;
+      var v = (historyMap[k] && historyMap[k].s) || 0;
       if (i === 0) v = Math.max(v, stats.sessions);
       counts.push(v);
       if (v > maxS) maxS = v;
@@ -383,12 +383,12 @@ function renderStats() {
   if (wt) {
     var ts = 0, tm = 0;
     for (var q = 6; q >= 0; q--) {
-      var rec2 = history[dateKeyMinus(q)];
+      var rec2 = historyMap[dateKeyMinus(q)];
       if (rec2) { ts += rec2.s || 0; tm += rec2.m || 0; }
     }
     var qs = [];
     for (var qq = 6; qq >= 0; qq--) {
-      var rq = history[dateKeyMinus(qq)];
+      var rq = historyMap[dateKeyMinus(qq)];
       if (rq && rq.q) qs = qs.concat(rq.q);
     }
     var avgQ = qs.length ? (qs.reduce(function (a, b) { return a + b; }, 0) / qs.length).toFixed(1) : null;
@@ -1231,7 +1231,7 @@ $('#exportStats').addEventListener('click', function () {
     settings: settings,
     stats: stats,
     cycle: cycle,
-    history: history
+    history: historyMap
   };
   var text = JSON.stringify(data, null, 2);
   try {

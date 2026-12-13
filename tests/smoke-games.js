@@ -26,6 +26,26 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
       w.closeGame(); await wait(5); opened++;
     }catch(e){ errs.push('open '+id+': '+e.message); }
   }
+  // The quality rating lives in games.js but must write the shared map, not
+  // window.history: touching window.history either throws in a WebView or
+  // saves a fresh record with zeroed sessions, overwriting the day.
+  try {
+    const day=w.todayStr();
+    const seeded={s:3,m:75};
+    w.localStorage.setItem('pomo.v2.history', JSON.stringify({[day]:seeded}));
+    w.historyMap=JSON.parse(JSON.stringify({[day]:seeded}));
+    w.showQualityRow();
+    const btn=d.querySelector('.quality-btn');
+    if(!btn) errs.push('quality row did not render');
+    else {
+      btn.click();
+      const raw=w.localStorage.getItem('pomo.v2.history');
+      const rec=(raw?JSON.parse(raw):{})[day];
+      if(!rec||rec.s!==3||rec.m!==75) errs.push('quality rating overwrote the day: '+JSON.stringify(rec));
+      else if(!Array.isArray(rec.q)||!rec.q.length) errs.push('quality rating was not saved');
+    }
+  } catch(e) { errs.push('quality rating: '+e.message); }
+
   console.log('opened',opened,'/',ids.length,'errors',errs.length);
   errs.slice(0,10).forEach(e=>console.log('ERR',e));
   process.exit(errs.length?1:0);

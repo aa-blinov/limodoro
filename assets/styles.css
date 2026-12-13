@@ -219,7 +219,9 @@ a { color: var(--accent); }
   transition: border-color .2s, color .2s, transform .1s, background .2s;
 }
 .icon-btn:active { transform: scale(.95); }
-.icon-btn:hover { color: var(--accent); border-color: var(--border-strong); }
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover { color: var(--accent); border-color: var(--border-strong); }
+}
 
 /* ============================================================
    Main

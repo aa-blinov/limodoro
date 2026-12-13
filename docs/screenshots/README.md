@@ -1,14 +1,23 @@
 # Screenshots
 
-The README does not embed images yet, because no screenshot has been captured
-from a physical device. This folder is where they will live when they are, so a
-link from the README resolves.
+These are renders of the real app running in Chromium 125 (125.0.6422.26) at a
+412 × 915 viewport with device scale factor 2, using the same HTML, CSS and
+scripts that the APK loads in its WebView. No device was involved and the
+system status bar is not shown.
 
-Intended set, one per state worth showing: the timer idle, a focus session
-running, the settings sheet, the games tab, and the light theme. Capture them at
-a phone's native resolution with the system UI visible, keep them lossless PNG,
-and name them by state (`timer-focus-dark.png`, `games-dark.png`,
-`settings-light.png`) so the README can reference a stable path.
+To reproduce: serve `assets/` locally and run the Playwright capture script used
+for this set, or open the app in Chrome DevTools device mode at the same
+viewport.
 
-Do not add mockups or renders instead: a screenshot that was never on a device
-is the kind of evidence this project avoids claiming.
+| File | State |
+| --- | --- |
+| `timer-focus-dark.png` | A focus session in progress, dark theme, session 4 of 4 |
+| `timer-idle-dark.png` | Idle timer, dark theme |
+| `timer-light.png` | Idle timer, light theme |
+| `timer-after-tap.png` | Light theme after tapping the theme and settings buttons; both stay muted |
+| `settings-dark.png` | Settings sheet with live statistics and intervals |
+| `games-dark.png` | Games tab, all categories |
+| `game-memory-dark.png` | A single game open (memory) |
+
+PNG, lossless, dark and light theme as named. The names describe the state, so
+the README and the site can link to stable paths.
