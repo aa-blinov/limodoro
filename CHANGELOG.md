@@ -9,6 +9,107 @@ Keep a Changelog format.
 
 - Nothing yet.
 
+## 6.19.0 — 2026-12-23
+
+### Added
+
+- Universal offline progress and personal scoreboard system across all 80 games:
+  per-game `plays`, `wins`, `streak`, `bestStreak`, `level`, `best`, 1-3 SVG
+  stars, and Top-5 sorted scoreboards persisted via `MonoStore` under
+  `pomo.v2.gameProgress`.
+- Games tab progress bar (`#gamesProgressBar`), viral hits strip (`#hitsStrip`),
+  star pips and personal bests on tiles, personal Top-5 scoreboard in
+  `gameLobby`/`gameFinish` with new-record badge, and global scoreboard modal
+  (`#scoreboardScrim`, handled in `window.__back()`).
+- Backup export and validated import (`MonoCore.validateBackup`) now preserve
+  `gameProgress` with prototype-pollution filtering and backward compatibility
+  for older backups without game progress.
+- Eight new viral offline games tailored for long flights (72 -> **80 games**):
+  `Блок-Бласт` (`blockblast`), `Слияние` (`suika`), `Сортировка колб`
+  (`watersort`), `Связи` (`connections`), `Поток` (`flow`), `Зип` (`zip`),
+  `Стек` (`stack`), and `Косынка` (`solitaire`).
+- Pure game engines and progress helpers in `assets/core.js`:
+  `sanitizeGameProgress`, `computeGameStars`, `recordGameResult`,
+  `summarizeGameProgress`, `blockBlastCanPlace`, `blockBlastPlace`,
+  `waterSortCanPour`, `waterSortPour`, `waterSortIsSolved`, `ticTacToeBestMove`
+  (minimax), `connect4BestMove` (alpha-beta), and `reversiBestMove`
+  (positional/mobility alpha-beta).
+- Lightweight Web Audio SFX helper (`playGameTone`) gated by `settings.sound`
+  and new Material SVG icons (`water`, `link`, `spark`, `cards`, `undo`,
+  `hint`, `starOutline`).
+
+### Changed
+
+- Replaced all raw arcade animation loops with a delta-time-safe `startLoop`
+  helper (`dt` clamped for 60/120 Hz and background tab resumes) and unified
+  DPR-aware canvas setup across 14 upgraded canvas/sport games (`breakout`,
+  `flappy`, `pong`, `dodge`, `tetris` with ghost/next/hold/wall-kick,
+  `asteroids`, `invaders`, `runner`, 5-hole slingshot `golf`, `basket`, `darts`,
+  `rhythm`, `penalty`, `bowling`).
+- Upgraded board, puzzle, word, card, and classic games (65 of 80 games new or
+  rebuilt): Sudoku pencil notes/highlights/undo/hint, SVG Hangman, dice/card
+  UI upgrades, Reversi hint dots and last-move highlights, stronger AI in
+  Tic-Tac-Toe, Connect 4, Reversi, Checkers, Gomoku, Mancala, and Battleship,
+  plus refreshed `lights`, `p15`, `nonogram`, `mahjong`, `maze`, `remember`,
+  `simon`, `nim`, `tower`, `dots`, `peg`, `frogger`, `pacman`, `order`, and
+  `queens`.
+- Expanded verified offline puzzle and Russian word banks: 25 Connections packs
+  (100 categories, 400 unique Cyrillic words), 18 100%-fill Hamiltonian Flow
+  puzzles, 15 Hamiltonian Zip puzzles, 15 BFS-verified Sokoban levels, 347
+  5-letter Wordle nouns, 16 symmetric `3x3` Crossword squares with clues, 21
+  BFS-verified Ladder chains, 140 Anagram words, 6-category Hangman bank, and 10
+  Word Search packs.
+- Bumped version to `6.19` (`versionCode="49"`, `package.json` `6.19.0`,
+  `assets/index.html` `Limodoro 6.19`).
+- Replaced the 4-button arrow bar with a persistent virtual thumbstick
+  (`.vstick`, `makeStickHtml`/`mountStick`) in Snake, Sokoban, Frogger, Pac-Man,
+  and Maze with smooth direction switching, hold auto-repeat on step-based
+  boards, and retained swipe and keyboard controls.
+
+### Fixed
+
+- Fixed Mancala horizontal overflow on 412 px viewports (`minmax(0, 1fr)` grid
+  columns, compact store width, `min-width: 0` on pits).
+- Fixed typos in Connections word packs (`шёлк`, `маслёнок`) and description
+  copy (`Встроено 25 наборов`).
+- Removed duplicate `startLoop` definition and enforced zero raw
+  `requestAnimationFrame` loops outside `startLoop` and reveal transitions.
+- Fixed Dots & Boxes edge click interception by adding `db-edge` positioning and
+  removing stale `::after` overlay rules and negative `margin-left` offsets.
+- Fixed invisible black SVG tile icons in Mahjong by restoring the `.mah-tile`
+  class and adding a global `.board-cell svg` `fill: currentColor` safeguard.
+- Fixed blank `#tLeft` / `#tRight` buttons in Tetris by adding flex alignment
+  and `.mini-act svg` sizing/fill rules.
+- Fixed `.wordle-grid` missing `grid-template-columns: repeat(5, 1fr)` (was
+  stacking 30 tiles into a single column) and added missing styles for
+  `.wordle-kb`/`.wordle-krow`/`.wordle-key`, Hangman `.hang-kb` (44 px keys),
+  Reaction `.rx-zone`, Stroop `.st-btns`, and Taps `.tp-pad`.
+- Fixed Nonogram drag painting by updating cells in place instead of rebuilding
+  the DOM inside `pointerdown`/`pointerenter`.
+- Added `.chk-dark` alternating checkerboard contrast in Checkers and Queens,
+  `.sudoku-fixed` styling for given Sudoku cells, balanced row wrapping plus
+  move-decrementing undo and pre-solved-tube guard in Water Sort,
+  `touch-action: none` on `#snGrid` in Snake, faster initial obstacle spawn and
+  light-theme score ink in Runner, and explicit `won: true` / `numScore` (plus
+  dynamic `total` share text in `startAim`) across `aim`, `memory`, and
+  `reactsound`.
+
+### Tests
+
+- `yarn test` runs `tests/core.test.js` (190 assertions), `tests/globals.test.js`
+  (349 declarations checked, version 6.19), and `tests/app.test.js` (56
+  assertions including `gameProgress` backup round-trip and `#scoreboardScrim`
+  back navigation).
+- `yarn test:games` verifies all 80 games open, start, record `gameProgress`,
+  render `.lobby-board`, contain zero raw rAF loops, ship expanded puzzle and
+  word banks, and pass playtest regression checks (`mahjong`, `dots`,
+  `watersort`, `.wordle-grid`, required CSS classes;
+  `opened 80 started 80 / 80 errors 0`).
+- Verified all 80 games with real interactive Chromium playtesting at 412x915
+  (taps, swipes, CDP touch drags, puzzle solvers, undo/hint/replay, scoreboard
+  integrity, and visual screenshot review in dark and light themes: `80/80 PASS`,
+  `0 FAIL`, `0` post-close errors, `0` NaN in scoreboard).
+
 ## 6.18.0 — 2026-12-22
 
 ### Added

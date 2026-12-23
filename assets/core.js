@@ -211,7 +211,577 @@
       }
     }
 
-    return { ok: true, settings: settings, stats: stats, cycle: cycle, history: history };
+    return {
+      ok: true,
+      settings: settings,
+      stats: stats,
+      cycle: cycle,
+      history: history,
+      gameProgress: sanitizeGameProgress(data.gameProgress)
+    };
+  }
+
+  var VALID_DIRS = ['high', 'low', 'win'];
+
+  function isSafeGameId(id) {
+    return typeof id === 'string' && id !== '__proto__' && id !== 'constructor' && id !== 'prototype' && /^[a-z0-9_-]{1,32}$/.test(id);
+  }
+
+  function sanitizeBoard(rawBoard, dir) {
+    if (!Array.isArray(rawBoard)) return [];
+    var out = [];
+    for (var i = 0; i < rawBoard.length; i++) {
+      var item = rawBoard[i];
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      if (typeof item.v !== 'number' || !isFinite(item.v)) continue;
+      out.push({
+        v: Math.round(item.v * 100) / 100,
+        label: typeof item.label === 'string' ? item.label.slice(0, 24) : String(item.v),
+        mode: typeof item.mode === 'string' ? item.mode.slice(0, 24) : '',
+        date: isSafeDateKey(item.date) ? item.date : '',
+        won: Boolean(item.won)
+      });
+    }
+    out.sort(function (a, b) {
+      return dir === 'low' ? a.v - b.v : b.v - a.v;
+    });
+    return out.slice(0, 5);
+  }
+
+  function sanitizeGameProgress(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var out = {};
+    var keys = Object.keys(raw);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (!isSafeGameId(k)) continue;
+      var rec = raw[k];
+      if (!rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
+      var dir = VALID_DIRS.indexOf(rec.dir) !== -1 ? rec.dir : 'high';
+      out[k] = {
+        plays: typeof rec.plays === 'number' && isFinite(rec.plays) && rec.plays >= 0 ? Math.floor(rec.plays) : 0,
+        wins: typeof rec.wins === 'number' && isFinite(rec.wins) && rec.wins >= 0 ? Math.floor(rec.wins) : 0,
+        streak: typeof rec.streak === 'number' && isFinite(rec.streak) && rec.streak >= 0 ? Math.floor(rec.streak) : 0,
+        bestStreak: typeof rec.bestStreak === 'number' && isFinite(rec.bestStreak) && rec.bestStreak >= 0 ? Math.floor(rec.bestStreak) : 0,
+        best: typeof rec.best === 'number' && isFinite(rec.best) ? Math.round(rec.best * 100) / 100 : null,
+        unit: typeof rec.unit === 'string' ? rec.unit.slice(0, 16) : '',
+        dir: dir,
+        stars: clamp(typeof rec.stars === 'number' && isFinite(rec.stars) ? Math.floor(rec.stars) : 0, 0, 3),
+        level: typeof rec.level === 'number' && isFinite(rec.level) && rec.level >= 0 ? Math.floor(rec.level) : 0,
+        lastPlayed: isSafeDateKey(rec.lastPlayed) ? rec.lastPlayed : '',
+        board: sanitizeBoard(rec.board, dir)
+      };
+    }
+    return out;
+  }
+
+  function computeGameStars(record, thresholds) {
+    if (!record || !Array.isArray(thresholds) || thresholds.length < 3) return 0;
+    if (typeof record.best !== 'number' || !isFinite(record.best)) return 0;
+    var stars = 0;
+    if (record.dir === 'low') {
+      if (!record.wins || record.wins <= 0) return 0;
+      for (var i = 0; i < 3; i++) {
+        if (record.best <= thresholds[i]) stars++;
+      }
+    } else {
+      for (var j = 0; j < 3; j++) {
+        if (record.best >= thresholds[j]) stars++;
+      }
+    }
+    return stars;
+  }
+
+  function recordGameResult(progressMap, gameId, entry) {
+    var out = {};
+    if (progressMap && typeof progressMap === 'object' && !Array.isArray(progressMap)) {
+      var keys = Object.keys(progressMap);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (!isSafeGameId(k)) continue;
+        var srcRec = progressMap[k];
+        if (!srcRec || typeof srcRec !== 'object') continue;
+        out[k] = {
+          plays: srcRec.plays || 0,
+          wins: srcRec.wins || 0,
+          streak: srcRec.streak || 0,
+          bestStreak: srcRec.bestStreak || 0,
+          best: typeof srcRec.best === 'number' && isFinite(srcRec.best) ? srcRec.best : null,
+          unit: srcRec.unit || '',
+          dir: VALID_DIRS.indexOf(srcRec.dir) !== -1 ? srcRec.dir : 'high',
+          stars: clamp(srcRec.stars || 0, 0, 3),
+          level: srcRec.level || 0,
+          lastPlayed: srcRec.lastPlayed || '',
+          board: Array.isArray(srcRec.board) ? srcRec.board.slice(0, 5) : []
+        };
+      }
+    }
+    if (!isSafeGameId(gameId) || !entry || typeof entry !== 'object') {
+      return { progress: out, record: null, isNewBest: false, prevBest: null, stars: 0 };
+    }
+
+    var dir = VALID_DIRS.indexOf(entry.dir) !== -1 ? entry.dir : 'high';
+    var prev = Object.prototype.hasOwnProperty.call(out, gameId) ? out[gameId] : null;
+    var prevBest = prev && prev.dir === dir && typeof prev.best === 'number' && isFinite(prev.best) ? prev.best : null;
+    var prevBoard = prev && prev.dir === dir && Array.isArray(prev.board) ? prev.board.slice() : [];
+    var won = Boolean(entry.won);
+    var score = typeof entry.score === 'number' && isFinite(entry.score) ? Math.round(entry.score * 100) / 100 : 0;
+    var label = typeof entry.label === 'string' && entry.label ? entry.label.slice(0, 24) : String(score);
+    var mode = typeof entry.mode === 'string' ? entry.mode.slice(0, 24) : '';
+    var unit = typeof entry.unit === 'string' ? entry.unit.slice(0, 16) : (prev ? prev.unit : '');
+    var date = isSafeDateKey(entry.date) ? entry.date : dateKeyMinus(0);
+
+    var plays = (prev ? prev.plays : 0) + 1;
+    var wins = (prev ? prev.wins : 0) + (won ? 1 : 0);
+    var streak = won ? (prev ? prev.streak : 0) + 1 : 0;
+    var bestStreak = Math.max(prev ? prev.bestStreak : 0, streak);
+    var level = Math.max(prev ? prev.level : 0, typeof entry.level === 'number' && isFinite(entry.level) ? Math.floor(entry.level) : 0);
+
+    var best = prevBest;
+    var isNewBest = false;
+    var board = prevBoard;
+
+    if (dir === 'high') {
+      if (score > 0 && (prevBest === null || score > prevBest)) {
+        best = score;
+        isNewBest = true;
+      }
+      if (score > 0 || won || board.length === 0) {
+        board.push({ v: score, label: label, mode: mode, date: date, won: won });
+        board.sort(function (a, b) { return b.v - a.v; });
+        board = board.slice(0, 5);
+      }
+    } else if (dir === 'low') {
+      if (won && score > 0) {
+        if (prevBest === null || score < prevBest) {
+          best = score;
+          isNewBest = true;
+        }
+        board.push({ v: score, label: label, mode: mode, date: date, won: true });
+        board.sort(function (a, b) { return a.v - b.v; });
+        board = board.slice(0, 5);
+      }
+    } else {
+      if (won && (prevBest === null || bestStreak > prevBest)) {
+        best = bestStreak;
+        isNewBest = true;
+      }
+      if (won) {
+        board.push({ v: streak, label: label, mode: mode, date: date, won: true });
+        board.sort(function (a, b) { return b.v - a.v; });
+        board = board.slice(0, 5);
+      }
+    }
+
+    var record = {
+      plays: plays,
+      wins: wins,
+      streak: streak,
+      bestStreak: bestStreak,
+      best: best,
+      unit: unit,
+      dir: dir,
+      stars: prev ? prev.stars : 0,
+      level: level,
+      lastPlayed: date,
+      board: board
+    };
+    var computedStars = computeGameStars(record, entry.starsThresholds);
+    record.stars = Math.max(prev ? prev.stars : 0, computedStars);
+    out[gameId] = record;
+
+    return {
+      progress: out,
+      record: record,
+      isNewBest: isNewBest,
+      prevBest: prevBest,
+      stars: record.stars
+    };
+  }
+
+  function summarizeGameProgress(progressMap, totalGames) {
+    var tg = typeof totalGames === 'number' && totalGames > 0 ? Math.floor(totalGames) : 0;
+    var playedGames = 0, totalPlays = 0, totalWins = 0, totalStars = 0;
+    if (progressMap && typeof progressMap === 'object') {
+      var keys = Object.keys(progressMap);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (!isSafeGameId(k)) continue;
+        var rec = progressMap[k];
+        if (!rec || typeof rec !== 'object') continue;
+        if ((rec.plays || 0) > 0) playedGames++;
+        totalPlays += Math.max(0, Math.floor(rec.plays || 0));
+        totalWins += Math.max(0, Math.floor(rec.wins || 0));
+        totalStars += clamp(Math.floor(rec.stars || 0), 0, 3);
+      }
+    }
+    var maxStars = tg * 3;
+    var masteryPct = maxStars > 0 ? Math.round((totalStars / maxStars) * 100) : 0;
+    return {
+      playedGames: playedGames,
+      totalGames: tg,
+      totalPlays: totalPlays,
+      totalWins: totalWins,
+      totalStars: totalStars,
+      maxStars: maxStars,
+      masteryPct: masteryPct
+    };
+  }
+
+  /* Pure game engine: Block Blast (8x8 grid) */
+  function blockBlastCanPlace(grid, cells, r, c) {
+    if (!Array.isArray(grid) || !Array.isArray(cells) || !cells.length) return false;
+    var H = grid.length, W = grid[0].length;
+    for (var i = 0; i < cells.length; i++) {
+      var rr = r + cells[i][0], cc = c + cells[i][1];
+      if (rr < 0 || cc < 0 || rr >= H || cc >= W) return false;
+      if (grid[rr][cc]) return false;
+    }
+    return true;
+  }
+
+  function blockBlastPlace(grid, cells, r, c, colorVal) {
+    var H = grid.length, W = grid[0].length;
+    var next = [];
+    for (var y = 0; y < H; y++) next.push(grid[y].slice());
+    var fill = colorVal || 1;
+    for (var i = 0; i < cells.length; i++) {
+      next[r + cells[i][0]][c + cells[i][1]] = fill;
+    }
+    var clearedRows = [], clearedCols = [];
+    for (var ry = 0; ry < H; ry++) {
+      var fullR = true;
+      for (var rx = 0; rx < W; rx++) if (!next[ry][rx]) { fullR = false; break; }
+      if (fullR) clearedRows.push(ry);
+    }
+    for (var cx = 0; cx < W; cx++) {
+      var fullC = true;
+      for (var cy = 0; cy < H; cy++) if (!next[cy][cx]) { fullC = false; break; }
+      if (fullC) clearedCols.push(cx);
+    }
+    for (var ri = 0; ri < clearedRows.length; ri++) {
+      var rowIdx = clearedRows[ri];
+      for (var x = 0; x < W; x++) next[rowIdx][x] = 0;
+    }
+    for (var ci = 0; ci < clearedCols.length; ci++) {
+      var colIdx = clearedCols[ci];
+      for (var y2 = 0; y2 < H; y2++) next[y2][colIdx] = 0;
+    }
+    return {
+      grid: next,
+      clearedRows: clearedRows,
+      clearedCols: clearedCols,
+      clearedLines: clearedRows.length + clearedCols.length,
+      placedCount: cells.length
+    };
+  }
+
+  /* Pure game engine: Water Sort */
+  function waterSortCanPour(srcTube, dstTube, cap) {
+    if (!Array.isArray(srcTube) || !Array.isArray(dstTube) || !srcTube.length) return false;
+    if (dstTube.length >= cap) return false;
+    if (!dstTube.length) return true;
+    return srcTube[srcTube.length - 1] === dstTube[dstTube.length - 1];
+  }
+
+  function waterSortPour(srcTube, dstTube, cap) {
+    var src = srcTube.slice();
+    var dst = dstTube.slice();
+    if (!waterSortCanPour(src, dst, cap)) return { src: src, dst: dst, moved: 0 };
+    var top = src[src.length - 1];
+    var moved = 0;
+    while (src.length && src[src.length - 1] === top && dst.length < cap) {
+      dst.push(src.pop());
+      moved++;
+    }
+    return { src: src, dst: dst, moved: moved };
+  }
+
+  function waterSortIsSolved(tubes, cap) {
+    if (!Array.isArray(tubes)) return false;
+    for (var i = 0; i < tubes.length; i++) {
+      var t = tubes[i];
+      if (!t.length) continue;
+      if (t.length !== cap) return false;
+      var c0 = t[0];
+      for (var j = 1; j < t.length; j++) if (t[j] !== c0) return false;
+    }
+    return true;
+  }
+
+  /* Pure AI: Tic-Tac-Toe minimax */
+  var TTT_LINES = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+  ];
+  function tttWinner(b) {
+    for (var i = 0; i < TTT_LINES.length; i++) {
+      var l = TTT_LINES[i];
+      if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) return b[l[0]];
+    }
+    return '';
+  }
+  function ticTacToeBestMove(board, aiMark, humanMark, smartProb) {
+    var b = board.slice();
+    var empties = [];
+    for (var i = 0; i < 9; i++) if (!b[i]) empties.push(i);
+    if (!empties.length) return -1;
+    var prob = smartProb === undefined ? 1 : smartProb;
+    if (prob < 1 && Math.random() > prob) {
+      return empties[Math.floor(Math.random() * empties.length)];
+    }
+    function minimax(isAi, depth) {
+      var w = tttWinner(b);
+      if (w === aiMark) return 10 - depth;
+      if (w === humanMark) return depth - 10;
+      var best = isAi ? -99 : 99;
+      var moved = false;
+      for (var idx = 0; idx < 9; idx++) {
+        if (b[idx]) continue;
+        moved = true;
+        b[idx] = isAi ? aiMark : humanMark;
+        var val = minimax(!isAi, depth + 1);
+        b[idx] = '';
+        if (isAi ? val > best : val < best) best = val;
+      }
+      return moved ? best : 0;
+    }
+    var bestScore = -999, bestMove = empties[0];
+    for (var m = 0; m < empties.length; m++) {
+      var pos = empties[m];
+      b[pos] = aiMark;
+      var sc = minimax(false, 0);
+      b[pos] = '';
+      if (sc > bestScore) { bestScore = sc; bestMove = pos; }
+    }
+    return bestMove;
+  }
+
+  /* Pure AI: Connect-4 alpha-beta minimax */
+  function c4CheckWin(b, rows, cols, mark) {
+    var dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        if (b[r * cols + c] !== mark) continue;
+        for (var d = 0; d < 4; d++) {
+          var dr = dirs[d][0], dc = dirs[d][1], ok = true;
+          for (var k = 1; k < 4; k++) {
+            var nr = r + dr * k, nc = c + dc * k;
+            if (nr < 0 || nc < 0 || nr >= rows || nc >= cols || b[nr * cols + nc] !== mark) { ok = false; break; }
+          }
+          if (ok) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function c4DropRow(b, rows, cols, col) {
+    for (var r = rows - 1; r >= 0; r--) {
+      if (!b[r * cols + col]) return r;
+    }
+    return -1;
+  }
+  function c4ScoreWindow(w, ai, hum) {
+    var ca = 0, ch = 0, ce = 0;
+    for (var i = 0; i < 4; i++) {
+      if (w[i] === ai) ca++;
+      else if (w[i] === hum) ch++;
+      else ce++;
+    }
+    if (ca === 4) return 10000;
+    if (ch === 4) return -10000;
+    if (ca === 3 && ce === 1) return 10;
+    if (ca === 2 && ce === 2) return 3;
+    if (ch === 3 && ce === 1) return -12;
+    if (ch === 2 && ce === 2) return -3;
+    return 0;
+  }
+  function c4Eval(b, rows, cols, ai, hum) {
+    var score = 0;
+    var mid = Math.floor(cols / 2);
+    for (var r = 0; r < rows; r++) {
+      if (b[r * cols + mid] === ai) score += 4;
+    }
+    var r2, c2;
+    for (r2 = 0; r2 < rows; r2++) {
+      for (c2 = 0; c2 <= cols - 4; c2++) {
+        score += c4ScoreWindow([b[r2 * cols + c2], b[r2 * cols + c2 + 1], b[r2 * cols + c2 + 2], b[r2 * cols + c2 + 3]], ai, hum);
+      }
+    }
+    for (c2 = 0; c2 < cols; c2++) {
+      for (r2 = 0; r2 <= rows - 4; r2++) {
+        score += c4ScoreWindow([b[r2 * cols + c2], b[(r2 + 1) * cols + c2], b[(r2 + 2) * cols + c2], b[(r2 + 3) * cols + c2]], ai, hum);
+      }
+    }
+    for (r2 = 0; r2 <= rows - 4; r2++) {
+      for (c2 = 0; c2 <= cols - 4; c2++) {
+        score += c4ScoreWindow([b[r2 * cols + c2], b[(r2 + 1) * cols + c2 + 1], b[(r2 + 2) * cols + c2 + 2], b[(r2 + 3) * cols + c2 + 3]], ai, hum);
+        score += c4ScoreWindow([b[(r2 + 3) * cols + c2], b[(r2 + 2) * cols + c2 + 1], b[(r2 + 1) * cols + c2 + 2], b[r2 * cols + c2 + 3]], ai, hum);
+      }
+    }
+    return score;
+  }
+  function connect4BestMove(board, rows, cols, aiMark, humanMark, depth) {
+    var b = board.slice();
+    var maxD = clamp(depth || 3, 1, 5);
+    var order = [];
+    var mid = Math.floor(cols / 2);
+    order.push(mid);
+    for (var o = 1; o <= mid; o++) {
+      if (mid - o >= 0) order.push(mid - o);
+      if (mid + o < cols) order.push(mid + o);
+    }
+    var valid = order.filter(function (c) { return c4DropRow(b, rows, cols, c) >= 0; });
+    if (!valid.length) return -1;
+
+    // Immediate win or block shortcut
+    for (var i = 0; i < valid.length; i++) {
+      var col = valid[i], r = c4DropRow(b, rows, cols, col);
+      b[r * cols + col] = aiMark;
+      var aiWin = c4CheckWin(b, rows, cols, aiMark);
+      b[r * cols + col] = 0;
+      if (aiWin) return col;
+    }
+    for (var j = 0; j < valid.length; j++) {
+      var col2 = valid[j], r2 = c4DropRow(b, rows, cols, col2);
+      b[r2 * cols + col2] = humanMark;
+      var huWin = c4CheckWin(b, rows, cols, humanMark);
+      b[r2 * cols + col2] = 0;
+      if (huWin) return col2;
+    }
+
+    function ab(d, alpha, beta, maxing) {
+      if (c4CheckWin(b, rows, cols, aiMark)) return 100000 + d;
+      if (c4CheckWin(b, rows, cols, humanMark)) return -100000 - d;
+      var colsOk = [];
+      for (var k = 0; k < order.length; k++) if (c4DropRow(b, rows, cols, order[k]) >= 0) colsOk.push(order[k]);
+      if (!colsOk.length || d === 0) return c4Eval(b, rows, cols, aiMark, humanMark);
+      if (maxing) {
+        var best = -1e9;
+        for (var m = 0; m < colsOk.length; m++) {
+          var cc = colsOk[m], rr = c4DropRow(b, rows, cols, cc);
+          b[rr * cols + cc] = aiMark;
+          var val = ab(d - 1, alpha, beta, false);
+          b[rr * cols + cc] = 0;
+          if (val > best) best = val;
+          if (val > alpha) alpha = val;
+          if (alpha >= beta) break;
+        }
+        return best;
+      } else {
+        var bestMin = 1e9;
+        for (var m2 = 0; m2 < colsOk.length; m2++) {
+          var cc2 = colsOk[m2], rr2 = c4DropRow(b, rows, cols, cc2);
+          b[rr2 * cols + cc2] = humanMark;
+          var val2 = ab(d - 1, alpha, beta, true);
+          b[rr2 * cols + cc2] = 0;
+          if (val2 < bestMin) bestMin = val2;
+          if (val2 < beta) beta = val2;
+          if (alpha >= beta) break;
+        }
+        return bestMin;
+      }
+    }
+
+    var bestCol = valid[0], bestVal = -1e9;
+    for (var vi = 0; vi < valid.length; vi++) {
+      var vc = valid[vi], vr = c4DropRow(b, rows, cols, vc);
+      b[vr * cols + vc] = aiMark;
+      var v = ab(maxD - 1, -1e9, 1e9, false);
+      b[vr * cols + vc] = 0;
+      if (v > bestVal) { bestVal = v; bestCol = vc; }
+    }
+    return bestCol;
+  }
+
+  /* Pure AI: Reversi positional + alpha-beta */
+  var REV_DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+  var REV_W = [
+    120, -25, 20,  5,  5, 20, -25, 120,
+    -25, -45, -5, -5, -5, -5, -45, -25,
+     20,  -5, 15,  3,  3, 15,  -5,  20,
+      5,  -5,  3,  3,  3,  3,  -5,   5,
+      5,  -5,  3,  3,  3,  3,  -5,   5,
+     20,  -5, 15,  3,  3, 15,  -5,  20,
+    -25, -45, -5, -5, -5, -5, -45, -25,
+    120, -25, 20,  5,  5, 20, -25, 120
+  ];
+  function revFlips(b, idx, mark) {
+    if (b[idx]) return [];
+    var opp = mark === 1 ? 2 : 1;
+    var r0 = Math.floor(idx / 8), c0 = idx % 8, all = [];
+    for (var d = 0; d < 8; d++) {
+      var dr = REV_DIRS[d][0], dc = REV_DIRS[d][1];
+      var r = r0 + dr, c = c0 + dc, line = [];
+      while (r >= 0 && r < 8 && c >= 0 && c < 8 && b[r * 8 + c] === opp) {
+        line.push(r * 8 + c);
+        r += dr; c += dc;
+      }
+      if (line.length && r >= 0 && r < 8 && c >= 0 && c < 8 && b[r * 8 + c] === mark) {
+        for (var k = 0; k < line.length; k++) all.push(line[k]);
+      }
+    }
+    return all;
+  }
+  function revMoves(b, mark) {
+    var out = [];
+    for (var i = 0; i < 64; i++) {
+      if (!b[i] && revFlips(b, i, mark).length) out.push(i);
+    }
+    return out;
+  }
+  function revEval(b, ai, hum) {
+    var s = 0, ca = 0, ch = 0;
+    for (var i = 0; i < 64; i++) {
+      if (b[i] === ai) { s += REV_W[i]; ca++; }
+      else if (b[i] === hum) { s -= REV_W[i]; ch++; }
+    }
+    var ma = revMoves(b, ai).length, mh = revMoves(b, hum).length;
+    if (ca + ch >= 54) return (ca - ch) * 20 + s * 0.2;
+    return s + (ma - mh) * 8;
+  }
+  function reversiBestMove(board, aiMark, humanMark, depth) {
+    var b = board.slice();
+    var moves = revMoves(b, aiMark);
+    if (!moves.length) return -1;
+    var maxD = clamp(depth || 2, 1, 3);
+    function ab(state, d, alpha, beta, mark) {
+      var list = revMoves(state, mark);
+      var other = mark === aiMark ? humanMark : aiMark;
+      if (d === 0 || (!list.length && !revMoves(state, other).length)) {
+        return revEval(state, aiMark, humanMark);
+      }
+      if (!list.length) return ab(state, d - 1, alpha, beta, other);
+      var maxing = mark === aiMark;
+      var best = maxing ? -1e9 : 1e9;
+      for (var i = 0; i < list.length; i++) {
+        var mv = list[i], flips = revFlips(state, mv, mark);
+        var next = state.slice();
+        next[mv] = mark;
+        for (var k = 0; k < flips.length; k++) next[flips[k]] = mark;
+        var val = ab(next, d - 1, alpha, beta, other);
+        if (maxing) {
+          if (val > best) best = val;
+          if (val > alpha) alpha = val;
+        } else {
+          if (val < best) best = val;
+          if (val < beta) beta = val;
+        }
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+    var bestMv = moves[0], bestScore = -1e9;
+    for (var i = 0; i < moves.length; i++) {
+      var mv = moves[i], flips = revFlips(b, mv, aiMark);
+      var next = b.slice();
+      next[mv] = aiMark;
+      for (var k = 0; k < flips.length; k++) next[flips[k]] = aiMark;
+      var sc = ab(next, maxD - 1, -1e9, 1e9, humanMark);
+      if (sc > bestScore) { bestScore = sc; bestMv = mv; }
+    }
+    return bestMv;
   }
 
   function wordleFeedback(guess, secret) {
@@ -268,6 +838,18 @@
     mergeHistoryRecord: mergeHistoryRecord,
     computeRestoreOutcome: computeRestoreOutcome,
     validateBackup: validateBackup,
+    sanitizeGameProgress: sanitizeGameProgress,
+    computeGameStars: computeGameStars,
+    recordGameResult: recordGameResult,
+    summarizeGameProgress: summarizeGameProgress,
+    blockBlastCanPlace: blockBlastCanPlace,
+    blockBlastPlace: blockBlastPlace,
+    waterSortCanPour: waterSortCanPour,
+    waterSortPour: waterSortPour,
+    waterSortIsSolved: waterSortIsSolved,
+    ticTacToeBestMove: ticTacToeBestMove,
+    connect4BestMove: connect4BestMove,
+    reversiBestMove: reversiBestMove,
     wordleFeedback: wordleFeedback,
     queensConflicts: queensConflicts,
     VALID_SOUNDS: VALID_SOUNDS

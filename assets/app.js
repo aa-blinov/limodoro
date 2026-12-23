@@ -68,7 +68,14 @@ var ICONS = {
   bomb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 1 21 6.5V15l-5.5 5.5H6.5L1 15V6.5L6.5 1h9zM13 13V6h-2v7h2zm0 4v-2h-2v2h2z"/></svg>',
   circle: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>',
-  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>'
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
+  water: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2h1v14a4 4 0 0 0 8 0V4h1V2H7zm3 2h4v6h-4V4zm0 8h4v6a2 2 0 1 1-4 0v-6z"/></svg>',
+  link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg>',
+  cards: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm0 2v11h10V9H5zm4-6h10a2 2 0 0 1 2 2v11h-2V5H9V3zm1 9l2 2.5-2 2.5-2-2.5 2-2.5z"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>',
+  hint: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>',
+  starOutline: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>'
 };
 
 var DEF = {
@@ -618,6 +625,22 @@ function tone(freq, delay, dur, type, vol) {
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   o.connect(g); g.connect(actx.destination);
   o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function playGameTone(kind, step) {
+  if (!settings || !settings.sound) return;
+  try {
+    ensureAudio();
+    if (!actx) return;
+    var s = Math.max(0, Math.min(12, step || 0));
+    if (kind === 'tap') tone(440 + s * 22, 0, 0.045, 'triangle', 0.05);
+    else if (kind === 'good') { tone(523, 0, 0.08, 'sine', 0.07); tone(659, 0.05, 0.1, 'sine', 0.07); }
+    else if (kind === 'bad') { tone(190, 0, 0.12, 'sawtooth', 0.05); tone(150, 0.08, 0.14, 'sawtooth', 0.04); }
+    else if (kind === 'merge') { var f = 330 * Math.pow(1.09, s); tone(f, 0, 0.1, 'sine', 0.08); tone(f * 1.5, 0.04, 0.1, 'triangle', 0.04); }
+    else if (kind === 'clear') { tone(523, 0, 0.09, 'triangle', 0.07); tone(659, 0.05, 0.09, 'triangle', 0.07); tone(784, 0.1, 0.14, 'sine', 0.08); }
+    else if (kind === 'win') { tone(523, 0, 0.12, 'sine', 0.08); tone(659, 0.09, 0.12, 'sine', 0.08); tone(784, 0.18, 0.22, 'sine', 0.09); }
+    else if (kind === 'record') { tone(523, 0, 0.1, 'triangle', 0.08); tone(659, 0.07, 0.1, 'triangle', 0.08); tone(784, 0.14, 0.12, 'triangle', 0.08); tone(1046, 0.22, 0.28, 'sine', 0.1); }
+    else if (kind === 'over') { tone(330, 0, 0.14, 'sine', 0.06); tone(262, 0.11, 0.18, 'sine', 0.06); tone(196, 0.22, 0.26, 'sine', 0.06); }
+  } catch (e) {}
 }
 function chirp(delay, f1, f2, dur, vol) {
   if (!actx) return;
@@ -1284,7 +1307,8 @@ $('#exportStats').addEventListener('click', function () {
     settings: settings,
     stats: stats,
     cycle: cycle,
-    history: historyMap
+    history: historyMap,
+    gameProgress: MonoStore.getJSON('pomo.v2.gameProgress') || {}
   };
   var text = JSON.stringify(data, null, 2);
   try {
@@ -1318,9 +1342,11 @@ if (importBtn && importFile) {
       var days = Object.keys(res.history).length;
       var totalS = 0;
       Object.keys(res.history).forEach(function (k) { totalS += res.history[k].s || 0; });
+      var gpCount = res.gameProgress ? Object.keys(res.gameProgress).length : 0;
+      var gpNote = gpCount ? ' Игровой прогресс: ' + gpCount + ' ' + plural(gpCount, 'игра', 'игры', 'игр') + '.' : '';
       openDialog(
         'Импортировать копию?',
-        'Будут заменены настройки и история (' + days + ' ' + plural(days, 'день', 'дня', 'дней') + ', ' + totalS + ' ' + plural(totalS, 'сессия', 'сессии', 'сессий') + ').',
+        'Будут заменены настройки и история (' + days + ' ' + plural(days, 'день', 'дня', 'дней') + ', ' + totalS + ' ' + plural(totalS, 'сессия', 'сессии', 'сессий') + ').' + gpNote,
         function () {
           settings = Object.assign({}, DEF, res.settings);
           historyMap = res.history;
@@ -1336,6 +1362,11 @@ if (importBtn && importFile) {
           saveStats();
           saveCycle();
           MonoStore.setJSON(HISTK, historyMap);
+          if (res.gameProgress) {
+            MonoStore.setJSON('pomo.v2.gameProgress', res.gameProgress);
+            if (typeof refreshGamesProgressUI === 'function') refreshGamesProgressUI();
+            if (typeof buildGameGrid === 'function') buildGameGrid();
+          }
           if (!S.running) {
             S.total = msFor(S.phase);
             S.remain = S.total;
@@ -1644,6 +1675,8 @@ window.__back = function () {
   if (isc && !isc.hidden) { if (typeof closeInfo === 'function') closeInfo(); else isc.hidden = true; return true; }
   var dlg = $('#dialogScrim');
   if (dlg && !dlg.hidden) { var c = $('#dlgCancel'); if (c) c.click(); return true; }
+  var sb = $('#scoreboardScrim');
+  if (sb && !sb.hidden) { if (typeof closeScoreboard === 'function') closeScoreboard(); else sb.hidden = true; return true; }
   if (typeof currentGame !== 'undefined' && currentGame && typeof closeGame === 'function') { closeGame(); return true; }
   if (sheet && (sheet.classList.contains('open') || sheet.getAttribute('aria-hidden') === 'false')) { closeSettings(); return true; }
   if (currentTab === 'games') { setTab('timer'); return true; }

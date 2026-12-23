@@ -231,4 +231,207 @@ eq(MonoCore.isValidSoundId('unknown'), false, 'sound unknown');
   });
 }
 
+// recordGameResult, computeGameStars, summarizeGameProgress
+{
+  const p0 = {};
+  const r1 = MonoCore.recordGameResult(p0, 'tetris', {
+    score: 120, label: '120', unit: 'очков', dir: 'high', won: true,
+    mode: 'классика', date: '2026-12-23', starsThresholds: [100, 300, 800]
+  });
+  eq(Object.keys(p0).length, 0, 'recordGameResult does not mutate caller map');
+  eq(r1.isNewBest, true, 'first high score is new best');
+  eq(r1.prevBest, null, 'first prevBest is null');
+  eq(r1.stars, 1, 'score 120 earns 1 star');
+  eq(r1.record.plays, 1, 'plays incremented');
+  eq(r1.record.wins, 1, 'wins incremented');
+  eq(r1.record.streak, 1, 'streak incremented');
+  eq(r1.record.bestStreak, 1, 'bestStreak updated');
+  eq(r1.record.best, 120, 'best saved');
+  eq(r1.record.board.length, 1, 'board has 1 entry');
+
+  const r2 = MonoCore.recordGameResult(r1.progress, 'tetris', {
+    score: 50, label: '50', unit: 'очков', dir: 'high', won: false,
+    mode: 'классика', date: '2026-12-23', starsThresholds: [100, 300, 800]
+  });
+  eq(r2.isNewBest, false, 'lower high score is not new best');
+  eq(r2.record.best, 120, 'best preserved');
+  eq(r2.record.streak, 0, 'loss resets streak');
+  eq(r2.record.bestStreak, 1, 'bestStreak preserved');
+  eq(r2.record.board.map((x) => x.v), [120, 50], 'board sorted desc');
+
+  // Cap Top-5
+  let pm = r2.progress;
+  [200, 400, 900, 150, 500].forEach((sc) => {
+    pm = MonoCore.recordGameResult(pm, 'tetris', {
+      score: sc, label: String(sc), unit: 'очков', dir: 'high', won: true,
+      mode: 'классика', date: '2026-12-23', starsThresholds: [100, 300, 800]
+    }).progress;
+  });
+  eq(pm.tetris.best, 900, 'best updated to 900');
+  eq(pm.tetris.stars, 3, '900 earns 3 stars');
+  eq(pm.tetris.board.map((x) => x.v), [900, 500, 400, 200, 150], 'board capped at top 5 desc');
+
+  // Low-score mode: losses must NOT set a best record!
+  const l1 = MonoCore.recordGameResult({}, 'mines', {
+    score: 0, label: '0', unit: 'с', dir: 'low', won: false,
+    mode: '8×8', date: '2026-12-23', starsThresholds: [90, 45, 25]
+  });
+  eq(l1.isNewBest, false, 'low loss is not new best');
+  eq(l1.record.best, null, 'low loss leaves best null');
+  eq(l1.stars, 0, 'low loss earns 0 stars');
+
+  const l2 = MonoCore.recordGameResult(l1.progress, 'mines', {
+    score: 40, label: '40.0', unit: 'с', dir: 'low', won: true,
+    mode: '8×8', date: '2026-12-23', starsThresholds: [90, 45, 25]
+  });
+  eq(l2.isNewBest, true, 'first low win sets best');
+  eq(l2.record.best, 40, 'low best is 40');
+  eq(l2.stars, 2, 'low 40s earns 2 stars');
+
+  const l3 = MonoCore.recordGameResult(l2.progress, 'mines', {
+    score: 20, label: '20.0', unit: 'с', dir: 'low', won: true,
+    mode: '8×8', date: '2026-12-23', starsThresholds: [90, 45, 25]
+  });
+  eq(l3.isNewBest, true, 'faster low win beats best');
+  eq(l3.prevBest, 40, 'prevBest is 40');
+  eq(l3.stars, 3, 'low 20s earns 3 stars');
+  eq(l3.record.board.map((x) => x.v), [20, 40], 'low board sorted asc wins only');
+
+  // Win/streak mode + level persistence
+  const w1 = MonoCore.recordGameResult({}, 'watersort', {
+    score: 1, label: 'ур. 2', unit: 'побед', dir: 'win', won: true,
+    mode: 'ур. 2', date: '2026-12-23', level: 2, starsThresholds: [1, 3, 5]
+  });
+  const w2 = MonoCore.recordGameResult(w1.progress, 'watersort', {
+    score: 1, label: 'ур. 3', unit: 'побед', dir: 'win', won: true,
+    mode: 'ур. 3', date: '2026-12-23', level: 3, starsThresholds: [1, 3, 5]
+  });
+  eq(w2.record.level, 3, 'level keeps max');
+  eq(w2.record.streak, 2, 'win streak increments');
+  eq(w2.record.bestStreak, 2, 'bestStreak increments');
+  eq(w2.record.best, 2, 'win best stores bestStreak');
+  eq(w2.stars, 1, 'win streak 2 earns 1 star');
+
+  // Prototype pollution guard
+  const pp = MonoCore.recordGameResult({}, '__proto__', {
+    score: 99, label: '99', unit: '', dir: 'high', won: true, mode: '', date: '2026-12-23'
+  });
+  eq(Object.prototype.hasOwnProperty.call(pp.progress, '__proto__'), false, 'recordGameResult rejects __proto__');
+
+  // summarizeGameProgress
+  const merged = Object.assign({}, pm, l3.progress, w2.progress);
+  const sum = MonoCore.summarizeGameProgress(merged, 80);
+  eq(sum.playedGames, 3, 'summary playedGames');
+  eq(sum.totalGames, 80, 'summary totalGames');
+  eq(sum.totalStars, 7, 'summary totalStars (3+3+1)');
+  eq(sum.maxStars, 240, 'summary maxStars');
+  eq(sum.totalPlays, 12, 'summary totalPlays (7+3+2)');
+  eq(sum.totalWins, 10, 'summary totalWins (6+2+2)');
+
+  // validateBackup gameProgress backward compatibility & sanitization
+  const bNoGp = MonoCore.validateBackup({ app: 'Limodoro', settings: {}, stats: {}, history: {} });
+  eq(bNoGp.gameProgress, null, 'backup without gameProgress returns null');
+
+  const gpRaw = {
+    tetris: {
+      plays: 5, wins: 3, streak: 1, bestStreak: 2, best: 450, unit: 'очков', dir: 'high',
+      stars: 9, level: 2.8, lastPlayed: '2026-12-23',
+      board: [
+        { v: 450, label: '450', mode: 'к', date: '2026-12-23', won: true },
+        { v: 300, label: '300', mode: 'к', date: '2026-12-22', won: true },
+        { v: 200, label: '200', mode: 'к', date: '2026-12-22', won: true },
+        { v: 150, label: '150', mode: 'к', date: '2026-12-22', won: true },
+        { v: 100, label: '100', mode: 'к', date: '2026-12-22', won: true },
+        { v: 50, label: '50', mode: 'к', date: '2026-12-22', won: false }
+      ]
+    },
+    'bad id!': { plays: 1, best: 1 }
+  };
+  Object.defineProperty(gpRaw, '__proto__', { value: { plays: 99 }, enumerable: true });
+  const bGp = MonoCore.validateBackup({ app: 'Limodoro', gameProgress: gpRaw });
+  eq(bGp.ok, true, 'backup with gameProgress ok');
+  eq(bGp.gameProgress.tetris.stars, 3, 'backup clamps stars to 3');
+  eq(bGp.gameProgress.tetris.level, 2, 'backup floors level');
+  eq(bGp.gameProgress.tetris.board.length, 5, 'backup caps board to 5');
+  eq('bad id!' in bGp.gameProgress, false, 'backup drops unsafe game id');
+  eq(Object.prototype.hasOwnProperty.call(bGp.gameProgress, '__proto__'), false, 'backup drops __proto__ in gameProgress');
+}
+
+// blockBlastCanPlace & blockBlastPlace
+{
+  const empty = () => Array.from({ length: 8 }, () => new Array(8).fill(0));
+  const g0 = empty();
+  eq(MonoCore.blockBlastCanPlace(g0, [[0, 0], [0, 1]], 0, 6), true, 'bb fits at edge');
+  eq(MonoCore.blockBlastCanPlace(g0, [[0, 0], [0, 1]], 0, 7), false, 'bb out of bounds');
+  const g1 = empty();
+  // Fill row 0 except (0,0) and col 0 except (0,0)
+  for (let i = 1; i < 8; i++) { g1[0][i] = 1; g1[i][0] = 1; }
+  eq(MonoCore.blockBlastCanPlace(g1, [[0, 0]], 0, 1), false, 'bb collision blocked');
+  const pl = MonoCore.blockBlastPlace(g1, [[0, 0]], 0, 0);
+  eq(pl.clearedRows, [0], 'bb cleared row 0');
+  eq(pl.clearedCols, [0], 'bb cleared col 0');
+  eq(pl.clearedLines, 2, 'bb cleared 2 lines simultaneously');
+  eq(pl.placedCount, 1, 'bb placed count 1');
+  eq(pl.grid[0][0], 0, 'bb cleared intersection is empty');
+  eq(g1[0][0], 0, 'bb does not mutate input grid');
+}
+
+// waterSortCanPour, waterSortPour, waterSortIsSolved
+{
+  eq(MonoCore.waterSortCanPour([1, 1], [], 4), true, 'ws pour to empty');
+  eq(MonoCore.waterSortCanPour([], [1], 4), false, 'ws cannot pour empty src');
+  eq(MonoCore.waterSortCanPour([1, 2], [1, 1], 4), false, 'ws cannot pour mismatch');
+  eq(MonoCore.waterSortCanPour([1, 2], [2, 2, 2, 2], 4), false, 'ws cannot pour full');
+  eq(MonoCore.waterSortCanPour([1, 2, 2], [2, 2], 4), true, 'ws can pour match');
+  const p = MonoCore.waterSortPour([3, 2, 2, 2], [2, 2], 4);
+  eq(p.moved, 2, 'ws pours only what fits');
+  eq(p.src, [3, 2], 'ws src remaining');
+  eq(p.dst, [2, 2, 2, 2], 'ws dst filled');
+  eq(MonoCore.waterSortIsSolved([[1, 1, 1, 1], [2, 2, 2, 2], []], 4), true, 'ws solved');
+  eq(MonoCore.waterSortIsSolved([[1, 1, 1], [1], []], 4), false, 'ws partial not solved');
+  eq(MonoCore.waterSortIsSolved([[1, 2, 1, 2], []], 4), false, 'ws mixed not solved');
+}
+
+// ticTacToeBestMove
+{
+  // AI wins immediately at 2
+  eq(MonoCore.ticTacToeBestMove(['O', 'O', '', 'X', 'X', '', '', '', ''], 'O', 'X', 1), 2, 'ttt takes win');
+  // AI blocks human win at 2
+  eq(MonoCore.ticTacToeBestMove(['X', 'X', '', '', 'O', '', '', '', ''], 'O', 'X', 1), 2, 'ttt blocks threat');
+  // Always returns empty legal index
+  const bm = MonoCore.ticTacToeBestMove(['X', '', '', '', '', '', '', '', ''], 'O', 'X', 1);
+  eq(bm, 4, 'ttt optimal response to corner is center');
+}
+
+// connect4BestMove
+{
+  const makeBoard = () => new Array(42).fill(0);
+  // Empty board prefers center col 3
+  eq(MonoCore.connect4BestMove(makeBoard(), 6, 7, 2, 1, 3), 3, 'c4 prefers center');
+  // Immediate AI win in col 3
+  const bWin = makeBoard();
+  bWin[5 * 7 + 0] = 2; bWin[5 * 7 + 1] = 2; bWin[5 * 7 + 2] = 2;
+  eq(MonoCore.connect4BestMove(bWin, 6, 7, 2, 1, 2), 3, 'c4 takes winning col');
+  // Block human immediate win in col 4
+  const bBlk = makeBoard();
+  bBlk[5 * 7 + 1] = 1; bBlk[5 * 7 + 2] = 1; bBlk[5 * 7 + 3] = 1;
+  eq(MonoCore.connect4BestMove(bBlk, 6, 7, 2, 1, 2), 4, 'c4 blocks human threat');
+}
+
+// reversiBestMove
+{
+  const rb = new Array(64).fill(0);
+  rb[3 * 8 + 3] = 2; rb[3 * 8 + 4] = 1;
+  rb[4 * 8 + 3] = 1; rb[4 * 8 + 4] = 2;
+  const mv = MonoCore.reversiBestMove(rb, 2, 1, 2);
+  assert([2 * 8 + 4, 3 * 8 + 5, 4 * 8 + 2, 5 * 8 + 3].indexOf(mv) !== -1, 'reversi opening move legal: ' + mv); passed++;
+  // Corner priority test
+  const rc = new Array(64).fill(0);
+  rc[0 * 8 + 1] = 1; rc[0 * 8 + 2] = 2; // AI can capture corner 0
+  rc[5 * 8 + 5] = 1; rc[5 * 8 + 6] = 2;
+  eq(MonoCore.reversiBestMove(rc, 2, 1, 2), 0, 'reversi grabs corner 0');
+  // No legal moves returns -1
+  eq(MonoCore.reversiBestMove(new Array(64).fill(1), 2, 1, 2), -1, 'reversi returns -1 when stuck');
+}
+
 console.log('CORE TESTS PASSED (' + passed + ' assertions)');

@@ -11,7 +11,7 @@ from the parts that touch one.
 ```
 assets/core.js   pure logic, no DOM, exported for Node tests
 assets/app.js    controller: timer, settings, themes, audio, stats, backup, lazy loader
-assets/games.js  game registry and 72 games (lazy-loaded on Games tab)
+assets/games.js  game registry, progress/scoreboards and 80 games (lazy-loaded on Games tab)
 assets/boot.js   initialisation, loaded last on startup
 assets/index.html markup and eager script tags in order
 assets/styles.css design tokens and styles (including landscape layout)
@@ -21,9 +21,9 @@ src/cloud/timer/neo/TimerService.java  foreground countdown, AlarmManager, chron
 
 | Module | What it is responsible for |
 | --- | --- |
-| `core.js` | Formatting, plurals, clamping, phase transitions, date keys, haptic patterns, ring tick bounds, sound allowlist, history merging, restore outcome, backup validation, Wordle/Queens pure helpers, storage wrapper. |
-| `app.js` | Timer state, settings, themes, audio/ambience, statistics, session rating, backup export/import, lazy game loader, and native bridge glue. |
-| `games.js` | `GAME_DEFS` (72 distinct games), search, filters, recents, lobby mode selectors, grid, and every game implementation. |
+| `core.js` | Formatting, plurals, clamping, phase transitions, date keys, haptic patterns, ring tick bounds, sound allowlist, history merging, restore outcome, backup validation (including `gameProgress`), game progress/stars/scoreboard helpers, Block Blast/Water Sort engines, Tic-Tac-Toe/Connect 4/Reversi minimax AI, Wordle/Queens pure helpers, storage wrapper. |
+| `app.js` | Timer state, settings, themes, audio/ambience, `playGameTone` game SFX, statistics, session rating, backup export/import, lazy game loader, and native bridge glue. |
+| `games.js` | `GAME_DEFS` (80 distinct games), `GAME_SCORE_META`, viral hits strip, progress summary bar, global scoreboard modal, search, filters, recents, lobby mode selectors, `dt`-safe `startLoop`, DPR canvas setup, grid, and every game implementation. |
 | `boot.js` | Calls initialisers after eager modules are defined. |
 | `MainActivity` | Hosts the WebView, tracks foreground state, persists theme bars, handles file chooser and atomic sound import, unifies `USAGE_ALARM` audio, and exposes `NativeBridge`. |
 | `TimerService` | Keeps the countdown accurate with the screen off using `elapsedRealtime()`, `AlarmManager`, a native Notification chronometer (API 24+), `START_STICKY` recovery, live config updates, and timed alarm playback with a stop action. |

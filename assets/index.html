@@ -101,6 +101,13 @@ try {
       <h2>Игры</h2>
       <button class="icon-btn" id="randomGame" aria-label="Случайная игра"></button>
     </div>
+    <div class="games-progress-bar" id="gamesProgressBar">
+      <div class="gp-stats">
+        <span class="gp-line" id="gpSummary">Пройдено 0 / 80</span>
+        <span class="gp-stars" id="gpStars">0 / 240</span>
+      </div>
+      <button class="gp-btn" id="openScoreboard" type="button">Рекорды</button>
+    </div>
     <input type="search" id="gameSearch" class="game-search" placeholder="Поиск игры…" autocomplete="off" spellcheck="false" aria-label="Поиск игры">
     <div class="filter-chips" id="gameFilters" role="group" aria-label="Категория игр">
       <button class="filter-chip on" data-filter="все" aria-pressed="true">все</button>
@@ -109,6 +116,7 @@ try {
       <button class="filter-chip" data-filter="слова" aria-pressed="false">слова</button>
       <button class="filter-chip" data-filter="аркады" aria-pressed="false">аркады</button>
     </div>
+    <div class="hits-strip" id="hitsStrip" hidden aria-label="Хиты в дорогу"></div>
     <div class="recent-games" id="recentGames" hidden aria-label="Недавние игры"></div>
     <div class="game-grid" id="gameGrid"></div>
   </section>
@@ -157,6 +165,27 @@ try {
     <p id="infoText"></p>
     <div class="dialog-actions">
       <button class="g-btn" id="infoClose" style="min-width:140px">Понятно</button>
+    </div>
+  </div>
+</div>
+
+<div class="dialog-scrim" id="scoreboardScrim" hidden>
+  <div class="dialog sb-dialog" role="dialog" aria-modal="true" aria-labelledby="sbTitle">
+    <div class="sb-head">
+      <h2 id="sbTitle">Рекорды и прогресс</h2>
+      <button class="icon-btn" id="sbClose" type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <div class="sb-summary" id="sbSummary"></div>
+    <div class="sb-tabs" id="sbTabs" role="group" aria-label="Фильтр рекордов">
+      <button type="button" class="filter-chip on" data-sb-tab="played" aria-pressed="true">Рекорды</button>
+      <button type="button" class="filter-chip" data-sb-tab="unplayed" aria-pressed="false">Новые</button>
+      <button type="button" class="filter-chip" data-sb-tab="all" aria-pressed="false">Все</button>
+    </div>
+    <div class="sb-list" id="sbList"></div>
+    <div class="sb-foot">
+      <button type="button" class="textbtn danger" id="sbReset">Сбросить рекорды</button>
     </div>
   </div>
 </div>
@@ -257,7 +286,7 @@ try {
         <button class="textbtn" id="importStats">Импорт статистики</button>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
       </div>
-      <span class="ver">Limodoro 6.18</span>
+      <span class="ver">Limodoro 6.19</span>
     </div>
   </div>
 </section>

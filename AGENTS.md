@@ -9,7 +9,7 @@ surface for whoever works on it next.
 ```sh
 yarn install                 # jsdom, only for controller and game tests
 yarn test                    # core.test.js, globals.test.js, app.test.js
-yarn test:games              # node tests/smoke-games.js (all 72 games)
+yarn test:games              # node tests/smoke-games.js (all 80 games)
 yarn build                   # sh scripts/build.sh -> build/Pomodoro.apk (needs KS_PASS)
 SKIP_SIGN=1 sh scripts/build.sh   # unsigned APK, for CI
 ```
@@ -25,7 +25,7 @@ looks for them in `ANDROID_HOME` first, then at `/opt/android-platform34` and
 | --- | --- |
 | `assets/core.js` | Pure logic, no DOM, exported for Node tests. |
 | `assets/app.js` | Controller: timer state, settings, themes, audio, stats, backup, lazy loader. |
-| `assets/games.js` | Game registry and 72 distinct games, lazily loaded on Games tab. |
+| `assets/games.js` | Game registry, universal progress/scoreboards, and 80 distinct games, lazily loaded on Games tab. |
 | `assets/boot.js` | Initialisation, loaded last on startup. |
 | `assets/index.html` | Markup, including the eager script tags in load order. |
 | `assets/styles.css` | Design tokens and styles (including landscape layout). |

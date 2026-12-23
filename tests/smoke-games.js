@@ -34,30 +34,33 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   await wait(250);
   const ids = Object.keys(w.GAMES || {});
-  if (ids.length !== 72) errs.push('expected 72 consolidated games, found ' + ids.length);
+  if (ids.length !== 80) errs.push('expected 80 games, found ' + ids.length);
 
-  // Verify every game has a non-generic GAME_INFO entry, opens lobby, starts cleanly, and closes cleanly
+  // Verify every game has GAME_INFO + GAME_SCORE_META, opens lobby, starts cleanly, and closes cleanly
   let opened = 0, started = 0;
   for (const id of ids) {
     try {
       if (!w.GAME_INFO || !w.GAME_INFO[id] || w.GAME_INFO[id].length < 10) {
         errs.push('missing GAME_INFO for: ' + id);
       }
+      if (!w.GAME_SCORE_META || !w.GAME_SCORE_META[id] || !w.GAME_SCORE_META[id].dir) {
+        errs.push('missing GAME_SCORE_META for: ' + id);
+      }
       w.openGame(id);
-      await wait(12);
+      await wait(10);
       const body = d.getElementById('gameBody');
       if (!body || !body.innerHTML.trim()) errs.push('empty lobby: ' + id);
       const startBtn = d.getElementById('gStart') || d.querySelector('#gameBody .g-btn');
       if (startBtn) {
         startBtn.click();
-        await wait(28);
+        await wait(24);
         if (!body.innerHTML.trim()) errs.push('empty gameplay body after start: ' + id);
         started++;
       } else {
         errs.push('missing start button in lobby: ' + id);
       }
       w.closeGame();
-      await wait(5);
+      await wait(4);
       opened++;
     } catch (e) {
       errs.push('game ' + id + ': ' + e.message);
@@ -71,7 +74,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const infoBtns = d.querySelectorAll('.game-tile .gt-info');
   if (infoBtns.length !== ids.length) errs.push('expected ' + ids.length + ' .gt-info buttons, got ' + infoBtns.length);
 
-  // Targeted invariant: Wordle — every word strictly 5 letters, exact matches never overwritten as absent
+  // Targeted invariant: zero raw rAF game loops outside startLoop / CSS class reveal
+  const rawRafs = [...src.games.matchAll(/requestAnimationFrame\(/g)].length;
+  if (rawRafs > 4) errs.push('unexpected raw requestAnimationFrame count: ' + rawRafs);
+
+  // Targeted invariant: Wordle — >= 300 strictly 5-letter unique words
   const wordleSlice = src.games.slice(src.games.indexOf('function startWordle()'));
   const wordleWordsMatch = wordleSlice.match(/var WORDS = (\[[^\]]+\]);/);
   if (!wordleWordsMatch) errs.push('wordle WORDS array not found');
@@ -79,10 +86,38 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const words = JSON.parse(wordleWordsMatch[1]);
     const badWords = words.filter((x) => x.length !== 5);
     if (badWords.length) errs.push('wordle contains non-5-letter words: ' + badWords.join(','));
-    if (words.length < 50) errs.push('wordle word list too small: ' + words.length);
+    if (words.length < 300) errs.push('wordle word list too small: ' + words.length);
+    if (new Set(words).size !== words.length) errs.push('wordle has duplicate words');
     const fb = w.MonoCore.wordleFeedback('слово', 'сXXXX');
     if (fb[0] !== 'exact') errs.push('wordle exact match overwritten: ' + JSON.stringify(fb));
   }
+
+  // Targeted invariants: viral puzzle packs & expanded word banks
+  if (!w.CONN_PACKS || w.CONN_PACKS.length < 25) errs.push('connections packs < 25');
+  if (!w.FLOW_PUZZLES || w.FLOW_PUZZLES.length < 18) errs.push('flow puzzles < 18');
+  if (!w.ZIP_PUZZLES || w.ZIP_PUZZLES.length < 15) errs.push('zip puzzles < 15');
+  if (!w.SOKO_LEVELS || w.SOKO_LEVELS.length < 15) errs.push('sokoban levels < 15');
+
+  // Targeted invariant: universal gameFinish -> gameProgress scoreboard persistence & lobby display
+  try {
+    w.localStorage.removeItem('pomo.v2.gameProgress');
+    w.openGame('blockblast');
+    w.gameFinish({ icon: 'block', score: 1250, numScore: 1250, won: true, unit: 'очк', rank: 'отлично', stats: 'test', again: () => {} });
+    const badge = d.querySelector('#gameBody .new-record-badge');
+    if (!badge) errs.push('gameFinish did not render .new-record-badge on first high score');
+    const gp = JSON.parse(w.localStorage.getItem('pomo.v2.gameProgress') || '{}');
+    if (!gp.blockblast || gp.blockblast.best !== 1250 || gp.blockblast.stars !== 2) {
+      errs.push('gameProgress persistence mismatch: ' + JSON.stringify(gp.blockblast));
+    }
+    w.closeGame();
+    // Re-open lobby -> must render personal scoreboard card
+    w.openGame('blockblast');
+    if (!d.querySelector('#gameBody .lobby-board')) errs.push('lobby did not render personal .lobby-board');
+    w.closeGame();
+    // Tile must display best score and stars
+    const gpSumText = d.getElementById('gpSummary').textContent;
+    if (!gpSumText.includes('1 / 80')) errs.push('gpSummary did not update: ' + gpSumText);
+  } catch (e) { errs.push('scoreboard invariant: ' + e.message); }
 
   // Targeted invariant: Queens — 1 queen has 0 bad cells; valid 8-queens triggers win
   try {
@@ -111,7 +146,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await wait(10);
     const inp = d.getElementById('ldInput');
     const hint = d.querySelector('#gameBody .word-scramble').textContent.trim();
-    const dict = ['сок','бок','бой','вой','пир','пар','пан','дым','дам','там','сам','кит','сон','рос','мот','рот','код','род','вес','ток','шар','лук','сом','рак'];
+    const dict = ['сок','бок','бой','вой','пир','пар','пан','дым','дам','там','сам','кит','сон','рос','мот','рот','код','род','вес','ток','шар','лук','сом','рак','бор','пол','вор','том','сыр','мир','вол','ряд','вид','бак','пук','тис','лик','бот','дом','лоб','кол'];
     const validStep = dict.find((cand) => {
       if (cand.length !== hint.length) return false;
       let diff = 0;
@@ -147,7 +182,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await wait(10);
     const opts = d.querySelectorAll('#gameBody .math-opt');
     opts[0].click();
-    opts[1].click(); // rapid double-click should be ignored by locked guard
+    opts[1].click();
     await wait(500);
     const miniTop = d.querySelector('#gameBody .mini-top');
     if (miniTop && /3 \/ 10/.test(miniTop.textContent)) errs.push('quiz double-click skipped a question');
@@ -159,17 +194,20 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     w.openGame('mines');
     d.getElementById('gStart').click();
     await wait(10);
-    let hitMine = false;
-    for (let i = 0; i < 36 && !hitMine; i++) {
+    // Open safe cell first, then click others looking for mine
+    const firstCells = d.querySelectorAll('#gameBody .mine-cell');
+    if (firstCells.length) firstCells[0].click();
+    await wait(10);
+    for (let i = 1; i < 36; i++) {
       const cells = d.querySelectorAll('#gameBody .mine-cell');
       if (!cells.length || d.querySelector('#gameBody .g-result')) break;
       if (!cells[i].classList.contains('open')) {
         cells[i].click();
         if (d.querySelectorAll('#gameBody .mine-cell.mine').length > 0) {
-          hitMine = true;
           if (d.querySelector('#gameBody .g-result')) {
             errs.push('mines: immediately replaced board with result before showing mines');
           }
+          break;
         }
       }
     }
@@ -194,19 +232,58 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     }
   } catch (e) { errs.push('quality rating: ' + e.message); }
 
-  // Targeted playable checks: maze, sokoban, crossword, sudoku, nonogram
-  for (const id of ['maze', 'sokoban', 'crossword', 'sudoku', 'nonogram']) {
+  // Targeted playable checks: maze, sokoban, crossword, sudoku, nonogram, viral games
+  for (const id of ['maze', 'sokoban', 'crossword', 'sudoku', 'nonogram', 'blockblast', 'watersort', 'connections', 'flow', 'zip', 'solitaire']) {
     try {
       w.openGame(id);
       d.getElementById('gStart').click();
       await wait(15);
       if (id === 'crossword' && !d.querySelector('#gameBody .cw-clues')) errs.push('crossword missing clues');
       if (id === 'sudoku' && !d.querySelector('#gameBody .sudoku-br')) errs.push('sudoku missing block borders');
+      if (id === 'sudoku' && !d.getElementById('sdPencil')) errs.push('sudoku missing pencil mode');
       if (id === 'sokoban' && !d.getElementById('skUndo')) errs.push('sokoban missing undo button');
+      if (id === 'blockblast' && d.querySelectorAll('#bbGrid .bb-cell').length !== 64) errs.push('blockblast grid != 64');
+      if (id === 'watersort' && d.querySelectorAll('.ws-tube').length < 6) errs.push('watersort tubes missing');
+      if (id === 'connections' && d.querySelectorAll('.cn-tile').length !== 16) errs.push('connections tiles != 16');
       w.closeGame();
       await wait(5);
     } catch (e) { errs.push('playable ' + id + ': ' + e.message); }
   }
+
+  // Targeted regressions from 80-game Chromium playtest
+  try {
+    ['.wordle-key', '.rx-zone', '.tp-pad', '.st-btns', '.mini-act svg', '.board-cell.chk-dark', '.board-cell svg'].forEach((sel) => {
+      if (!css.includes(sel)) errs.push('styles.css missing rule: ' + sel);
+    });
+    if (/\.db-[hv]::after/.test(css)) errs.push('styles.css still has stale .db-h/.db-v ::after intercept rule');
+    if (!/\.wordle-grid\s*\{[^}]*grid-template-columns:\s*repeat\(5,\s*1fr\)/.test(css)) errs.push('.wordle-grid missing repeat(5, 1fr)');
+    w.openGame('mahjong');
+    d.getElementById('gStart').click();
+    await wait(10);
+    if (d.querySelectorAll('#gameBody .mah-tile').length < 12) errs.push('mahjong tiles missing .mah-tile class');
+    w.closeGame();
+    w.openGame('watersort');
+    d.getElementById('gStart').click();
+    await wait(10);
+    const ts = d.querySelectorAll('.ws-tube');
+    const beforeWs = d.querySelector('.ws-grid').innerHTML;
+    ts[0].click();
+    d.querySelectorAll('.ws-tube')[ts.length - 1].click();
+    if (!d.getElementById('gameBody').textContent.includes('Ходов: 1')) errs.push('watersort did not count move 1');
+    d.getElementById('wsUndo').click();
+    if (!d.getElementById('gameBody').textContent.includes('Ходов: 0')) errs.push('watersort undo did not decrement moves to 0');
+    if (d.querySelector('.ws-grid').innerHTML !== beforeWs) errs.push('watersort undo did not revert tubes');
+    w.closeGame();
+    for (const sid of ['snake', 'sokoban', 'frogger', 'pacman', 'maze']) {
+      w.openGame(sid);
+      d.getElementById('gStart').click();
+      await wait(10);
+      if (!d.querySelector('#gameBody .vstick .vstick-knob')) errs.push(sid + ' missing virtual thumbstick');
+      if (d.querySelector('#gameBody .ctl-row .snake-btn')) errs.push(sid + ' still has legacy .ctl-row arrow buttons');
+      w.closeGame();
+      await wait(5);
+    }
+  } catch (e) { errs.push('playtest regressions: ' + e.message); }
 
   console.log('opened', opened, 'started', started, '/', ids.length, 'errors', errs.length);
   errs.slice(0, 15).forEach((e) => console.log('ERR', e));

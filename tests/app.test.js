@@ -219,6 +219,12 @@ async function run() {
     check(closedGame, 'closeGame was called');
     check(win.currentTab === 'games', 'stayed on games tab after closing game');
 
+    // Scoreboard open on games tab: __back closes scoreboard FIRST
+    const sb = doc.getElementById('scoreboardScrim');
+    sb.hidden = false;
+    check(win.__back() === true, '__back consumed by scoreboardScrim');
+    check(sb.hidden === true, 'scoreboardScrim closed by __back');
+
     // Now on games tab with nothing open: __back switches back to timer
     check(win.__back() === true, '__back consumed by games tab');
     check(win.currentTab === 'timer', 'switched back to timer tab');
@@ -256,7 +262,7 @@ async function run() {
     env.dom.window.close();
   }
 
-  // 6. Backup import roundtrip via validateBackup + confirmation dialog
+  // 6. Backup import roundtrip via validateBackup + confirmation dialog (including gameProgress)
   {
     const env = makeEnv({ seedStorage: { 'pomo.v2.onboarded': '1' } });
     const { win, doc } = env;
@@ -267,7 +273,14 @@ async function run() {
       settings: { focusMin: 40, shortMin: 7, longMin: 20, interval: 3, goal: 6, theme: 'light', flavor: 'mango', soundId: 'bell', vibPower: 0.5, ambience: 'off', autoStart: false, sound: true, haptics: true, breathing: true },
       stats: { date: tk, sessions: 4, minutes: 160 },
       cycle: 4,
-      history: { [tk]: { s: 4, m: 160, q: [5, 4] } }
+      history: { [tk]: { s: 4, m: 160, q: [5, 4] } },
+      gameProgress: {
+        blockblast: {
+          plays: 3, wins: 2, streak: 1, bestStreak: 2, best: 1200, unit: 'очк',
+          dir: 'high', stars: 2, level: 0, lastPlayed: tk,
+          board: [{ v: 1200, label: '1200 очк', mode: '', date: tk, won: true }]
+        }
+      }
     };
     const origFR = win.FileReader;
     win.FileReader = function () {
@@ -286,6 +299,8 @@ async function run() {
     check(win.settings.focusMin === 40 && win.settings.flavor === 'mango', 'import restored settings');
     check(win.stats.sessions === 4 && win.cycle === 4, 'import restored stats and cycle');
     check(env.doc.documentElement.dataset.theme === 'light', 'import applied theme');
+    const restoredGp = JSON.parse(win.localStorage.getItem('pomo.v2.gameProgress') || '{}');
+    check(restoredGp.blockblast && restoredGp.blockblast.best === 1200 && restoredGp.blockblast.stars === 2, 'import restored gameProgress');
 
     // Invalid backup rejected cleanly without opening confirm dialog
     win.FileReader = function () {

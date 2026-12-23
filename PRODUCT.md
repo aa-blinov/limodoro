@@ -57,16 +57,20 @@ Capabilities: configurable focus, short and long breaks; long-break interval;
 auto-start; six built-in sounds plus atomic imported audio; adjustable haptics;
 light, dark and system themes with six accent palettes; landscape and
 split-screen support; daily goal and history; quality rating; JSON export and
-validated backup import; and 72 distinct games across reaction, logic, word and
-arcade categories with search, recents, and in-lobby mode selectors.
+validated backup import (including game progress); and 80 distinct offline
+games (including 8 viral hits: Block Blast, Suika, Water Sort, Connections, Flow,
+Zip, Stack, Solitaire) across reaction, logic, word and arcade categories with
+search, recents, in-lobby mode selectors, 1-3 star mastery, Top-5 personal
+scoreboards, and a global scoreboard modal.
 
 Constraints, stated plainly:
 
 - No network access, analytics or crash reporting.
 - No accounts or cloud sync.
 - No home-screen widget yet.
-- Canvas games are code-reviewed and smoke-tested in jsdom, not exercised on a
-  physical device by the build pipeline.
+- Canvas games are code-reviewed and smoke-tested in jsdom by CI (and verified
+  in headless Chromium during release prep), not exercised on a physical device
+  by the build pipeline.
 - The signing key is not in the repository, so public CI builds are unsigned.
 
 ## Brand Commitments
@@ -82,10 +86,11 @@ documents. Motion is quick and functional, never the point.
 ## Evidence on Hand
 
 Real: the Android source, the four JavaScript modules, the test suite
-(`tests/core.test.js`, 114 assertions; `tests/globals.test.js`, 300
-declarations plus version/password checks; `tests/app.test.js`, 53 assertions),
-the jsdom game test (`tests/smoke-games.js`) that opens and starts all 72 games
-and checks gameplay invariants, and APKs built by `scripts/build.sh`.
+(`tests/core.test.js`, 190 assertions; `tests/globals.test.js`, 349
+declarations plus version/password checks; `tests/app.test.js`, 56 assertions),
+the jsdom game test (`tests/smoke-games.js`) that opens and starts all 80 games
+and checks gameplay and progress invariants, headless Chromium verification of
+all 80 games at 412x915, and APKs built by `scripts/build.sh`.
 
 Not available: user counts, retention, testimonials, screenshots from a
 physical device, or any measurement made outside a desktop/headless browser.

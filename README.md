@@ -1,7 +1,7 @@
 # Limodoro
 
 A pomodoro timer for Android in the style of the [blinov.monster](https://blinov.monster)
-blog: dark ground, lime accent, JetBrains Mono and Literata, and 72 small games
+blog: dark ground, lime accent, JetBrains Mono and Literata, and 80 small games
 for the breaks. It runs offline, with no account and no network requests.
 
 ## Install
@@ -31,12 +31,14 @@ through `ANDROID_HOME` or the default locations and writes the result to
 - **Sound and haptics**: six built-in signals, atomic custom audio import, and
   adjustable strength for tactile feedback.
 - **Statistics**: sessions and minutes by day, a daily goal, a weekly chart, a
-  quality rating, plus JSON export and validated backup import.
+  quality rating, plus JSON export and validated backup import (including game
+  progress and scoreboards).
 - **Theming**: light, dark and system modes, six accent palettes, and
   landscape/split-screen support.
-- **Games** on their own tab: 72 distinct logic, reaction, word, arcade and
-  board games with search, recent shortcuts, and in-lobby mode selectors, loaded
-  lazily on first visit.
+- **Games** on their own tab: 80 distinct offline games including 8 viral hits
+  (Block Blast, Suika, Water Sort, Connections, Flow, Zip, Stack, Solitaire),
+  search, recent shortcuts, in-lobby mode selectors, 1-3 star mastery, per-game
+  Top-5 scoreboards, and a global scoreboard modal, loaded lazily on first visit.
 
 ## Screenshots
 
@@ -57,12 +59,12 @@ boot step; the layers and their boundaries are described in
 ```sh
 yarn install
 yarn test              # core logic, global-scope/version check, controller tests
-yarn test:games        # opens, starts and verifies all 72 games in jsdom
+yarn test:games        # opens, starts and verifies all 80 games in jsdom
 yarn build             # builds the APK
 ```
 
 Layout: `assets/core.js` (pure functions, no DOM), `assets/app.js` (timer,
-settings, themes, audio, statistics), `assets/games.js` (72 games, lazy-loaded),
+settings, themes, audio, statistics), `assets/games.js` (80 games, lazy-loaded),
 `assets/boot.js` (startup), `src/cloud/timer/neo/` (the WebView and the
 foreground service), `tests/`.
 
