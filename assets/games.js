@@ -159,7 +159,7 @@ var GAME_SCORE_META = {
   breakout: { dir: 'high', unit: 'очк', stars: [150, 400, 800] },
   flappy: { dir: 'high', unit: 'труб', stars: [5, 15, 30] },
   pong: { dir: 'win', unit: 'сер.', stars: [1, 2, 4] },
-  stop: { dir: 'high', unit: 'очк', stars: [10, 18, 26] },
+  stop: { dir: 'high', unit: 'очк', stars: [4, 7, 9] },
   odd: { dir: 'high', unit: 'очк', stars: [10, 18, 26] },
   seq: { dir: 'high', unit: 'очк', stars: [6, 10, 15] },
   pairs: { dir: 'high', unit: 'пар', stars: [6, 12, 18] },
@@ -168,7 +168,7 @@ var GAME_SCORE_META = {
   dodge: { dir: 'high', unit: 'блок', stars: [20, 45, 80] },
   lights: { dir: 'low', unit: 'ход', stars: [25, 15, 9] },
   fizz: { dir: 'high', unit: 'очк', stars: [10, 20, 32] },
-  tower: { dir: 'low', unit: 'ход', stars: [30, 20, 15] },
+  tower: { dir: 'low', unit: 'ход', stars: [35, 20, 15] },
   sudoku: { dir: 'win', unit: 'сер.', stars: [1, 2, 4] },
   reversi: { dir: 'win', unit: 'сер.', stars: [1, 2, 4] },
   gomoku: { dir: 'win', unit: 'сер.', stars: [1, 2, 4] },
@@ -242,10 +242,10 @@ var GAME_INFO = {
   breakout: 'Арканоид с уровнями, бонусами (шире ракетка, мульти-мяч, жизнь) и частицами.',
   flappy: 'Пролетай между трубами с плавной физикой, независимой от частоты экрана 60/120 Гц.',
   pong: 'Пинг-понг с подкруткой мяча от края ракетки и тремя уровнями ИИ.',
-  stop: 'Зелёный — жми, красный — не жми. Тренировка самоконтроля на скорость.',
+  stop: 'Останавливай секундомер ровно на 3.00 секунды за 5 попыток. Идеал ±0.05 с даёт +2 очка, ±0.20 с — +1 очко.',
   odd: 'Найди единственную отличающуюся клетку в сетке.',
   seq: 'Выбери число, логически продолжающее ряд.',
-  pairs: 'Нажимай только на одинаковые пары символов за 30 секунд.',
+  pairs: 'Находи пары «число и его квадрат» за 20 секунд.',
   hang: 'Виселица с подсказкой категории и 120 словами. Рисунок строится по шагам.',
   chimp: 'Запомни позиции цифр до их скрытия и нажми их по возрастанию.',
   dodge: 'Уворачивайся от волн блоков и лови щит. Смещение под пальцем не закрывает корабль.',
@@ -403,6 +403,22 @@ function setupCanvas(cv, W, H) {
   return { cv: cv, ctx: ctx, W: W, H: H, dpr: dpr };
 }
 
+function canvasTheme() {
+  var cs = getComputedStyle(document.documentElement);
+  var g = function (k, fb) { var v = cs.getPropertyValue(k).trim(); return v || fb; };
+  var light = document.documentElement.dataset.theme === 'light';
+  return {
+    light: light,
+    bg: g('--surface', light ? '#ffffff' : '#161a23'),
+    strong: g('--strong', light ? '#15181d' : '#f1f5f9'),
+    muted: g('--muted', light ? '#5d626b' : '#94a3b8'),
+    border: g('--border-strong', light ? 'rgba(21,24,29,0.22)' : 'rgba(255,255,255,0.16)'),
+    accent: g('--accent', light ? '#4e7000' : '#a8e600'),
+    danger: g('--danger', '#f43f5e'),
+    ok: g('--ok', '#22c55e')
+  };
+}
+
 /* Delta-time safe requestAnimationFrame loop (clamped for 60Hz/120Hz/bg tabs) */
 function startLoop(stepFn) {
   var active = true, rafId = 0, last = 0;
@@ -459,10 +475,14 @@ function openScoreboard() {
   if (!scrim) return;
   scrim.hidden = false;
   renderScoreboard();
+  void scrim.offsetWidth;
+  scrim.classList.add('show');
 }
 function closeScoreboard() {
   var scrim = $('#scoreboardScrim');
-  if (scrim) scrim.hidden = true;
+  if (!scrim) return;
+  scrim.classList.remove('show');
+  setTimeout(function () { if (!scrim.classList.contains('show')) scrim.hidden = true; }, 220);
 }
 function renderScoreboard() {
   var map = loadGameProgress();
@@ -764,19 +784,22 @@ function gameLobby(icon, title, desc, label, onStart, opts) {
 function inferWinAndScore(o, meta) {
   var won = o.won;
   var rk = String(o.rank || '').toLowerCase();
+  var num = o.numScore;
+  var hasNum = typeof num === 'number' && isFinite(num);
+  if (!hasNum) {
+    if (typeof o.score === 'number' && isFinite(o.score)) { num = o.score; hasNum = true; }
+    else {
+      var m = String(o.score || '').replace(',', '.').match(/-?\d+(?:\.\d+)?/);
+      if (m) { num = parseFloat(m[0]); hasNum = true; }
+    }
+  }
   if (won === undefined) {
     if (/пораж|проигр|подорв|замок не|выбыл|столкн|промах|ии быстрее|утоп/.test(rk)) won = false;
     else if (/ничья/.test(rk)) won = false;
+    else if (meta && meta.dir === 'high' && hasNum && num <= 0) won = false;
     else won = true;
   }
-  var num = o.numScore;
-  if (typeof num !== 'number' || !isFinite(num)) {
-    if (typeof o.score === 'number' && isFinite(o.score)) num = o.score;
-    else {
-      var m = String(o.score || '').replace(',', '.').match(/-?\d+(?:\.\d+)?/);
-      num = m ? parseFloat(m[0]) : (won ? 1 : 0);
-    }
-  }
+  if (!hasNum) num = won ? 1 : 0;
   var label = o.scoreLabel || (typeof o.score === 'string' && o.score.indexOf('<svg') === -1 ? o.score + (o.unit ? ' ' + o.unit : '') : String(num) + (meta.unit ? ' ' + meta.unit : ''));
   return { won: won, score: num, label: label };
 }
@@ -905,9 +928,11 @@ function mountStick(el, onDir, opts) {
       onDir(d.dx, d.dy, d.key);
       if (repeatMs > 0) {
         delayT = setTimeout(function () {
+          if (!el.isConnected || !gameAlive) { destroy(); return; }
           if (!active || curKey !== d.key) return;
           repT = setInterval(function () {
-            if (!active || curKey !== d.key || !gameAlive) { clearRep(); return; }
+            if (!el.isConnected || !gameAlive) { destroy(); return; }
+            if (!active || curKey !== d.key) { clearRep(); return; }
             onDir(d.dx, d.dy, d.key);
           }, repeatMs);
         }, initialDelayMs);
@@ -915,6 +940,7 @@ function mountStick(el, onDir, opts) {
     }
   }
   function onDown(e) {
+    if (active) return;
     e.preventDefault();
     active = true;
     pid = e.pointerId !== undefined ? e.pointerId : null;
@@ -923,12 +949,14 @@ function mountStick(el, onDir, opts) {
     update(e.clientX, e.clientY);
   }
   function onMove(e) {
+    if (!el.isConnected) { destroy(); return; }
     if (!active) return;
     if (pid !== null && e.pointerId !== undefined && e.pointerId !== pid) return;
     e.preventDefault();
     update(e.clientX, e.clientY);
   }
   function onEnd(e) {
+    if (!el.isConnected) { destroy(); return; }
     if (!active) return;
     if (pid !== null && e.pointerId !== undefined && e.pointerId !== pid) return;
     active = false;
@@ -939,11 +967,7 @@ function mountStick(el, onDir, opts) {
     el.dataset.dir = '';
     if (knob) knob.style.transform = 'translate(0px,0px)';
   }
-  el.addEventListener('pointerdown', onDown);
-  document.addEventListener('pointermove', onMove, { passive: false });
-  document.addEventListener('pointerup', onEnd);
-  document.addEventListener('pointercancel', onEnd);
-  return function destroy() {
+  function destroy() {
     active = false;
     pid = null;
     curKey = '';
@@ -952,7 +976,12 @@ function mountStick(el, onDir, opts) {
     document.removeEventListener('pointermove', onMove);
     document.removeEventListener('pointerup', onEnd);
     document.removeEventListener('pointercancel', onEnd);
-  };
+  }
+  el.addEventListener('pointerdown', onDown);
+  document.addEventListener('pointermove', onMove, { passive: false });
+  document.addEventListener('pointerup', onEnd);
+  document.addEventListener('pointercancel', onEnd);
+  return destroy;
 }
 
 /* =====================================================================
@@ -973,6 +1002,7 @@ var BB_SHAPES = [
   [[0,0],[0,1],[0,2],[1,1]], [[0,0],[0,1],[1,1],[1,2]], [[0,1],[0,2],[1,0],[1,1]]
 ];
 function startBlockBlast() {
+  var DRAG_LIFT = 72, bag = timerBag();
   var grid = [], tray = [], score = 0, combo = 0, sel = -1, ended = false;
   var drag = null, floatEl = null;
   var bestNow = (loadGameProgress().blockblast || {}).best || 0;
@@ -981,9 +1011,12 @@ function startBlockBlast() {
     floatEl = null;
   }
   gameCleanup = function () {
+    bag.clear();
+    drag = null;
     clearFloat();
     document.removeEventListener('pointermove', onMove);
     document.removeEventListener('pointerup', onUp);
+    document.removeEventListener('pointercancel', onCancel);
   };
   function emptyGrid() {
     var g = [];
@@ -1030,42 +1063,42 @@ function startBlockBlast() {
     gameLobby('block', 'Блок-Бласт', 'Перетаскивай фигуры на поле 8×8. Полные линии сгорают, серии дают комбо-множитель.', 'Начать', begin);
   }
   function begin() {
-    clearFloat(); drag = null; sel = -1; score = 0; combo = 0; ended = false;
+    bag.clear(); clearFloat(); drag = null; sel = -1; score = 0; combo = 0; ended = false;
     bestNow = (loadGameProgress().blockblast || {}).best || 0;
     grid = emptyGrid();
     refillTray();
     render();
     document.removeEventListener('pointermove', onMove);
     document.removeEventListener('pointerup', onUp);
-    document.addEventListener('pointermove', onMove);
+    document.removeEventListener('pointercancel', onCancel);
+    document.addEventListener('pointermove', onMove, { passive: false });
     document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onCancel);
   }
-  function previewAnchor(clientX, clientY, piece) {
+  function previewAnchor(clientX, clientY, piece, liftPx) {
     var ge = $('#bbGrid');
     if (!ge || !piece) return null;
     var rect = ge.getBoundingClientRect();
-    var step = rect.width / 8;
+    var innerW = Math.max(80, rect.width - 14);
+    var step = innerW / 8;
     var d = dims(piece.cells);
-    var px = clientX - rect.left;
-    var py = clientY - rect.top - (drag ? 56 : 0);
-    var r = Math.round(py / step - d.h / 2);
-    var c = Math.round(px / step - d.w / 2);
-    if (r < -2 || c < -2 || r >= 9 || c >= 9) return null;
-    return { r: r, c: c, ok: MonoCore.blockBlastCanPlace(grid, piece.cells, r, c) };
+    var px = clientX - (rect.left + 7);
+    var py = clientY - (rect.top + 7) - (liftPx || 0);
+    var rowFloat = py / step - d.h / 2;
+    var colFloat = px / step - d.w / 2;
+    return MonoCore.blockBlastBestAnchor(grid, piece.cells, rowFloat, colFloat, 0.9);
   }
   function paintPreview(pv, piece) {
     $$('#bbGrid .bb-cell').forEach(function (el) {
       el.classList.remove('ghost', 'ghost-bad', 'will-clear');
     });
     if (!pv || !piece) return;
-    var mark = {};
     for (var i = 0; i < piece.cells.length; i++) {
       var rr = pv.r + piece.cells[i][0], cc = pv.c + piece.cells[i][1];
       if (rr >= 0 && cc >= 0 && rr < 8 && cc < 8) {
         var idx = rr * 8 + cc;
         var el = $('#bbGrid [data-i="' + idx + '"]');
         if (el) el.classList.add(pv.ok ? 'ghost' : 'ghost-bad');
-        mark[idx] = 1;
       }
     }
     if (pv.ok) {
@@ -1110,10 +1143,9 @@ function startBlockBlast() {
     if (!anyMoveLeft()) {
       ended = true;
       render();
-      setTimeout(function () {
-        if (!gameAlive) return;
+      bag.after(function () {
         gameFinish({
-          icon: 'block', score: score, numScore: score, unit: 'очков',
+          icon: 'block', score: score, numScore: score, won: score >= 300, unit: 'очков',
           rank: score >= 2000 ? 'мастер блоков' : score >= 900 ? 'отлично' : 'хорошо',
           stats: 'Поле заполнено — ходов не осталось',
           share: 'Блок-Бласт: ' + score + ' очков',
@@ -1124,29 +1156,56 @@ function startBlockBlast() {
     }
     render();
   }
+  function onCancel(e) {
+    if (!drag) return;
+    if (e && e.pointerId !== undefined && drag.pid !== undefined && e.pointerId !== drag.pid) return;
+    var d = drag; drag = null;
+    if (d.slotEl) {
+      d.slotEl.classList.remove('dragging');
+      try { if (d.pid !== undefined) d.slotEl.releasePointerCapture(d.pid); } catch (ignore) {}
+    }
+    clearFloat();
+    paintPreview(null, null);
+  }
   function onMove(e) {
     if (!drag || ended) return;
+    if (e.pointerId !== undefined && drag.pid !== undefined && e.pointerId !== drag.pid) return;
     e.preventDefault();
     var p = tray[drag.idx];
     if (!p) return;
     if (floatEl) {
       floatEl.style.left = e.clientX + 'px';
-      floatEl.style.top = (e.clientY - 56) + 'px';
+      floatEl.style.top = (e.clientY - DRAG_LIFT) + 'px';
     }
-    paintPreview(previewAnchor(e.clientX, e.clientY, p), p);
+    var pv = previewAnchor(e.clientX, e.clientY, p, DRAG_LIFT);
+    drag.lastPv = pv;
+    drag.lx = e.clientX;
+    drag.ly = e.clientY;
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) >= 8) {
+      paintPreview(pv, p);
+    }
   }
   function onUp(e) {
     if (!drag) return;
+    if (e.pointerId !== undefined && drag.pid !== undefined && e.pointerId !== drag.pid) return;
     var d = drag; drag = null;
+    if (d.slotEl) {
+      d.slotEl.classList.remove('dragging');
+      try { if (d.pid !== undefined) d.slotEl.releasePointerCapture(d.pid); } catch (ignore) {}
+    }
     clearFloat();
+    var moved = Math.hypot(e.clientX - d.sx, e.clientY - d.sy);
     var p = tray[d.idx];
-    if (p) {
-      var pv = previewAnchor(e.clientX, e.clientY, p);
+    if (p && moved >= 12) {
+      var pv = previewAnchor(e.clientX, e.clientY, p, DRAG_LIFT);
+      if ((!pv || !pv.ok) && d.lastPv && d.lastPv.ok && Math.hypot(e.clientX - d.lx, e.clientY - d.ly) < 24) {
+        pv = d.lastPv;
+      }
       if (pv && pv.ok) { placeAt(d.idx, pv.r, pv.c); return; }
     }
     paintPreview(null, null);
     // Tap-to-select fallback
-    if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 12) {
+    if (moved < 12) {
       sel = sel === d.idx ? -1 : d.idx;
       render();
     }
@@ -1179,32 +1238,39 @@ function startBlockBlast() {
       el.addEventListener('click', function () {
         if (sel < 0 || !tray[sel]) return;
         var idx = parseInt(el.dataset.i, 10);
-        placeAt(sel, Math.floor(idx / 8), idx % 8);
+        var tr = Math.floor(idx / 8), tc = idx % 8;
+        var p = tray[sel], d = dims(p.cells);
+        var snap = MonoCore.blockBlastBestAnchor(grid, p.cells, tr - (d.h - 1) / 2, tc - (d.w - 1) / 2, 1.5);
+        if (snap && snap.ok) placeAt(sel, snap.r, snap.c);
+        else placeAt(sel, tr, tc);
       });
     });
     $$('.bb-slot', gameBody).forEach(function (el) {
       el.addEventListener('pointerdown', function (e) {
-        if (ended) return;
+        if (ended || drag) return;
         var idx = parseInt(el.dataset.slot, 10);
         if (isNaN(idx) || !tray[idx]) return;
         e.preventDefault();
         var p = tray[idx], d = dims(p.cells), map = {};
         p.cells.forEach(function (pt) { map[pt[0] + ',' + pt[1]] = 1; });
         var ge = $('#bbGrid');
-        var cellPx = ge ? Math.floor(ge.getBoundingClientRect().width / 8) - 3 : 34;
+        var grect = ge ? ge.getBoundingClientRect() : null;
+        var cellPx = grect && grect.width > 40 ? Math.max(20, Math.floor((grect.width - 14 - 21) / 8)) : 34;
         clearFloat();
         floatEl = document.createElement('div');
         floatEl.className = 'bb-drag-float';
         floatEl.style.gridTemplateColumns = 'repeat(' + d.w + ',' + cellPx + 'px)';
         floatEl.style.left = e.clientX + 'px';
-        floatEl.style.top = (e.clientY - 56) + 'px';
+        floatEl.style.top = (e.clientY - DRAG_LIFT) + 'px';
         var fh = '';
         for (var r = 0; r < d.h; r++) for (var c = 0; c < d.w; c++) {
           fh += '<span class="bb-drag-cell' + (map[r + ',' + c] ? ' on c' + p.color : '') + '" style="width:' + cellPx + 'px;height:' + cellPx + 'px"></span>';
         }
         floatEl.innerHTML = fh;
         document.body.appendChild(floatEl);
-        drag = { idx: idx, sx: e.clientX, sy: e.clientY };
+        el.classList.add('dragging');
+        try { if (e.pointerId !== undefined) el.setPointerCapture(e.pointerId); } catch (ignore) {}
+        drag = { idx: idx, pid: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, slotEl: el, lastPv: null };
       });
     });
   }
@@ -1251,9 +1317,28 @@ function startSuika() {
       cd = 0.36;
       sfx('tap'); haptic(5);
     }
-    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); setAim(e); });
-    cv.addEventListener('pointermove', function (e) { setAim(e); });
-    cv.addEventListener('pointerup', function () { drop(); });
+    var activePid = null;
+    cv.addEventListener('pointerdown', function (e) {
+      if (activePid !== null) return;
+      e.preventDefault();
+      activePid = e.pointerId !== undefined ? e.pointerId : -1;
+      try { if (e.pointerId !== undefined && cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (ignore) {}
+      setAim(e);
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (activePid !== null && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+      setAim(e);
+    });
+    cv.addEventListener('pointerup', function (e) {
+      if (activePid === null) return;
+      if (e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+      activePid = null;
+      drop();
+    });
+    cv.addEventListener('pointercancel', function (e) {
+      if (activePid !== null && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+      activePid = null;
+    });
     stopFn = startLoop(function (dt) {
       if (ended) return false;
       if (cd > 0) cd = Math.max(0, cd - dt);
@@ -1266,7 +1351,7 @@ function startSuika() {
           b.y += b.vy * sdt;
           if (b.x - b.r < 6) { b.x = 6 + b.r; b.vx = Math.abs(b.vx) * 0.35; }
           if (b.x + b.r > W - 6) { b.x = W - 6 - b.r; b.vx = -Math.abs(b.vx) * 0.35; }
-          if (b.y + b.r > H - 6) { b.y = H - 6 - b.r; b.vy = -Math.abs(b.vy) * 0.25; b.vx *= 0.94; }
+          if (b.y + b.r > H - 6) { b.y = H - 6 - b.r; b.vy = -Math.abs(b.vy) * 0.25; b.vx *= Math.pow(0.94, sdt * 240); }
           if (s === 0) b.age += dt;
         }
         var merged = {};
@@ -1328,7 +1413,7 @@ function startSuika() {
       if (dangerT >= 2.0) {
         ended = true;
         gameFinish({
-          icon: 'circle', score: score, numScore: score, unit: 'очков',
+          icon: 'circle', score: score, numScore: score, won: score >= 150, unit: 'очков',
           rank: score >= 1200 ? 'мастер слияний' : score >= 500 ? 'отлично' : 'хорошо',
           stats: 'Макс. уровень: ' + (maxTier + 1) + ' из ' + SUIKA_TIERS.length,
           share: 'Слияние: ' + score + ' очков (ур. ' + (maxTier + 1) + ')',
@@ -1340,14 +1425,15 @@ function startSuika() {
     });
   }
   function draw() {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#141923';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = dangerT > 0.1 ? '#ef4444' : 'rgba(255,255,255,0.16)';
+    ctx.strokeStyle = dangerT > 0.1 ? '#ef4444' : th.border;
     ctx.setLineDash([6, 6]);
     ctx.lineWidth = dangerT > 0.1 ? 2 : 1;
     ctx.beginPath(); ctx.moveTo(6, DANGER_Y); ctx.lineTo(W - 6, DANGER_Y); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.strokeStyle = th.border;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(aimX, 38); ctx.lineTo(aimX, H - 6); ctx.stroke();
     if (cd <= 0.05) {
@@ -1376,7 +1462,7 @@ function startSuika() {
       ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = '#f1f5f9';
+    ctx.fillStyle = th.strong;
     ctx.font = 'bold 14px monospace'; ctx.textAlign = 'left';
     ctx.fillText('Счёт: ' + score, 14, 22);
     ctx.textAlign = 'right';
@@ -1441,7 +1527,7 @@ function startWaterSort() {
       sel = tubes[i].length ? i : -1;
       sfx('bad'); render(); return;
     }
-    undo.push(tubes.map(function (t) { return t.slice(); }));
+    undo.push({ tubes: tubes.map(function (t) { return t.slice(); }), extraUsed: extraUsed });
     var p = MonoCore.waterSortPour(tubes[sel], tubes[i], CAP);
     tubes[sel] = p.src; tubes[i] = p.dst;
     sel = -1; moves++;
@@ -1449,7 +1535,7 @@ function startWaterSort() {
     if (MonoCore.waterSortIsSolved(tubes, CAP)) {
       var nextLvl = level + 1;
       gameFinish({
-        icon: 'water', score: level, numScore: 1, won: true, level: nextLvl,
+        icon: 'water', score: level, scoreLabel: 'ур. ' + level, numScore: 1, won: true, level: nextLvl,
         mode: 'ур. ' + level, unit: 'ур.',
         rank: 'уровень ' + level + ' пройден',
         stats: 'Ходов: ' + moves,
@@ -1483,9 +1569,9 @@ function startWaterSort() {
       el.addEventListener('click', function () { tap(parseInt(el.dataset.t, 10)); });
     });
     var u = $('#wsUndo');
-    if (u) u.onclick = function () { if (undo.length) { tubes = undo.pop(); moves = Math.max(0, moves - 1); sel = -1; render(); } };
+    if (u) u.onclick = function () { if (undo.length) { var st = undo.pop(); tubes = st.tubes; extraUsed = st.extraUsed; moves = Math.max(0, moves - 1); sel = -1; render(); } };
     var ex = $('#wsExtra');
-    if (ex) ex.onclick = function () { if (!extraUsed) { extraUsed = true; tubes.push([]); render(); } };
+    if (ex) ex.onclick = function () { if (!extraUsed) { undo.push({ tubes: tubes.map(function (t) { return t.slice(); }), extraUsed: extraUsed }); extraUsed = true; tubes.push([]); render(); } };
     var rs = $('#wsReset');
     if (rs) rs.onclick = function () { startLevel(level); };
   }
@@ -1609,8 +1695,13 @@ var FLOW_COLORS = ['#a8e600', '#38bdf8', '#fb923c', '#f472b6', '#a78bfa', '#2dd4
 var FLOW_PUZZLES = [{"n":5,"pairs":[[[4,0],[3,2]],[[3,3],[0,2]],[[0,1],[1,3]],[[2,3],[2,0]]]},{"n":5,"pairs":[[[1,1],[0,3]],[[0,4],[3,3]],[[3,4],[3,1]],[[4,1],[2,2]]]},{"n":5,"pairs":[[[1,3],[1,0]],[[1,1],[2,3]],[[2,4],[4,2]],[[4,1],[2,0]]]},{"n":5,"pairs":[[[2,0],[0,0]],[[0,1],[0,3]],[[0,4],[3,4]],[[4,4],[4,0]],[[3,0],[3,3]]]},{"n":5,"pairs":[[[2,4],[0,3]],[[1,3],[1,0]],[[1,1],[4,1]],[[4,2],[4,4]],[[3,4],[3,1]]]},{"n":5,"pairs":[[[2,2],[4,2]],[[4,1],[2,0]],[[1,0],[1,3]],[[2,3],[4,3]],[[4,4],[0,2]]]},{"n":6,"pairs":[[[3,4],[3,0]],[[4,0],[5,4]],[[5,5],[0,5]],[[0,4],[0,0]],[[1,0],[2,4]]]},{"n":6,"pairs":[[[1,3],[2,2]],[[1,2],[1,0]],[[0,0],[1,5]],[[1,4],[3,4]],[[4,4],[2,5]]]},{"n":6,"pairs":[[[4,3],[2,4]],[[3,4],[1,5]],[[0,5],[0,0]],[[1,0],[3,1]],[[4,1],[5,3]]]},{"n":6,"pairs":[[[1,1],[0,0]],[[0,1],[0,5]],[[1,5],[3,3]],[[2,3],[4,1]],[[4,0],[5,3]],[[4,3],[2,5]]]},{"n":6,"pairs":[[[1,2],[1,5]],[[1,4],[3,5]],[[3,4],[5,2]],[[4,2],[2,1]],[[1,1],[2,0]],[[3,0],[5,1]]]},{"n":6,"pairs":[[[1,3],[1,0]],[[0,0],[2,4]],[[2,5],[4,4]],[[4,5],[5,4]],[[5,3],[3,0]],[[2,0],[4,1]]]},{"n":7,"pairs":[[[4,2],[5,4]],[[4,4],[6,6]],[[6,5],[4,0]],[[3,0],[1,1]],[[2,1],[0,3]],[[0,4],[2,4]]]},{"n":7,"pairs":[[[2,4],[1,3]],[[1,4],[0,6]],[[0,5],[2,2]],[[2,1],[5,5]],[[4,5],[6,0]],[[5,0],[1,1]]]},{"n":7,"pairs":[[[3,1],[2,0]],[[2,1],[0,4]],[[0,5],[3,2]],[[3,3],[4,4]],[[5,4],[4,6]],[[5,6],[6,2]]]},{"n":7,"pairs":[[[6,0],[6,5]],[[6,6],[5,4]],[[4,4],[5,0]],[[4,0],[2,4]],[[1,4],[2,6]],[[1,6],[2,3]],[[2,2],[1,1]]]},{"n":7,"pairs":[[[5,1],[6,0]],[[5,0],[1,0]],[[0,0],[4,3]],[[5,3],[2,6]],[[1,6],[3,3]],[[2,3],[4,4]],[[5,4],[1,5]]]},{"n":7,"pairs":[[[2,4],[1,2]],[[1,1],[0,4]],[[0,5],[4,5]],[[4,6],[5,4]],[[6,4],[5,2]],[[5,3],[3,2]],[[3,1],[4,2]]]}];
 function startFlow() {
   var pIdx = 0, pz = FLOW_PUZZLES[0], paths = [], drawing = -1, ended = false, begun = 0;
-  var endpoints = {};
-  gameCleanup = function () { document.removeEventListener('pointerup', onUp); };
+  var endpoints = {}, cellEls = [], activePid = null, lastOwner = {};
+  function unbindDocs() {
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    document.removeEventListener('pointercancel', onCancel);
+  }
+  gameCleanup = function () { drawing = -1; activePid = null; unbindDocs(); };
   function lobby() {
     var rec = loadGameProgress().flow;
     pIdx = rec && rec.level ? rec.level % FLOW_PUZZLES.length : 0;
@@ -1629,12 +1720,30 @@ function startFlow() {
       endpoints[pair[0][0] + ',' + pair[0][1]] = pi;
       endpoints[pair[1][0] + ',' + pair[1][1]] = pi;
     });
-    drawing = -1; ended = false; begun = Date.now();
-    render();
-    document.removeEventListener('pointerup', onUp);
+    drawing = -1; activePid = null; ended = false; begun = Date.now();
+    mountBoard();
+    paintBoard();
+    unbindDocs();
+    document.addEventListener('pointermove', onMove, { passive: false });
     document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onCancel);
   }
-  function onUp() { drawing = -1; checkWin(); }
+  function onMove(e) {
+    if (drawing < 0 || ended) return;
+    if (activePid !== null && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+    e.preventDefault();
+    var pt = cellAt(e);
+    if (pt) extendTo(pt);
+  }
+  function onUp(e) {
+    if (activePid !== null && e && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+    drawing = -1; activePid = null;
+    checkWin();
+  }
+  function onCancel(e) {
+    if (activePid !== null && e && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+    drawing = -1; activePid = null;
+  }
   function cellAt(e) {
     var g = $('#flGrid'); if (!g) return null;
     var rect = g.getBoundingClientRect();
@@ -1655,7 +1764,7 @@ function startFlow() {
     for (var i = 0; i < path.length; i++) {
       if (path[i][0] === pt[0] && path[i][1] === pt[1]) {
         paths[drawing] = path.slice(0, i + 1);
-        render(); return;
+        paintBoard(); return;
       }
     }
     if (Math.abs(last[0] - pt[0]) + Math.abs(last[1] - pt[1]) !== 1) return;
@@ -1677,7 +1786,7 @@ function startFlow() {
     }
     path.push(pt);
     sfx('tap');
-    render();
+    paintBoard();
   }
   function checkWin() {
     if (ended) return;
@@ -1692,7 +1801,7 @@ function startFlow() {
       }
     }
     if (done === pz.pairs.length && Object.keys(filled).length === pz.n * pz.n) {
-      ended = true;
+      ended = true; unbindDocs();
       var sec = ((Date.now() - begun) / 1000).toFixed(1);
       var nextIdx = (pIdx + 1) % FLOW_PUZZLES.length;
       gameFinish({
@@ -1706,7 +1815,53 @@ function startFlow() {
       });
     }
   }
-  function render() {
+  function mountBoard() {
+    var html = '';
+    for (var r = 0; r < pz.n; r++) for (var c = 0; c < pz.n; c++) {
+      html += '<div class="fl-cell" data-r="' + r + '" data-c="' + c + '" style="pointer-events:none"></div>';
+    }
+    gameBody.innerHTML =
+      '<div class="word-play">' +
+        '<div class="mini-top"><span>Ур. <b>' + (pIdx + 1) + '/' + FLOW_PUZZLES.length + '</b> (' + pz.n + '×' + pz.n + ')</span><span>Заполнено: <b id="flCov">0%</b></span></div>' +
+        '<div class="fl-grid" id="flGrid" style="grid-template-columns:repeat(' + pz.n + ',1fr);touch-action:none">' + html + '</div>' +
+        '<div class="mini-actions">' +
+          '<button type="button" class="mini-act" id="flReset">Сбросить</button>' +
+          '<button type="button" class="mini-act" id="flNext">Другой уровень</button>' +
+        '</div>' +
+      '</div>';
+    var g = $('#flGrid');
+    cellEls = g ? $$('.fl-cell', g) : [];
+    if (g) {
+      g.addEventListener('pointerdown', function (e) {
+        if (ended) return;
+        e.preventDefault();
+        var pt = cellAt(e); if (!pt) return;
+        var k = keyOf(pt);
+        if (endpoints[k] !== undefined) {
+          activePid = e.pointerId !== undefined ? e.pointerId : -1;
+          try { if (e.pointerId !== undefined && g.setPointerCapture) g.setPointerCapture(e.pointerId); } catch (ignore) {}
+          drawing = endpoints[k];
+          paths[drawing] = [pt];
+          paintBoard();
+        } else if (lastOwner[k] !== undefined) {
+          activePid = e.pointerId !== undefined ? e.pointerId : -1;
+          try { if (e.pointerId !== undefined && g.setPointerCapture) g.setPointerCapture(e.pointerId); } catch (ignore) {}
+          drawing = lastOwner[k];
+          var arr = paths[drawing];
+          for (var i = 0; i < arr.length; i++) {
+            if (arr[i][0] === pt[0] && arr[i][1] === pt[1]) {
+              paths[drawing] = arr.slice(0, i + 1);
+              break;
+            }
+          }
+          paintBoard();
+        }
+      });
+    }
+    var rs = $('#flReset'); if (rs) rs.onclick = begin;
+    var nx = $('#flNext'); if (nx) nx.onclick = function () { pIdx = (pIdx + 1) % FLOW_PUZZLES.length; begin(); };
+  }
+  function paintBoard() {
     var owner = {}, links = {};
     paths.forEach(function (p, pi) {
       for (var i = 0; i < p.length; i++) {
@@ -1723,10 +1878,13 @@ function startFlow() {
         }
       }
     });
+    lastOwner = owner;
     var filledCnt = Object.keys(owner).length;
     var pct = Math.round((filledCnt / (pz.n * pz.n)) * 100);
-    var html = '';
+    var cov = $('#flCov'); if (cov) cov.textContent = pct + '%';
     for (var r = 0; r < pz.n; r++) for (var c = 0; c < pz.n; c++) {
+      var el = cellEls[r * pz.n + c];
+      if (!el) continue;
       var k = r + ',' + c, inner = '';
       var pi = owner[k], lk = links[k];
       if (pi !== undefined) {
@@ -1741,49 +1899,8 @@ function startFlow() {
         var ei = endpoints[k];
         inner += '<span class="fl-dot" style="background:' + FLOW_COLORS[ei % FLOW_COLORS.length] + '">' + (ei + 1) + '</span>';
       }
-      html += '<div class="fl-cell" data-r="' + r + '" data-c="' + c + '">' + inner + '</div>';
+      el.innerHTML = inner;
     }
-    gameBody.innerHTML =
-      '<div class="word-play">' +
-        '<div class="mini-top"><span>Ур. <b>' + (pIdx + 1) + '/' + FLOW_PUZZLES.length + '</b> (' + pz.n + '×' + pz.n + ')</span><span>Заполнено: <b>' + pct + '%</b></span></div>' +
-        '<div class="fl-grid" id="flGrid" style="grid-template-columns:repeat(' + pz.n + ',1fr)">' + html + '</div>' +
-        '<div class="mini-actions">' +
-          '<button type="button" class="mini-act" id="flReset">Сбросить</button>' +
-          '<button type="button" class="mini-act" id="flNext">Другой уровень</button>' +
-        '</div>' +
-      '</div>';
-    var g = $('#flGrid');
-    if (g) {
-      g.addEventListener('pointerdown', function (e) {
-        if (ended) return;
-        e.preventDefault();
-        var pt = cellAt(e); if (!pt) return;
-        var k = keyOf(pt);
-        if (endpoints[k] !== undefined) {
-          drawing = endpoints[k];
-          paths[drawing] = [pt];
-          render();
-        } else if (owner[k] !== undefined) {
-          drawing = owner[k];
-          var arr = paths[drawing];
-          for (var i = 0; i < arr.length; i++) {
-            if (arr[i][0] === pt[0] && arr[i][1] === pt[1]) {
-              paths[drawing] = arr.slice(0, i + 1);
-              break;
-            }
-          }
-          render();
-        }
-      });
-      g.addEventListener('pointermove', function (e) {
-        if (drawing < 0) return;
-        e.preventDefault();
-        var pt = cellAt(e);
-        if (pt) extendTo(pt);
-      });
-    }
-    var rs = $('#flReset'); if (rs) rs.onclick = begin;
-    var nx = $('#flNext'); if (nx) nx.onclick = function () { pIdx = (pIdx + 1) % FLOW_PUZZLES.length; begin(); };
   }
   lobby();
 }
@@ -1792,8 +1909,13 @@ function startFlow() {
 var ZIP_PUZZLES = [{"n":5,"checks":[[3,3],[1,1],[0,4],[4,2],[3,1]]},{"n":5,"checks":[[3,1],[1,0],[1,1],[4,2],[2,3],[0,4]]},{"n":5,"checks":[[3,1],[4,3],[2,0],[0,0],[0,3],[2,2]]},{"n":5,"checks":[[1,1],[3,3],[4,2],[2,0],[0,2],[2,4],[1,3]]},{"n":5,"checks":[[4,0],[0,0],[2,2],[1,3],[2,4],[4,2],[1,1]]},{"n":5,"checks":[[3,3],[4,1],[1,0],[0,2],[1,3],[2,1],[3,4],[4,2]]},{"n":5,"checks":[[3,3],[3,4],[3,2],[4,0],[0,0],[0,3],[1,2],[3,1]]},{"n":6,"checks":[[4,1],[5,0],[3,4],[4,5],[1,3],[0,2],[2,2]]},{"n":6,"checks":[[3,0],[3,3],[4,1],[5,3],[2,5],[1,3],[1,2],[1,1]]},{"n":6,"checks":[[5,5],[5,2],[3,1],[1,0],[0,2],[0,5],[2,4],[4,1]]},{"n":6,"checks":[[1,1],[2,4],[3,2],[1,0],[1,3],[1,5],[5,5],[4,1],[3,0]]},{"n":6,"checks":[[3,1],[0,2],[2,1],[5,0],[5,3],[4,4],[3,5],[0,3],[2,3]]},{"n":6,"checks":[[5,0],[4,1],[3,2],[1,0],[1,2],[1,3],[1,5],[3,3],[5,5],[4,4]]},{"n":6,"checks":[[1,3],[2,0],[1,1],[0,4],[2,4],[4,5],[3,4],[5,2],[5,0],[3,2]]},{"n":6,"checks":[[4,3],[5,5],[2,5],[1,4],[0,2],[0,1],[2,0],[2,3],[3,3],[3,1],[5,0],[5,3]]}];
 function startZip() {
   var pIdx = 0, pz = ZIP_PUZZLES[0], trail = [], dragging = false, ended = false, begun = 0;
-  var checkMap = {};
-  gameCleanup = function () { document.removeEventListener('pointerup', onUp); };
+  var checkMap = {}, cellEls = [], activePid = null;
+  function unbindDocs() {
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    document.removeEventListener('pointercancel', onUp);
+  }
+  gameCleanup = function () { dragging = false; activePid = null; unbindDocs(); };
   function lobby() {
     var rec = loadGameProgress().zip;
     pIdx = rec && rec.level ? rec.level % ZIP_PUZZLES.length : 0;
@@ -1804,12 +1926,25 @@ function startZip() {
     checkMap = {};
     pz.checks.forEach(function (pt, idx) { checkMap[pt[0] + ',' + pt[1]] = idx + 1; });
     trail = [pz.checks[0].slice()];
-    dragging = false; ended = false; begun = Date.now();
-    render();
-    document.removeEventListener('pointerup', onUp);
+    dragging = false; activePid = null; ended = false; begun = Date.now();
+    mountBoard();
+    paintBoard();
+    unbindDocs();
+    document.addEventListener('pointermove', onMove, { passive: false });
     document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
   }
-  function onUp() { dragging = false; }
+  function onMove(e) {
+    if (!dragging || ended) return;
+    if (activePid !== null && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+    e.preventDefault();
+    var pt = cellAt(e);
+    if (pt) tryStep(pt);
+  }
+  function onUp(e) {
+    if (activePid !== null && e && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+    dragging = false; activePid = null;
+  }
   function cellAt(e) {
     var g = $('#zpGrid'); if (!g) return null;
     var rect = g.getBoundingClientRect();
@@ -1833,16 +1968,17 @@ function startZip() {
     // Allow drag backward to undo
     if (trail.length >= 2) {
       var prev = trail[trail.length - 2];
-      if (prev[0] === pt[0] && prev[1] === pt[1]) { trail.pop(); render(); return; }
+      if (prev[0] === pt[0] && prev[1] === pt[1]) { trail.pop(); paintBoard(); return; }
     }
     if (Math.abs(last[0] - pt[0]) + Math.abs(last[1] - pt[1]) !== 1) return;
     for (var i = 0; i < trail.length; i++) if (trail[i][0] === pt[0] && trail[i][1] === pt[1]) return;
     var ck = checkMap[pt[0] + ',' + pt[1]];
     if (ck && ck !== nextExpected()) { sfx('bad'); return; }
+    if (ck === pz.checks.length && trail.length + 1 !== pz.n * pz.n) { sfx('bad'); return; }
     trail.push(pt);
     sfx('tap', trail.length % 10);
     if (trail.length === pz.n * pz.n && ck === pz.checks.length) {
-      ended = true;
+      ended = true; unbindDocs();
       var sec = parseFloat(((Date.now() - begun) / 1000).toFixed(1));
       var nextIdx = (pIdx + 1) % ZIP_PUZZLES.length;
       gameFinish({
@@ -1856,9 +1992,41 @@ function startZip() {
       });
       return;
     }
-    render();
+    paintBoard();
   }
-  function render() {
+  function mountBoard() {
+    var html = '';
+    for (var r = 0; r < pz.n; r++) for (var c = 0; c < pz.n; c++) {
+      html += '<div class="fl-cell" style="pointer-events:none"></div>';
+    }
+    gameBody.innerHTML =
+      '<div class="word-play">' +
+        '<div class="mini-top"><span>Ур. <b>' + (pIdx + 1) + '/' + ZIP_PUZZLES.length + '</b></span><span>Клеток: <b id="zpCount">1/' + (pz.n * pz.n) + '</b></span></div>' +
+        '<div class="fl-grid" id="zpGrid" style="grid-template-columns:repeat(' + pz.n + ',1fr);touch-action:none">' + html + '</div>' +
+        '<div class="mini-actions">' +
+          '<button type="button" class="mini-act" id="zpUndo" disabled>Назад</button>' +
+          '<button type="button" class="mini-act" id="zpReset">Заново</button>' +
+          '<button type="button" class="mini-act" id="zpNext">Следующий</button>' +
+        '</div>' +
+      '</div>';
+    var g = $('#zpGrid');
+    cellEls = g ? $$('.fl-cell', g) : [];
+    if (g) {
+      g.addEventListener('pointerdown', function (e) {
+        if (ended) return;
+        e.preventDefault();
+        var pt = cellAt(e); if (!pt) return;
+        activePid = e.pointerId !== undefined ? e.pointerId : -1;
+        try { if (e.pointerId !== undefined && g.setPointerCapture) g.setPointerCapture(e.pointerId); } catch (ignore) {}
+        dragging = true;
+        tryStep(pt);
+      });
+    }
+    var u = $('#zpUndo'); if (u) u.onclick = function () { if (trail.length > 1) { trail.pop(); paintBoard(); } };
+    var rs = $('#zpReset'); if (rs) rs.onclick = begin;
+    var nx = $('#zpNext'); if (nx) nx.onclick = function () { pIdx = (pIdx + 1) % ZIP_PUZZLES.length; begin(); };
+  }
+  function paintBoard() {
     var vis = {}, links = {};
     trail.forEach(function (pt, i) {
       var k = pt[0] + ',' + pt[1]; vis[k] = i + 1;
@@ -1873,8 +2041,11 @@ function startZip() {
       }
     });
     var acc = 'var(--accent)';
-    var html = '';
+    var cnt = $('#zpCount'); if (cnt) cnt.textContent = trail.length + '/' + (pz.n * pz.n);
+    var u = $('#zpUndo'); if (u) u.disabled = trail.length <= 1;
     for (var r = 0; r < pz.n; r++) for (var c = 0; c < pz.n; c++) {
+      var el = cellEls[r * pz.n + c];
+      if (!el) continue;
       var k = r + ',' + c, inner = '', lk = links[k];
       if (vis[k]) {
         inner += '<span class="fl-pipe-c" style="background:' + acc + '"></span>';
@@ -1884,37 +2055,9 @@ function startZip() {
         if (lk && lk.d) inner += '<span class="fl-pipe-v" style="background:' + acc + ';bottom:0;height:52%"></span>';
       }
       if (checkMap[k]) inner += '<span class="zp-num' + (vis[k] ? ' hit' : '') + '">' + checkMap[k] + '</span>';
-      html += '<div class="fl-cell' + (vis[k] ? ' zp-visited' : '') + '">' + inner + '</div>';
+      el.className = 'fl-cell' + (vis[k] ? ' zp-visited' : '');
+      el.innerHTML = inner;
     }
-    gameBody.innerHTML =
-      '<div class="word-play">' +
-        '<div class="mini-top"><span>Ур. <b>' + (pIdx + 1) + '/' + ZIP_PUZZLES.length + '</b></span><span>Клеток: <b>' + trail.length + '/' + (pz.n * pz.n) + '</b></span></div>' +
-        '<div class="fl-grid" id="zpGrid" style="grid-template-columns:repeat(' + pz.n + ',1fr)">' + html + '</div>' +
-        '<div class="mini-actions">' +
-          '<button type="button" class="mini-act" id="zpUndo"' + (trail.length > 1 ? '' : ' disabled') + '>Назад</button>' +
-          '<button type="button" class="mini-act" id="zpReset">Заново</button>' +
-          '<button type="button" class="mini-act" id="zpNext">Следующий</button>' +
-        '</div>' +
-      '</div>';
-    var g = $('#zpGrid');
-    if (g) {
-      g.addEventListener('pointerdown', function (e) {
-        if (ended) return;
-        e.preventDefault();
-        var pt = cellAt(e); if (!pt) return;
-        dragging = true;
-        tryStep(pt);
-      });
-      g.addEventListener('pointermove', function (e) {
-        if (!dragging || ended) return;
-        e.preventDefault();
-        var pt = cellAt(e);
-        if (pt) tryStep(pt);
-      });
-    }
-    var u = $('#zpUndo'); if (u) u.onclick = function () { if (trail.length > 1) { trail.pop(); render(); } };
-    var rs = $('#zpReset'); if (rs) rs.onclick = begin;
-    var nx = $('#zpNext'); if (nx) nx.onclick = function () { pIdx = (pIdx + 1) % ZIP_PUZZLES.length; begin(); };
   }
   lobby();
 }
@@ -1960,7 +2103,7 @@ function startStack() {
         moving = null;
         ended = true;
         gameFinish({
-          icon: 'layers', score: score, numScore: score, unit: 'сл.',
+          icon: 'layers', score: score, numScore: score, won: score >= 10, unit: 'сл.',
           rank: score >= 35 ? 'архитектор' : score >= 20 ? 'точно' : 'хорошо',
           stats: 'Построена башня из ' + score + ' слоёв',
           share: 'Стек: ' + score + ' слоёв',
@@ -2008,7 +2151,8 @@ function startStack() {
     });
   }
   function draw() {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#12161f';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
     ctx.save();
     ctx.translate(0, camY);
@@ -2021,10 +2165,13 @@ function startStack() {
     }
     if (pulse > 0 && slabs.length) {
       var topS = slabs[slabs.length - 1];
-      ctx.strokeStyle = 'rgba(255,255,255,' + pulse + ')';
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.strokeStyle = th.accent;
       ctx.lineWidth = 3;
       var pad = (1 - pulse) * 18;
       ctx.strokeRect(topS.x - pad, topS.y - pad / 2, topS.w + pad * 2, 24 + pad);
+      ctx.restore();
     }
     if (moving) {
       ctx.fillStyle = 'hsl(' + moving.hue + ', 82%, 58%)';
@@ -2036,11 +2183,11 @@ function startStack() {
       ctx.fillRect(d.x, d.y, d.w, 24);
     }
     ctx.restore();
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = th.strong;
     ctx.font = 'bold 30px monospace'; ctx.textAlign = 'center';
     ctx.fillText(String(score), W / 2, 46);
     if (perfect > 0) {
-      ctx.fillStyle = '#a8e600'; ctx.font = 'bold 14px monospace';
+      ctx.fillStyle = th.accent; ctx.font = 'bold 14px monospace';
       ctx.fillText('PERFECT ×' + perfect, W / 2, 70);
     }
   }
@@ -2084,7 +2231,7 @@ function startSolitaire() {
   }
   function canFound(c, fi) {
     var f = found[fi];
-    return f.length === 0 ? c.r === 1 : (c.s === f[f.length - 1].s && c.r === f[f.length - 1].r + 1);
+    return f.length === 0 ? (c.r === 1 && c.s === fi) : (c.s === f[f.length - 1].s && c.r === f[f.length - 1].r + 1);
   }
   function canCol(c, ci) {
     var col = cols[ci];
@@ -2368,7 +2515,7 @@ var STROOP_WORDS = [
 ];
 var STROOP_DUR = 30;
 function startStroop() {
-  var bag = timerBag(), score = 0, streak = 0, left = 30000, ended = false, targetIdx = 0;
+  var bag = timerBag(), score = 0, streak = 0, bestStreak = 0, left = 30000, ended = false, targetIdx = 0;
   gameCleanup = bag.clear;
   function lobby() {
     gameLobby('palette', 'Струп', 'Выбирай ЦВЕТ букв, а не смысл слова. Ошибка сбрасывает серию.', 'Начать', begin, {
@@ -2378,11 +2525,11 @@ function startStroop() {
     });
   }
   function begin() {
-    bag.clear(); score = 0; streak = 0; left = STROOP_DUR * 1000; ended = false;
+    bag.clear(); score = 0; streak = 0; bestStreak = 0; left = STROOP_DUR * 1000; ended = false;
     var endAt = Date.now() + left;
     gameBody.innerHTML =
       '<div class="st-play">' +
-        '<div class="mini-top"><span>Счёт: <b id="stScore">0</b></span><span id="stTime">' + STROOP_DUR + '.0 с</span></div>' +
+        '<div class="mini-top"><span>Счёт: <b id="stScore">0</b></span><span>Серия: <b id="stStreak">0</b></span><span id="stTime">' + STROOP_DUR + '.0 с</span></div>' +
         '<div class="st-word" id="stWord">—</div>' +
         '<div class="st-btns">' + STROOP_WORDS.map(function (c, i) {
           return '<button type="button" class="st-btn" data-c="' + i + '" style="border-color:' + c.hex + '">' + c.name + '</button>';
@@ -2393,11 +2540,12 @@ function startStroop() {
         e.preventDefault();
         if (ended) return;
         if (parseInt(b.dataset.c, 10) === targetIdx) {
-          score++; streak++; sfx('good'); haptic(5);
+          score++; streak++; if (streak > bestStreak) bestStreak = streak; sfx('good'); haptic(5);
         } else {
           streak = 0; sfx('bad'); haptic(18);
         }
         var sc = $('#stScore'); if (sc) sc.textContent = String(score);
+        var sr = $('#stStreak'); if (sr) sr.textContent = String(streak);
         nextWord();
       });
     });
@@ -2409,10 +2557,10 @@ function startStroop() {
       if (rem <= 0 && !ended) {
         ended = true; bag.clear();
         gameFinish({
-          icon: 'palette', score: score, numScore: score, won: true, unit: 'очк',
+          icon: 'palette', score: score, numScore: score, won: score >= 10, unit: 'очк',
           mode: STROOP_DUR + ' с',
           rank: score >= 25 ? 'железный фокус' : score >= 16 ? 'чётко' : 'разминка',
-          stats: 'За ' + STROOP_DUR + ' секунд',
+          stats: 'За ' + STROOP_DUR + ' секунд · лучшая серия: ' + bestStreak,
           share: 'Струп (' + STROOP_DUR + ' с): ' + score + ' очков',
           again: begin
         });
@@ -2551,7 +2699,15 @@ function startBreakout() {
         for (var i = bricks.length - 1; i >= 0; i--) {
           var br = bricks[i];
           if (b.x + b.r > br.x && b.x - b.r < br.x + br.w && b.y + b.r > br.y && b.y - b.r < br.y + br.h) {
-            b.vy = -b.vy;
+            var ox = Math.min(b.x + b.r - br.x, br.x + br.w - (b.x - b.r));
+            var oy = Math.min(b.y + b.r - br.y, br.y + br.h - (b.y - b.r));
+            if (ox < oy) {
+              b.vx = b.x < br.x + br.w / 2 ? -Math.abs(b.vx) : Math.abs(b.vx);
+              b.x += b.x < br.x + br.w / 2 ? -ox : ox;
+            } else {
+              b.vy = b.y < br.y + br.h / 2 ? -Math.abs(b.vy) : Math.abs(b.vy);
+              b.y += b.y < br.y + br.h / 2 ? -oy : oy;
+            }
             br.hp--;
             if (br.hp <= 0) {
               bricks.splice(i, 1);
@@ -2608,7 +2764,8 @@ function startBreakout() {
     });
   }
   function draw() {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#12161f';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
     bricks.forEach(function (br) {
       ctx.fillStyle = br.c; ctx.globalAlpha = br.hp >= 2 ? 1 : 0.85;
@@ -2627,11 +2784,11 @@ function startBreakout() {
       ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
     });
     ctx.globalAlpha = 1;
-    ctx.fillStyle = '#a8e600';
+    ctx.fillStyle = th.accent;
     ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = th.strong;
     balls.forEach(function (b) { ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); });
-    ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = th.strong; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
     ctx.fillText('Счёт: ' + score + '  Ур. ' + level, 12, 20);
     ctx.textAlign = 'right';
     ctx.fillText('Жизни: ' + lives, W - 12, 20);
@@ -2682,7 +2839,7 @@ function startFlappy() {
         for (var i = pipes.length - 1; i >= 0; i--) {
           var p = pipes[i];
           p.x -= speed * dt;
-          if (score >= 15) p.top = p.baseTop + Math.sin(Date.now() / 550 + p.phase) * 26;
+          if (score >= 15) { p.oscT = (p.oscT || 0) + dt; p.top = p.baseTop + Math.sin(p.oscT * 1.8) * 26; }
           if (!p.scored && p.x + 48 < 96) { p.scored = true; score++; sfx('merge', Math.min(10, score % 10)); }
           var bx = 96, br = 12;
           if (bx + br > p.x && bx - br < p.x + 48 && (y - br < p.top || y + br > p.top + p.gap)) {
@@ -2708,7 +2865,8 @@ function startFlappy() {
     });
   }
   function draw() {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#12161f';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#22c55e';
     pipes.forEach(function (p) {
@@ -2726,7 +2884,7 @@ function startFlappy() {
     ctx.fillStyle = '#0b0e14'; ctx.beginPath(); ctx.arc(5, -4, 3, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.moveTo(12, -2); ctx.lineTo(21, 2); ctx.lineTo(12, 6); ctx.closePath(); ctx.fill();
     ctx.restore();
-    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 34px monospace'; ctx.textAlign = 'center';
+    ctx.fillStyle = th.strong; ctx.font = 'bold 34px monospace'; ctx.textAlign = 'center';
     ctx.fillText(String(score), W / 2, 52);
     if (!started) { ctx.font = '14px monospace'; ctx.fillStyle = '#94a3b8'; ctx.fillText('тапни для старта', W / 2, H / 2 + 54); }
   }
@@ -2811,21 +2969,24 @@ function startPong() {
     });
   }
   function draw() {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#12161f';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.setLineDash([8, 8]);
+    ctx.strokeStyle = th.border; ctx.setLineDash([8, 8]);
     ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke(); ctx.setLineDash([]);
     trail.forEach(function (t, i) {
-      ctx.globalAlpha = (i + 1) / trail.length * 0.3; ctx.fillStyle = '#a8e600';
+      ctx.globalAlpha = (i + 1) / trail.length * 0.3; ctx.fillStyle = th.accent;
       ctx.beginPath(); ctx.arc(t.x, t.y, ball.r * 0.8, 0, Math.PI * 2); ctx.fill();
     });
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#f87171'; ctx.fillRect(ax, 26, 84, 12);
-    ctx.fillStyle = '#a8e600'; ctx.fillRect(px, H - 38, 84, 12);
-    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
-    ctx.font = 'bold 28px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(248,250,252,0.5)';
+    ctx.fillStyle = th.accent; ctx.fillRect(px, H - 38, 84, 12);
+    ctx.fillStyle = th.strong; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 28px monospace'; ctx.textAlign = 'center';
+    ctx.globalAlpha = 0.55; ctx.fillStyle = th.muted;
     ctx.fillText(String(aScore), W / 2, H / 2 - 22);
     ctx.fillText(String(pScore), W / 2, H / 2 + 44);
+    ctx.globalAlpha = 1;
   }
   lobby();
 }
@@ -2896,16 +3057,17 @@ function startDodge() {
     });
   }
   function draw(py) {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#12161f';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#f87171';
     obs.forEach(function (o) { ctx.fillRect(o.x, o.y, o.w, o.h); });
     ctx.fillStyle = '#38bdf8';
     orbs.forEach(function (orb) { ctx.beginPath(); ctx.arc(orb.x, orb.y, 10, 0, Math.PI * 2); ctx.fill(); });
     if (shield) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py, 22, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.fillStyle = '#a8e600';
+    ctx.fillStyle = th.accent;
     ctx.beginPath(); ctx.moveTo(px, py - 16); ctx.lineTo(px + 13, py + 12); ctx.lineTo(px - 13, py + 12); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = th.strong; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'left';
     ctx.fillText('Блоки: ' + score, 12, 24);
   }
   lobby();
@@ -3051,15 +3213,29 @@ function startTetris() {
     $('#tRot').onclick = function () { if (!ended) rotate(); };
     $('#tHold').onclick = hold;
     $('#tDrop').onclick = function () { if (!ended) hardDrop(); };
-    var sx = 0, sy = 0;
-    cv.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; });
+    var sx = 0, sy = 0, swDown = false, swPid = null;
+    cv.addEventListener('pointerdown', function (e) {
+      if (swDown) return;
+      e.preventDefault();
+      sx = e.clientX; sy = e.clientY; swDown = true;
+      swPid = e.pointerId !== undefined ? e.pointerId : -1;
+      try { if (e.pointerId !== undefined && cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (ignore) {}
+    });
+    cv.addEventListener('pointercancel', function (e) {
+      if (swPid !== null && e.pointerId !== undefined && swPid !== -1 && e.pointerId !== swPid) return;
+      swDown = false; swPid = null;
+    });
     cv.addEventListener('pointerup', function (e) {
+      if (!swDown) return;
+      if (swPid !== null && e.pointerId !== undefined && swPid !== -1 && e.pointerId !== swPid) return;
+      swDown = false; swPid = null;
       if (ended) return;
       var dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dx) < 16 && Math.abs(dy) < 16) rotate();
       else if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0);
       else if (dy > 32) hardDrop();
-      else hold();
+      else if (dy > 16) softDrop();
+      else if (dy < -24) hold();
     });
     document.removeEventListener('keydown', kd); document.addEventListener('keydown', kd);
     stopFn = startLoop(function (dt) {
@@ -3080,9 +3256,10 @@ function startTetris() {
     }
   }
   function draw() {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#12161f';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.strokeStyle = th.border;
     ctx.strokeRect(OX - 1, OY - 1, COLS * SZ + 2, ROWS * SZ + 2);
     for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
       var v = grid[r][c];
@@ -3090,19 +3267,21 @@ function startTetris() {
     }
     if (cur) {
       var gy = ghostY();
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.globalAlpha = 0.24;
+      ctx.fillStyle = COLS_C[cur.id];
       for (var y = 0; y < cur.m.length; y++) for (var x = 0; x < cur.m[y].length; x++) {
         if (cur.m[y][x]) ctx.fillRect(OX + (px + x) * SZ, OY + (gy + y) * SZ, SZ - 1, SZ - 1);
       }
+      ctx.globalAlpha = 1;
       ctx.fillStyle = COLS_C[cur.id];
       for (var y2 = 0; y2 < cur.m.length; y2++) for (var x2 = 0; x2 < cur.m[y2].length; x2++) {
         if (cur.m[y2][x2]) ctx.fillRect(OX + (px + x2) * SZ, OY + (py + y2) * SZ, SZ - 1, SZ - 1);
       }
     }
-    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = th.muted; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
     ctx.fillText('NEXT', 226, 26); drawMini(nextId, 226, 36);
     ctx.fillText('HOLD', 226, 108); drawMini(holdId, 226, 118);
-    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px monospace';
+    ctx.fillStyle = th.strong; ctx.font = 'bold 13px monospace';
     ctx.fillText('СЧЁТ', 226, 198); ctx.fillText(String(score), 226, 218);
     ctx.fillText('ЛИНИИ', 226, 250); ctx.fillText(String(lines), 226, 270);
     ctx.fillText('УР.', 226, 302); ctx.fillText(String(level), 226, 322);
@@ -3134,9 +3313,25 @@ function startAsteroids() {
       var r = cv.getBoundingClientRect();
       sx = Math.max(18, Math.min(W - 18, (e.clientX - r.left) * (W / r.width)));
     }
-    cv.addEventListener('pointerdown', function (e) { holding = true; setX(e); });
-    cv.addEventListener('pointermove', function (e) { if (holding) setX(e); });
-    cv.addEventListener('pointerup', function () { holding = false; });
+    var activePid = null;
+    cv.addEventListener('pointerdown', function (e) {
+      if (holding) return;
+      e.preventDefault(); holding = true;
+      activePid = e.pointerId !== undefined ? e.pointerId : -1;
+      try { if (e.pointerId !== undefined && cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (ignore) {}
+      setX(e);
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!holding) return;
+      if (activePid !== null && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+      setX(e);
+    });
+    function releaseHold(e) {
+      if (activePid !== null && e && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+      holding = false; activePid = null;
+    }
+    cv.addEventListener('pointerup', releaseHold);
+    cv.addEventListener('pointercancel', releaseHold);
     stopFn = startLoop(function (dt) {
       if (ended) return false;
       fireT -= dt; invT = Math.max(0, invT - dt);
@@ -3195,19 +3390,20 @@ function startAsteroids() {
     });
   }
   function draw() {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#0f131b';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#94a3b8';
-    rocks.forEach(function (rk) { ctx.beginPath(); ctx.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke(); });
-    ctx.fillStyle = '#facc15';
+    rocks.forEach(function (rk) { ctx.beginPath(); ctx.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = th.border; ctx.stroke(); });
+    ctx.fillStyle = th.light ? '#d97706' : '#facc15';
     bullets.forEach(function (b) { ctx.fillRect(b.x - 2, b.y - 6, 4, 12); });
     ctx.fillStyle = '#fb923c';
     parts.forEach(function (pt) { ctx.globalAlpha = Math.max(0, pt.life / 0.35); ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4); });
     ctx.globalAlpha = invT > 0 && Math.floor(invT * 10) % 2 === 0 ? 0.35 : 1;
-    ctx.fillStyle = '#a8e600';
+    ctx.fillStyle = th.accent;
     ctx.beginPath(); ctx.moveTo(sx, H - 64); ctx.lineTo(sx + 13, H - 36); ctx.lineTo(sx - 13, H - 36); ctx.closePath(); ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = th.strong; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
     ctx.fillText('Счёт: ' + score + '  Волна ' + wave, 12, 22);
     ctx.textAlign = 'right'; ctx.fillText('Жизни: ' + lives, W - 12, 22);
   }
@@ -3239,22 +3435,41 @@ function startInvaders() {
       var r = cv.getBoundingClientRect();
       sx = Math.max(20, Math.min(W - 20, (e.clientX - r.left) * (W / r.width)));
     }
-    cv.addEventListener('pointerdown', function (e) { holding = true; setX(e); });
-    cv.addEventListener('pointermove', function (e) { if (holding) setX(e); });
-    cv.addEventListener('pointerup', function () { holding = false; });
+    var activePid = null;
+    cv.addEventListener('pointerdown', function (e) {
+      if (holding) return;
+      e.preventDefault(); holding = true;
+      activePid = e.pointerId !== undefined ? e.pointerId : -1;
+      try { if (e.pointerId !== undefined && cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (ignore) {}
+      setX(e);
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!holding) return;
+      if (activePid !== null && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+      setX(e);
+    });
+    function releaseHold(e) {
+      if (activePid !== null && e && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+      holding = false; activePid = null;
+    }
+    cv.addEventListener('pointerup', releaseHold);
+    cv.addEventListener('pointercancel', releaseHold);
     stopFn = startLoop(function (dt) {
       if (ended) return false;
       fireT -= dt; eFireT -= dt;
       if (holding && fireT <= 0) { bullets.push({ x: sx, y: H - 48, vy: -390 }); fireT = 0.22; sfx('tap', 6); }
       var spd = (24 + wave * 8) * dt;
-      var edge = false;
+      var edge = false, minX = Infinity, maxR = -Infinity;
       enemies.forEach(function (en) {
         en.x += dir * spd;
-        if (en.x < 10 || en.x + en.w > W - 10) edge = true;
+        if (en.x < minX) minX = en.x;
+        if (en.x + en.w > maxR) maxR = en.x + en.w;
+        if ((dir < 0 && en.x < 10) || (dir > 0 && en.x + en.w > W - 10)) edge = true;
       });
       if (edge) {
+        var fixX = minX < 10 ? 10 - minX : (maxR > W - 10 ? (W - 10) - maxR : 0);
         dir = -dir;
-        enemies.forEach(function (en) { en.y += 14; if (en.y + en.h >= H - 62) ended = true; });
+        enemies.forEach(function (en) { en.x += fixX; en.y += 14; if (en.y + en.h >= H - 62) ended = true; });
       }
       if (eFireT <= 0 && enemies.length) {
         var shooter = enemies[rnd(enemies.length)];
@@ -3309,7 +3524,8 @@ function startInvaders() {
     });
   }
   function draw() {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#0f131b';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
     if (ufo) { ctx.fillStyle = '#f472b6'; ctx.fillRect(ufo.x, ufo.y, 36, 14); }
     enemies.forEach(function (en) {
@@ -3322,10 +3538,10 @@ function startInvaders() {
       ctx.fillStyle = '#22c55e'; ctx.fillRect(sh.x, sh.y, 38, 18);
     });
     ctx.globalAlpha = 1;
-    ctx.fillStyle = '#facc15'; bullets.forEach(function (b) { ctx.fillRect(b.x - 2, b.y - 8, 4, 12); });
+    ctx.fillStyle = th.light ? '#d97706' : '#facc15'; bullets.forEach(function (b) { ctx.fillRect(b.x - 2, b.y - 8, 4, 12); });
     ctx.fillStyle = '#f87171'; eBullets.forEach(function (b) { ctx.fillRect(b.x - 2, b.y, 4, 10); });
-    ctx.fillStyle = '#a8e600'; ctx.fillRect(sx - 16, H - 38, 32, 12); ctx.fillRect(sx - 5, H - 46, 10, 8);
-    ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = th.accent; ctx.fillRect(sx - 16, H - 38, 32, 12); ctx.fillRect(sx - 5, H - 46, 10, 8);
+    ctx.fillStyle = th.strong; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
     ctx.fillText('Счёт: ' + score + '  Волна ' + wave, 12, 22);
     ctx.textAlign = 'right'; ctx.fillText('Жизни: ' + lives, W - 12, 22);
   }
@@ -3429,16 +3645,29 @@ function startGolf() {
       var r = cv.getBoundingClientRect();
       return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
     }
+    var dragPid = null;
     cv.addEventListener('pointerdown', function (e) {
-      if (ended || Math.hypot(vx, vy) > 12) return;
+      if (drag || ended || Math.hypot(vx, vy) > 12) return;
+      e.preventDefault();
       drag = pt(e);
+      dragPid = e.pointerId !== undefined ? e.pointerId : -1;
+      try { if (e.pointerId !== undefined && cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (ignore) {}
     });
-    cv.addEventListener('pointermove', function (e) { if (drag) drag.cur = pt(e); });
+    cv.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (dragPid !== null && e.pointerId !== undefined && dragPid !== -1 && e.pointerId !== dragPid) return;
+      drag.cur = pt(e);
+    });
+    cv.addEventListener('pointercancel', function (e) {
+      if (dragPid !== null && e.pointerId !== undefined && dragPid !== -1 && e.pointerId !== dragPid) return;
+      drag = null; dragPid = null;
+    });
     cv.addEventListener('pointerup', function (e) {
       if (!drag) return;
+      if (dragPid !== null && e.pointerId !== undefined && dragPid !== -1 && e.pointerId !== dragPid) return;
       var end = pt(e);
       var dx = drag.x - end.x, dy = drag.y - end.y;
-      drag = null;
+      drag = null; dragPid = null;
       var len = Math.hypot(dx, dy);
       if (len < 10) return;
       var p = Math.min(540, len * 4.2);
@@ -3448,23 +3677,37 @@ function startGolf() {
     stopFn = startLoop(function (dt) {
       if (ended) return false;
       var h = HOLES[hi];
-      ball.x += vx * dt; ball.y += vy * dt;
-      var fric = Math.pow(0.24, dt);
-      vx *= fric; vy *= fric;
+      var sub = 4, sdt = dt / sub, fric = Math.pow(0.24, sdt);
+      for (var si = 0; si < sub; si++) {
+        ball.x += vx * sdt; ball.y += vy * sdt;
+        vx *= fric; vy *= fric;
+        if (ball.x < 16 + ball.r) { ball.x = 16 + ball.r; vx = Math.abs(vx) * 0.8; }
+        if (ball.x > W - 16 - ball.r) { ball.x = W - 16 - ball.r; vx = -Math.abs(vx) * 0.8; }
+        if (ball.y < 36 + ball.r) { ball.y = 36 + ball.r; vy = Math.abs(vy) * 0.8; }
+        if (ball.y > H - 16 - ball.r) { ball.y = H - 16 - ball.r; vy = -Math.abs(vy) * 0.8; }
+        h.walls.forEach(function (w) {
+          var cx = Math.max(w[0], Math.min(w[0] + w[2], ball.x));
+          var cy = Math.max(w[1], Math.min(w[1] + w[3], ball.y));
+          var dx = ball.x - cx, dy = ball.y - cy, d = Math.hypot(dx, dy);
+          if (d < ball.r) {
+            if (d > 0.01) {
+              var nx = dx / d, ny = dy / d;
+              ball.x = cx + nx * ball.r; ball.y = cy + ny * ball.r;
+              var vn = vx * nx + vy * ny;
+              if (vn < 0) { vx -= 1.8 * vn * nx; vy -= 1.8 * vn * ny; }
+            } else {
+              var dL = ball.x - w[0], dR = (w[0] + w[2]) - ball.x;
+              var dT = ball.y - w[1], dB = (w[1] + w[3]) - ball.y;
+              var m = Math.min(dL, dR, dT, dB);
+              if (m === dL) { ball.x = w[0] - ball.r; vx = -Math.abs(vx) * 0.8; }
+              else if (m === dR) { ball.x = w[0] + w[2] + ball.r; vx = Math.abs(vx) * 0.8; }
+              else if (m === dT) { ball.y = w[1] - ball.r; vy = -Math.abs(vy) * 0.8; }
+              else { ball.y = w[1] + w[3] + ball.r; vy = Math.abs(vy) * 0.8; }
+            }
+          }
+        });
+      }
       if (Math.hypot(vx, vy) < 8) { vx = 0; vy = 0; }
-      if (ball.x < 16 + ball.r) { ball.x = 16 + ball.r; vx = Math.abs(vx) * 0.8; }
-      if (ball.x > W - 16 - ball.r) { ball.x = W - 16 - ball.r; vx = -Math.abs(vx) * 0.8; }
-      if (ball.y < 36 + ball.r) { ball.y = 36 + ball.r; vy = Math.abs(vy) * 0.8; }
-      if (ball.y > H - 16 - ball.r) { ball.y = H - 16 - ball.r; vy = -Math.abs(vy) * 0.8; }
-      h.walls.forEach(function (w) {
-        var cx = Math.max(w[0], Math.min(w[0] + w[2], ball.x));
-        var cy = Math.max(w[1], Math.min(w[1] + w[3], ball.y));
-        var dx = ball.x - cx, dy = ball.y - cy, d = Math.hypot(dx, dy);
-        if (d < ball.r) {
-          if (Math.abs(dx) > Math.abs(dy)) vx = -vx * 0.8; else vy = -vy * 0.8;
-          if (d > 0.01) { ball.x = cx + (dx / d) * ball.r; ball.y = cy + (dy / d) * ball.r; }
-        }
-      });
       if (Math.hypot(ball.x - h.h[0], ball.y - h.h[1]) < 18 && Math.hypot(vx, vy) < 280) {
         sfx('clear'); haptic(14);
         if (hi + 1 < HOLES.length) loadHole(hi + 1);
@@ -3521,11 +3764,23 @@ function startBasketball() {
     cv = sc.cv; ctx = sc.ctx;
     hoopX = W / 2; hoopDir = 1; score = 0; streak = 0; left = 45; ended = false; drag0 = null; resetBall();
     function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) }; }
-    cv.addEventListener('pointerdown', function (e) { if (!ball.flying && !ended) drag0 = pt(e); });
+    var dragPid = null;
+    cv.addEventListener('pointerdown', function (e) {
+      if (drag0 || ball.flying || ended) return;
+      e.preventDefault();
+      drag0 = pt(e);
+      dragPid = e.pointerId !== undefined ? e.pointerId : -1;
+      try { if (e.pointerId !== undefined && cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (ignore) {}
+    });
+    cv.addEventListener('pointercancel', function (e) {
+      if (dragPid !== null && e.pointerId !== undefined && dragPid !== -1 && e.pointerId !== dragPid) return;
+      drag0 = null; dragPid = null;
+    });
     cv.addEventListener('pointerup', function (e) {
       if (!drag0 || ball.flying || ended) return;
+      if (dragPid !== null && e.pointerId !== undefined && dragPid !== -1 && e.pointerId !== dragPid) return;
       var end = pt(e), dx = end.x - drag0.x, dy = end.y - drag0.y;
-      drag0 = null;
+      drag0 = null; dragPid = null;
       if (dy > -24) return;
       var mag = Math.min(260, Math.abs(dy));
       ball.vx = dx * 2.1;
@@ -3572,14 +3827,15 @@ function startBasketball() {
     });
   }
   function draw() {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#12161f';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.strokeRect(hoopX - 42, 74, 84, 62);
     ctx.strokeStyle = '#f97316'; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.moveTo(hoopX - 30, 144); ctx.lineTo(hoopX + 30, 144); ctx.stroke();
     ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#0b0e14'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = th.strong; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'left';
     ctx.fillText('Счёт: ' + score + (streak >= 2 ? ' (×' + streak + ')' : ''), 12, 24);
     ctx.textAlign = 'right'; ctx.fillText(Math.max(0, left).toFixed(1) + ' с', W - 12, 24);
   }
@@ -3595,6 +3851,7 @@ function startDarts() {
     gameLobby('aim', 'Дартс', 'Настоящая мишень: яблочко 50/25, кольца ×2 и ×3. 9 дротиков.', 'Начать', begin);
   }
   function begin() {
+    if (stopFn) { stopFn(); stopFn = null; }
     var sc = makeCanvas('тапни в момент пересечения центра', W, H);
     if (!sc) return;
     cv = sc.cv; ctx = sc.ctx;
@@ -3619,6 +3876,7 @@ function startDarts() {
       sfx(pts >= 40 ? 'clear' : pts > 0 ? 'good' : 'bad'); haptic(8);
       if (thrown >= 9) {
         ended = true;
+        if (stopFn) { stopFn(); stopFn = null; }
         gameFinish({
           icon: 'aim', score: score, numScore: score, won: score >= 120, unit: 'очк',
           rank: score >= 320 ? 'чемпион' : score >= 200 ? 'меткий' : 'хорошо',
@@ -3634,7 +3892,8 @@ function startDarts() {
     });
   }
   function draw() {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#12161f';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
     ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2); ctx.fillStyle = '#1e293b'; ctx.fill();
     ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(CX, CY, 130, 0, Math.PI * 2); ctx.stroke();
@@ -3649,7 +3908,7 @@ function startDarts() {
     ctx.strokeStyle = '#a8e600'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(ax, ay, 12, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(ax - 16, ay); ctx.lineTo(ax + 16, ay); ctx.moveTo(ax, ay - 16); ctx.lineTo(ax, ay + 16); ctx.stroke();
-    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = th.strong; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'left';
     ctx.fillText('Счёт: ' + score, 14, 24);
     ctx.textAlign = 'right'; ctx.fillText('Дротик ' + Math.min(9, thrown + 1) + '/9', W - 14, 24);
   }
@@ -3681,7 +3940,7 @@ function startRhythm() {
     if (bestIdx >= 0 && bestD <= 42) {
       notes.splice(bestIdx, 1);
       combo++;
-      if (bestD <= 18) { score += 3; feedback = { txt: 'PERFECT', c: '#a8e600', t: 0.45 }; }
+      if (bestD <= 18) { score += 3; feedback = { txt: 'PERFECT', c: canvasTheme().accent, t: 0.45 }; }
       else { score += 1; feedback = { txt: 'GOOD', c: '#38bdf8', t: 0.4 }; }
       if (settings.sound) { try { ensureAudio(); tone(FREQS[lane], 0, 0.14, 'triangle', 0.08); } catch (e) {} }
       haptic(6);
@@ -3731,22 +3990,24 @@ function startRhythm() {
     });
   }
   function draw() {
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#12161f';
+    var th = canvasTheme();
+    ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
     var lw = W / 4;
     for (var l = 0; l < 4; l++) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.strokeStyle = th.border;
       ctx.strokeRect(l * lw, 0, lw, H);
-      ctx.fillStyle = 'rgba(168,230,0,0.12)';
+      ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = th.accent;
       ctx.fillRect(l * lw + 2, HIT_Y - 14, lw - 4, 28);
+      ctx.restore();
     }
-    ctx.fillStyle = '#a8e600';
+    ctx.fillStyle = th.accent;
     notes.forEach(function (n) { ctx.fillRect(n.lane * lw + 8, n.y - 12, lw - 16, 24); });
     if (feedback) {
       ctx.fillStyle = feedback.c; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center';
       ctx.fillText(feedback.txt, W / 2, 190);
     }
-    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = th.strong; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
     ctx.fillText('Счёт: ' + score + '  ×' + combo, 12, 22);
     ctx.textAlign = 'right'; ctx.fillText(Math.max(0, left).toFixed(1) + ' с', W - 12, 22);
   }
@@ -3761,6 +4022,7 @@ function startPenalty() {
     gameLobby('aim', 'Пенальти', 'Серия из 5 ударов: лови момент, когда прицел уходит от вратаря.', 'Начать', begin);
   }
   function begin() {
+    if (stopFn) { stopFn(); stopFn = null; }
     t = 0; kicks = 0; goals = 0; ended = false; msg = '';
     render();
     stopFn = startLoop(function (dt) {
@@ -3779,6 +4041,7 @@ function startPenalty() {
     else { msg = 'СЕЙВ!'; sfx('bad'); haptic(16); }
     if (kicks >= 5) {
       ended = true;
+      if (stopFn) { stopFn(); stopFn = null; }
       gameFinish({
         icon: 'aim', score: goals, numScore: goals, won: goals >= 3, unit: 'из 5',
         rank: goals === 5 ? 'бомбардир' : goals >= 3 ? 'победа' : 'мимо',
@@ -3795,7 +4058,7 @@ function startPenalty() {
       '<div class="word-play">' +
         '<div class="mini-top"><span>Голы: <b>' + goals + '</b></span><span>Удар ' + Math.min(5, kicks + 1) + '/5</span></div>' +
         '<div style="position:relative;height:68px;width:100%;max-width:320px;margin:12px auto;border:2px solid var(--border-strong);border-radius:10px;background:var(--surface)">' +
-          '<div id="pnAim" style="position:absolute;top:14px;width:12px;height:40px;margin-left:-6px;border-radius:6px;background:var(--accent)"></div>' +
+          '<div id="pnAim" style="position:absolute;left:' + (50 + Math.sin(t * 3.1) * 44) + '%;top:14px;width:12px;height:40px;margin-left:-6px;border-radius:6px;background:var(--accent)"></div>' +
         '</div>' +
         '<div class="aim-hint">' + escHtml(msg || 'бей, когда бегунок ближе к углу ворот') + '</div>' +
         '<button type="button" class="g-btn" id="pnKick">Удар</button>' +
@@ -3807,7 +4070,7 @@ function startPenalty() {
 
 /* --- bowling (dt-safe aim + real 10-frame strike/spare scoring) --- */
 function startBowling() {
-  var stopFn = null, t = 0, rolls = [], frame = 1, ballInFrame = 1, pinsLeft = 10, ended = false, msg = '';
+  var stopFn = null, t = 0, rolls = [], frame = 1, ballInFrame = 1, pinsLeft = 10, f10r1 = -1, ended = false, msg = '';
   gameCleanup = function () { if (stopFn) stopFn(); };
   function lobby() {
     gameLobby('circle', 'Боулинг', '10 фреймов со страйками и спэрами! Жми «Бросок» ближе к центру.', 'Начать', begin);
@@ -3833,19 +4096,43 @@ function startBowling() {
     var off = Math.abs(Math.sin(t * 2.8));
     var knocked = off < 0.14 ? pinsLeft : Math.max(0, Math.round((1 - off) * pinsLeft));
     rolls.push(knocked);
-    if (ballInFrame === 1 && knocked === 10) {
-      msg = 'STRIKE!'; sfx('clear'); haptic(14);
-      frame++; pinsLeft = 10;
-    } else if (ballInFrame === 1) {
-      msg = 'Сбито: ' + knocked; sfx('tap', 3);
-      pinsLeft -= knocked; ballInFrame = 2;
+    if (frame < 10) {
+      if (ballInFrame === 1 && knocked === 10) {
+        msg = 'STRIKE!'; sfx('clear'); haptic(14);
+        frame++; pinsLeft = 10;
+      } else if (ballInFrame === 1) {
+        msg = 'Сбито: ' + knocked; sfx('tap', 3);
+        pinsLeft -= knocked; ballInFrame = 2;
+      } else {
+        msg = knocked === pinsLeft ? 'SPARE!' : 'Сбито: ' + knocked;
+        sfx(knocked === pinsLeft ? 'good' : 'tap');
+        frame++; ballInFrame = 1; pinsLeft = 10;
+      }
     } else {
-      msg = knocked === pinsLeft ? 'SPARE!' : 'Сбито: ' + knocked;
-      sfx(knocked === pinsLeft ? 'good' : 'tap');
-      frame++; ballInFrame = 1; pinsLeft = 10;
+      if (ballInFrame === 1) {
+        f10r1 = knocked;
+        if (knocked === 10) { msg = 'STRIKE!'; sfx('clear'); haptic(14); pinsLeft = 10; ballInFrame = 2; }
+        else { msg = 'Сбито: ' + knocked; sfx('tap', 3); pinsLeft -= knocked; ballInFrame = 2; }
+      } else if (ballInFrame === 2) {
+        if (f10r1 === 10) {
+          msg = knocked === 10 ? 'STRIKE!' : 'Сбито: ' + knocked;
+          sfx(knocked === 10 ? 'clear' : 'tap', 3);
+          pinsLeft = knocked === 10 ? 10 : pinsLeft - knocked;
+          ballInFrame = 3;
+        } else if (knocked === pinsLeft) {
+          msg = 'SPARE!'; sfx('good'); pinsLeft = 10; ballInFrame = 3;
+        } else {
+          msg = 'Сбито: ' + knocked; sfx('tap'); frame = 11;
+        }
+      } else {
+        msg = knocked === 10 ? 'STRIKE!' : 'Сбито: ' + knocked;
+        sfx(knocked === 10 ? 'clear' : 'tap');
+        frame = 11;
+      }
     }
     if (frame > 10) {
       ended = true;
+      if (stopFn) { stopFn(); stopFn = null; }
       var total = calcScore();
       gameFinish({
         icon: 'circle', score: total, numScore: total, won: total >= 80, unit: 'очк',
@@ -3859,7 +4146,8 @@ function startBowling() {
     render();
   }
   function begin() {
-    t = 0; rolls = []; frame = 1; ballInFrame = 1; pinsLeft = 10; ended = false; msg = '';
+    if (stopFn) { stopFn(); stopFn = null; }
+    t = 0; rolls = []; frame = 1; ballInFrame = 1; pinsLeft = 10; f10r1 = -1; ended = false; msg = '';
     render();
     stopFn = startLoop(function (dt) {
       t += dt;
@@ -3874,7 +4162,7 @@ function startBowling() {
         '<div class="mini-top"><span>Счёт: <b>' + calcScore() + '</b></span><span>Фрейм ' + Math.min(10, frame) + '/10 · кегли: ' + pinsLeft + '</span></div>' +
         '<div style="position:relative;height:44px;width:100%;max-width:320px;margin:16px auto;border:2px solid var(--border-strong);border-radius:10px;background:var(--surface)">' +
           '<div style="position:absolute;left:44%;width:12%;top:0;bottom:0;background:color-mix(in srgb, var(--accent) 26%, transparent)"></div>' +
-          '<div id="bwAim" style="position:absolute;top:6px;width:10px;height:30px;margin-left:-5px;border-radius:5px;background:var(--accent)"></div>' +
+          '<div id="bwAim" style="position:absolute;left:' + (50 + Math.sin(t * 2.8) * 44) + '%;top:6px;width:10px;height:30px;margin-left:-5px;border-radius:5px;background:var(--accent)"></div>' +
         '</div>' +
         '<div class="aim-hint">' + escHtml(msg || 'поймай центр дорожки для страйка') + '</div>' +
         '<button type="button" class="g-btn" id="bwThrow">Бросок</button>' +
@@ -3913,11 +4201,13 @@ function startSnake() {
     });
   }
   function emptyCell() {
-    for (var tries = 0; tries < 200; tries++) {
-      var x = rnd(N), y = rnd(N);
-      if (!snake.some(function (s) { return s[0] === x && s[1] === y; }) && (!food || food[0] !== x || food[1] !== y)) return [x, y];
-    }
-    return [0, 0];
+    var occ = {};
+    snake.forEach(function (s) { occ[s[0] + ',' + s[1]] = 1; });
+    if (food) occ[food[0] + ',' + food[1]] = 1;
+    if (bonus) occ[bonus[0] + ',' + bonus[1]] = 1;
+    var free = [];
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if (!occ[x + ',' + y]) free.push([x, y]);
+    return free.length ? free[rnd(free.length)] : null;
   }
   function begin() {
     cleanup(); snake = [[6, 7], [5, 7], [4, 7]]; dir = [1, 0]; nextDir = [1, 0]; score = 0; ended = false; bonus = null; bonusT = 0;
@@ -3930,14 +4220,24 @@ function startSnake() {
       '</div>';
     stopStick = mountStick($('#snStick'), function (dx, dy) { setDir(dx, dy); }, { repeatMs: 0 });
     var g = $('#snGrid'), st = null;
-    g.addEventListener('pointerdown', function (e) { st = { x: e.clientX, y: e.clientY }; });
+    g.addEventListener('pointerdown', function (e) {
+      if (st) return;
+      e.preventDefault();
+      st = { x: e.clientX, y: e.clientY, pid: e.pointerId !== undefined ? e.pointerId : -1 };
+      try { if (e.pointerId !== undefined && g.setPointerCapture) g.setPointerCapture(e.pointerId); } catch (ignore) {}
+    });
+    g.addEventListener('pointercancel', function (e) {
+      if (st && e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
+      st = null;
+    });
     g.addEventListener('pointerup', function (e) {
       if (!st) return;
+      if (e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
       var dx = e.clientX - st.x, dy = e.clientY - st.y; st = null;
       if (Math.abs(dx) < 16 && Math.abs(dy) < 16) return;
       if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0); else setDir(0, dy > 0 ? 1 : -1);
     });
-    document.addEventListener('keydown', kd);
+    document.removeEventListener('keydown', kd); document.addEventListener('keydown', kd);
     render();
     bag.every(step, 155);
   }
@@ -3947,24 +4247,31 @@ function startSnake() {
     var hx = snake[0][0] + dir[0], hy = snake[0][1] + dir[1];
     if (SNAKE_WRAP) { hx = (hx + N) % N; hy = (hy + N) % N; }
     else if (hx < 0 || hy < 0 || hx >= N || hy >= N) { return over(); }
-    if (snake.some(function (s) { return s[0] === hx && s[1] === hy; })) return over();
+    var hitBonus = bonus && hx === bonus[0] && hy === bonus[1];
+    var hitFood = food && hx === food[0] && hy === food[1];
+    var willGrow = hitBonus || hitFood;
+    var bodyChk = willGrow ? snake : snake.slice(0, -1);
+    if (bodyChk.some(function (s) { return s[0] === hx && s[1] === hy; })) return over();
     snake.unshift([hx, hy]);
-    if (bonus) { bonusT--; if (bonusT <= 0) bonus = null; }
-    if (bonus && hx === bonus[0] && hy === bonus[1]) {
+    if (hitBonus) {
       score += 3; bonus = null; sfx('clear'); haptic(12);
-    } else if (hx === food[0] && hy === food[1]) {
-      score++; food = emptyCell(); sfx('merge', Math.min(10, score % 10)); haptic(6);
-      if (!bonus && score % 5 === 0) { bonus = emptyCell(); bonusT = 26; }
     } else {
-      snake.pop();
+      if (bonus) { bonusT--; if (bonusT <= 0) bonus = null; }
+      if (hitFood) {
+        score++; food = emptyCell(); sfx('merge', Math.min(10, score % 10)); haptic(6);
+        if (!food) { return over(true); }
+        if (!bonus && score % 5 === 0) { bonus = emptyCell(); bonusT = 26; }
+      } else {
+        snake.pop();
+      }
     }
     var sc = $('#snScore'); if (sc) sc.textContent = String(score);
     render();
   }
-  function over() {
+  function over(boardFull) {
     ended = true; cleanup();
     gameFinish({
-      icon: 'route', score: score, numScore: score, won: score >= 8, unit: 'еды',
+      icon: 'route', score: score, numScore: score, won: boardFull || score >= 8, unit: 'еды',
       mode: SNAKE_WRAP ? 'без стен' : 'стены',
       rank: score >= 30 ? 'анаконда' : score >= 15 ? 'уверенно' : 'хорошо',
       stats: 'Длина змейки: ' + snake.length,
@@ -3983,7 +4290,7 @@ function startSnake() {
       else if (map[k] === 'body') bg = 'color-mix(in srgb, var(--accent) 68%, var(--surface))';
       else if (food && food[0] === x && food[1] === y) { bg = '#ef4444'; rad = '50%'; }
       else if (bonus && bonus[0] === x && bonus[1] === y) { bg = '#facc15'; rad = '50%'; }
-      html += '<div style="aspect-ratio:1;background:' + bg + ';border-radius:' + rad + '"></div>';
+      html += '<div style="aspect-ratio:1;background:' + bg + ';border-radius:' + rad + ';pointer-events:none"></div>';
     }
     g.innerHTML = html;
   }
@@ -3997,7 +4304,7 @@ function startMastermind() {
   var secret = [], rows = [], guess = [], tries = 0, maxTries = 8, ended = false;
   gameCleanup = function () {};
   function lobby() {
-    gameLobby('key', 'Кодовый замок', 'Угадай секретный код с цифрами. Чёрная точка — точное место, белая — не там.', 'Начать', begin, {
+    gameLobby('key', 'Кодовый замок', 'Угадай секретный код с цифрами. Закрашенная точка — точное место, контурная — есть в коде.', 'Начать', begin, {
       modes: [{ id: 4, label: '4 позиции' }, { id: 5, label: '5 позиций' }],
       current: MM_LEN,
       onMode: function (m) { MM_LEN = m; }
@@ -4215,11 +4522,11 @@ function startConnect() {
 }
 
 /* --- reversi (positional + alpha-beta via MonoCore.reversiBestMove) --- */
-var REV_DEPTH = 2;
+var REV_DEPTH = 1;
 function startReversi() {
-  var b = [], over = false, last = -1;
+  var b = [], over = false, last = -1, bag = timerBag(), busy = false;
   var DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
-  gameCleanup = function () {};
+  gameCleanup = bag.clear;
   function lobby() {
     gameLobby('reversi', 'Реверси', 'Переворачивай диски соперника. Точки показывают доступные ходы.', 'Начать', begin, {
       modes: [{ id: 1, label: 'Норма' }, { id: 3, label: 'Сложно' }],
@@ -4243,6 +4550,7 @@ function startReversi() {
     return out;
   }
   function begin() {
+    bag.clear(); busy = false;
     b = new Array(64).fill(0); over = false; last = -1;
     b[27] = 2; b[28] = 1; b[35] = 1; b[36] = 2;
     render();
@@ -4270,18 +4578,21 @@ function startReversi() {
       b[mv] = 2; fl.forEach(function (k) { b[k] = 2; }); last = mv;
     }
     if (!movesOf(1).length && movesOf(2).length) {
-      setTimeout(function () { if (gameAlive && !over) aiTurn(); }, 200);
+      render();
+      bag.after(function () { if (!over) aiTurn(); }, 200);
       return;
     }
+    busy = false;
     if (!checkEnd()) render();
   }
   function tap(i) {
-    if (over) return;
+    if (over || busy) return;
     var fl = flips(i, 1); if (!fl.length) return;
     b[i] = 1; fl.forEach(function (k) { b[k] = 1; }); last = i; sfx('tap', 4);
     if (checkEnd()) return;
+    busy = true;
     render();
-    setTimeout(function () { if (gameAlive && !over) aiTurn(); }, 180);
+    bag.after(function () { if (!over) aiTurn(); }, 180);
   }
   function render() {
     var s1 = b.filter(function (v) { return v === 1; }).length;
@@ -4404,9 +4715,19 @@ function startMerge() {
         '</div>' +
       '</div>';
     var g = $('#mgGrid'), st = null;
-    g.addEventListener('pointerdown', function (e) { st = { x: e.clientX, y: e.clientY }; });
+    g.addEventListener('pointerdown', function (e) {
+      if (st) return;
+      e.preventDefault();
+      st = { x: e.clientX, y: e.clientY, pid: e.pointerId !== undefined ? e.pointerId : -1 };
+      try { if (e.pointerId !== undefined && g.setPointerCapture) g.setPointerCapture(e.pointerId); } catch (ignore) {}
+    });
+    g.addEventListener('pointercancel', function (e) {
+      if (st && e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
+      st = null;
+    });
     g.addEventListener('pointerup', function (e) {
       if (!st) return;
+      if (e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
       var dx = e.clientX - st.x, dy = e.clientY - st.y; st = null;
       if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
       if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'r' : 'l');
@@ -4576,19 +4897,86 @@ function startSudoku() {
     if (sz === 6) return [[1,2,3,4,5,6],[4,5,6,1,2,3],[2,3,1,5,6,4],[5,6,4,2,3,1],[3,1,2,6,4,5],[6,4,5,3,1,2]];
     return [[5,3,4,6,7,8,9,1,2],[6,7,2,1,9,5,3,4,8],[1,9,8,3,4,2,5,6,7],[8,5,9,7,6,1,4,2,3],[4,2,6,8,5,3,7,9,1],[7,1,3,9,2,4,8,5,6],[9,6,1,5,3,7,2,8,4],[2,8,7,4,1,9,6,3,5],[3,4,5,2,8,6,1,7,9]];
   }
-  function permuteBoard(src, sz) {
+  function permuteBoard(src, sz, bw2, bh2) {
     var digits = []; for (var i = 1; i <= sz; i++) digits.push(i);
     shuffleArr(digits);
-    return src.map(function (row) { return row.map(function (v) { return digits[v - 1]; }); });
+    var bands = [];
+    for (var br = 0; br < sz; br += bh2) {
+      var rowsB = src.slice(br, br + bh2);
+      shuffleArr(rowsB);
+      bands.push(rowsB);
+    }
+    shuffleArr(bands);
+    var rows = [];
+    bands.forEach(function (b) { rows = rows.concat(b); });
+    var colOrder = [];
+    var stacks = [];
+    for (var bc = 0; bc < sz; bc += bw2) {
+      var colsS = [];
+      for (var c = 0; c < bw2; c++) colsS.push(bc + c);
+      shuffleArr(colsS);
+      stacks.push(colsS);
+    }
+    shuffleArr(stacks);
+    stacks.forEach(function (s) { colOrder = colOrder.concat(s); });
+    return rows.map(function (row) { return colOrder.map(function (ci) { return digits[row[ci] - 1]; }); });
+  }
+  function countSolutions(arr, sz, bw2, bh2, limit) {
+    var rm = new Array(sz).fill(0), cm = new Array(sz).fill(0), bm = new Array(sz).fill(0);
+    var boxesPerRow = sz / bw2;
+    var full = ((1 << (sz + 1)) - 2);
+    var work = arr.slice();
+    for (var i = 0; i < sz * sz; i++) {
+      var v = work[i]; if (!v) continue;
+      var r = Math.floor(i / sz), c = i % sz, bi = Math.floor(r / bh2) * boxesPerRow + Math.floor(c / bw2);
+      var bit = 1 << v;
+      rm[r] |= bit; cm[c] |= bit; bm[bi] |= bit;
+    }
+    var count = 0;
+    function dfs() {
+      var bestI = -1, bestMask = 0, bestCnt = sz + 1;
+      for (var k = 0; k < sz * sz; k++) {
+        if (work[k]) continue;
+        var rk = Math.floor(k / sz), ck = k % sz, bk = Math.floor(rk / bh2) * boxesPerRow + Math.floor(ck / bw2);
+        var avail = full & ~(rm[rk] | cm[ck] | bm[bk]);
+        if (!avail) return;
+        var cnt = 0, tmp = avail;
+        while (tmp) { tmp &= tmp - 1; cnt++; }
+        if (cnt < bestCnt) { bestCnt = cnt; bestI = k; bestMask = avail; if (cnt === 1) break; }
+      }
+      if (bestI < 0) { count++; return; }
+      var r0 = Math.floor(bestI / sz), c0 = bestI % sz, b0 = Math.floor(r0 / bh2) * boxesPerRow + Math.floor(c0 / bw2);
+      for (var d = 1; d <= sz; d++) {
+        var m = 1 << d;
+        if (!(bestMask & m)) continue;
+        work[bestI] = d; rm[r0] |= m; cm[c0] |= m; bm[b0] |= m;
+        dfs();
+        work[bestI] = 0; rm[r0] ^= m; cm[c0] ^= m; bm[b0] ^= m;
+        if (count >= limit) return;
+      }
+    }
+    dfs();
+    return count;
   }
   function begin() {
     N = SUDOKU_SIZE; bw = N === 4 ? 2 : 3; bh = N === 9 ? 3 : 2;
-    sol = permuteBoard(makeSolved(N), N).reduce(function (a, r) { return a.concat(r); }, []);
+    sol = permuteBoard(makeSolved(N), N, bw, bh).reduce(function (a, r) { return a.concat(r); }, []);
     vals = sol.slice(); fixed = new Array(N * N).fill(true); notes = []; for (var i = 0; i < N * N; i++) notes.push({});
     var holes = N === 4 ? 6 : N === 6 ? 14 : 38;
     var idxs = shuffleArr(Array.from({ length: N * N }, function (_, k) { return k; }));
-    for (var h = 0; h < holes; h++) { vals[idxs[h]] = 0; fixed[idxs[h]] = false; }
-    base = vals.slice(); sel = idxs[0]; pencil = false; undo = []; mistakes = 0; begun = Date.now(); ended = false;
+    var removed = 0, firstHole = 0;
+    for (var h = 0; h < idxs.length && removed < holes; h++) {
+      var pos = idxs[h], saved = vals[pos];
+      vals[pos] = 0;
+      if (countSolutions(vals, N, bw, bh, 2) === 1) {
+        fixed[pos] = false;
+        if (removed === 0) firstHole = pos;
+        removed++;
+      } else {
+        vals[pos] = saved;
+      }
+    }
+    base = vals.slice(); sel = firstHole; pencil = false; undo = []; mistakes = 0; begun = Date.now(); ended = false;
     render();
   }
   function validSolved() {
@@ -4665,7 +5053,8 @@ function startSudoku() {
     $('#sdPencil').onclick = function () { pencil = !pencil; render(); };
     $('#sdUndo').onclick = function () { if (undo.length) { var u = undo.pop(); vals[u.i] = u.v; render(); } };
     $('#sdHint').onclick = function () {
-      for (var k = 0; k < N * N; k++) if (!vals[k]) { sel = k; pencil = false; putDigit(sol[k]); return; }
+      if (!fixed[sel] && vals[sel] !== sol[sel]) { pencil = false; putDigit(sol[sel]); return; }
+      for (var k = 0; k < N * N; k++) if (!fixed[k] && vals[k] !== sol[k]) { sel = k; pencil = false; putDigit(sol[k]); return; }
     };
   }
   lobby();
@@ -4690,7 +5079,7 @@ function startSokoban() {
     var modes = [];
     for (var i = 0; i < SOKO_LEVELS.length; i++) modes.push({ id: i, label: String(i + 1) });
     gameLobby('archive', 'Сокобан', '15 проверенных уровней с отменой хода и джойстиком.', 'Уровень ' + (SOKO_IDX + 1), begin, {
-      modes: modes, current: SOKO_IDX, onMode: function (m) { SOKO_IDX = m; }
+      modes: modes, current: SOKO_IDX, onMode: function (m) { SOKO_IDX = m; var b = $('#gStart'); if (b) b.textContent = 'Уровень ' + (m + 1); }
     });
   }
   function begin() {
@@ -4719,14 +5108,24 @@ function startSokoban() {
     $('#skUndo').onclick = function () { if (undo.length) { var u = undo.pop(); player = u.p; boxes = u.b; moves = u.m; render(); } };
     $('#skReset').onclick = begin;
     var g = $('#skGrid'), st = null;
-    g.addEventListener('pointerdown', function (e) { st = { x: e.clientX, y: e.clientY }; });
+    g.addEventListener('pointerdown', function (e) {
+      if (st) return;
+      e.preventDefault();
+      st = { x: e.clientX, y: e.clientY, pid: e.pointerId !== undefined ? e.pointerId : -1 };
+      try { if (e.pointerId !== undefined && g.setPointerCapture) g.setPointerCapture(e.pointerId); } catch (ignore) {}
+    });
+    g.addEventListener('pointercancel', function (e) {
+      if (st && e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
+      st = null;
+    });
     g.addEventListener('pointerup', function (e) {
       if (!st) return;
+      if (e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
       var dx = e.clientX - st.x, dy = e.clientY - st.y; st = null;
       if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
       if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0); else move(0, dy > 0 ? 1 : -1);
     });
-    document.addEventListener('keydown', kd);
+    document.removeEventListener('keydown', kd); document.addEventListener('keydown', kd);
     render();
   }
   function move(dx, dy) {
@@ -4769,7 +5168,7 @@ function startSokoban() {
       else if (player[0] === x && player[1] === y) inner = '<span class="soko-player"></span>';
       else if (hasBox) inner = '<span class="soko-box' + (targets[k] ? ' soko-on' : '') + '"></span>';
       else if (targets[k]) inner = '<span class="soko-target"></span>';
-      html += '<button type="button" class="pac-cell' + (walls[k] ? ' wall' : '') + '" disabled>' + inner + '</button>';
+      html += '<div class="pac-cell' + (walls[k] ? ' wall' : '') + '" style="pointer-events:none">' + inner + '</div>';
     }
     var g = $('#skGrid');
     if (g) { g.style.gridTemplateColumns = 'repeat(' + W + ',1fr)'; g.innerHTML = html; }
@@ -4878,7 +5277,7 @@ function startWordle() {
 /* --- anagram (140 words + tap-letter-tiles UI, zero forced keyboard) --- */
 function startAnagram() {
   var WORDS = ["фокус","отдых","музыка","ритм","книга","таймер","облако","спорт","ветер","звук","блокнот","память","минута","перерыв","помидор","экран","мысль","слово","пилот","крыло","багаж","компас","остров","дорога","ракета","звезда","пламя","радуга","камень","дерево","сокол","дельфин","тигр","медведь","яблоко","вишня","груша","лимон","арбуз","тыква","кофе","чайник","тарелка","ложка","вилка","кресло","диван","лампа","штора","зеркало","мост","башня","город","улица","парк","рынок","музей","театр","гараж","вокзал","школа","урок","ручка","пенал","карта","атлас","глобус","циркуль","тетрадь","книжка","весна","лето","осень","зима","дождь","гроза","метель","туман","рассвет","закат","волна","берег","песок","маяк","якорь","парус","лодка","корабль","катер","штурвал","космос","орбита","комета","галактика","туманность","спутник","зенит","горизонт","луна","марс","гитара","скрипка","флейта","пианино","барабан","аккорд","мелодия","песня","голос","сцена","художник","краска","кисть","холст","картина","портрет","эскиз","палитра","форма","линия","футбол","теннис","хоккей","шахматы","боулинг","бегун","финиш","старт","кубок","медаль","число","задача","логика","ребус","секрет","загадка","ответ","победа","рекорд","успех"];
-  var bag = timerBag(), left = 45000, score = 0, word = '', tiles = [], picked = [], ended = false;
+  var bag = timerBag(), left = 45000, endAt = 0, score = 0, word = '', tiles = [], picked = [], ended = false;
   gameCleanup = bag.clear;
   function lobby() {
     gameLobby('spell', 'Анаграмма', 'Собирай слова тапами по плиткам за 45 секунд. Клавиатура не нужна.', 'Начать', begin);
@@ -4892,7 +5291,7 @@ function startAnagram() {
   }
   function begin() {
     bag.clear(); score = 0; left = 45000; ended = false;
-    var endAt = Date.now() + left;
+    endAt = Date.now() + left;
     nextWord();
     bag.every(function () {
       var rem = endAt - Date.now();
@@ -4920,7 +5319,7 @@ function startAnagram() {
     }).join('');
     gameBody.innerHTML =
       '<div class="word-play">' +
-        '<div class="mini-top"><span>Счёт: <b>' + score + '</b></span><span id="wTime">45.0 с</span></div>' +
+        '<div class="mini-top"><span>Счёт: <b>' + score + '</b></span><span id="wTime">' + Math.max(0, (endAt - Date.now()) / 1000).toFixed(1) + ' с</span></div>' +
         '<div class="ana-tiles">' + slotsHtml + '</div>' +
         '<div class="ana-tiles">' + poolHtml + '</div>' +
         '<div class="mini-actions">' +
@@ -4989,7 +5388,7 @@ function startHang() {
     if (won || tries <= 0) {
       ended = true;
       gameFinish({
-        icon: 'spell', score: won ? (8 - tries) : word.toUpperCase(), numScore: won ? 1 : 0, won: won,
+        icon: 'spell', score: won ? (8 - tries) : '—', numScore: won ? 1 : 0, won: won,
         unit: won ? 'ош.' : '',
         mode: cat,
         rank: won ? 'отгадано' : 'поражение',
@@ -5094,8 +5493,9 @@ function startGuess() {
   function lobby() { gameLobby('help', 'Угадай', 'Найди число от 1 до 100 с подсказками диапазона за 10 попыток.', 'Начать', begin); }
   function begin() { secret = 1 + rnd(100); tries = 0; lo = 1; hi = 100; cur = ''; msg = 'введи число от 1 до 100'; ended = false; render(); }
   function submit() {
+    if (ended) return;
     var n = parseInt(cur, 10); cur = '';
-    if (!n || n < 1 || n > 100 || ended) return;
+    if (!n || n < 1 || n > 100) { sfx('bad'); msg = 'введи число от 1 до 100'; render(); return; }
     tries++;
     if (n === secret) {
       ended = true;
@@ -5134,42 +5534,91 @@ function startGuess() {
 /* --- wsearch (10 themed packs = 80 words) --- */
 function startWsearch() {
   var PACKS = [{"name":"Фокус","words":["ФОКУС","ОТДЫХ","РИТМ","КНИГА","ТАЙМЕР","ЗВУК","МЫСЛЬ","СВЕТ"]},{"name":"Полёт","words":["КРЫЛО","ПИЛОТ","ТРАП","САЛОН","РЕЙС","БАГАЖ","БИЛЕТ","МАРШРУТ"]},{"name":"Природа","words":["ОЗЕРО","ГОРА","ВЕТЕР","ЛЕС","ПОЛЕ","БЕРЕГ","ВОЛНА","СКАЛА"]},{"name":"Космос","words":["МАРС","ЛУНА","КОМЕТА","ЗВЕЗДА","ОРБИТА","НЕБО","ПУТЬ","СОЛНЦЕ"]},{"name":"Еда","words":["АРБУЗ","ГРУША","СЛИВА","СЫР","ХЛЕБ","СУП","ПИРОГ","МЕД"]},{"name":"Музыка","words":["НОТА","АККОРД","ДЖАЗ","БЛЮЗ","РОК","РИТМ","ХОР","ТЕМБР"]},{"name":"Спорт","words":["ГОЛ","МАТЧ","ТЕННИС","БЕГ","БОКС","СТАРТ","КУБОК","ФИНИШ"]},{"name":"Дом","words":["ДИВАН","СТОЛ","ЛАМПА","ОКНО","КРЕСЛО","ШКАФ","КОВЕР","ДВЕРЬ"]},{"name":"Города","words":["ПРАГА","ВЕНА","РИМ","ОСЛО","АЛМАТЫ","ТОКИО","КАИР","ОМСК"]},{"name":"Звери","words":["ТИГР","ВОЛК","ЛИСА","МЕДВЕДЬ","ЗАЯЦ","ЕНОТ","СОКОЛ","ОЛЕНЬ"]}];
-  var N = 8, grid = [], pack = PACKS[0], placed = {}, found = {}, sel = [], dragging = false;
-  gameCleanup = function () { document.removeEventListener('pointerup', onUp); };
+  var N = 8, grid = [], pack = PACKS[0], placed = {}, found = {}, sel = [], dragging = false, ended = false, startIdx = -1, activePid = null, cellEls = [];
+  function unbindDocs() {
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    document.removeEventListener('pointercancel', onCancel);
+  }
+  gameCleanup = function () { dragging = false; activePid = null; unbindDocs(); };
   function lobby() { gameLobby('search', 'Найди слова', '10 тематических сеток. Выделяй слово протяжкой пальца по строке или столбцу.', 'Начать', begin); }
-  function onUp() { if (!dragging) return; dragging = false; checkSel(); sel = []; render(); }
-  function begin() {
-    pack = PACKS[rnd(PACKS.length)];
-    grid = Array.from({ length: N }, function () { return new Array(N).fill(''); });
-    placed = {}; found = {}; sel = [];
-    pack.words.forEach(function (w) {
-      for (var t = 0; t < 40; t++) {
-        var horiz = rnd(2) === 0;
-        var r = rnd(horiz ? N : Math.max(1, N - w.length + 1));
-        var c = rnd(horiz ? Math.max(1, N - w.length + 1) : N);
-        if (horiz && c + w.length > N) continue;
-        if (!horiz && r + w.length > N) continue;
-        var ok = true;
-        for (var i = 0; i < w.length; i++) {
-          var rr = r + (horiz ? 0 : i), cc = c + (horiz ? i : 0);
-          if (grid[rr][cc] && grid[rr][cc] !== w[i]) { ok = false; break; }
-        }
-        if (ok) {
-          var cells = [];
-          for (var j = 0; j < w.length; j++) {
-            var rr2 = r + (horiz ? 0 : j), cc2 = c + (horiz ? j : 0);
-            grid[rr2][cc2] = w[j]; cells.push(rr2 * N + cc2);
+  function lineBetween(a, b) {
+    if (a < 0 || b < 0) return a >= 0 ? [a] : [];
+    var r0 = Math.floor(a / N), c0 = a % N, r1 = Math.floor(b / N), c1 = b % N;
+    var dr = r1 - r0, dc = c1 - c0, out = [];
+    if (Math.abs(dr) >= Math.abs(dc)) {
+      var sr = dr >= 0 ? 1 : -1;
+      for (var r = r0; r !== r1 + sr; r += sr) out.push(r * N + c0);
+    } else {
+      var sc = dc >= 0 ? 1 : -1;
+      for (var c = c0; c !== c1 + sc; c += sc) out.push(r0 * N + c);
+    }
+    return out;
+  }
+  function onMove(e) {
+    if (!dragging || ended) return;
+    if (activePid !== null && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+    e.preventDefault();
+    var idx = cellAt(e);
+    if (idx >= 0 && startIdx >= 0) { sel = lineBetween(startIdx, idx); paintCells(); }
+  }
+  function onUp(e) {
+    if (!dragging) return;
+    if (activePid !== null && e && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+    dragging = false; activePid = null; startIdx = -1;
+    checkSel(); sel = [];
+    if (!ended) paintCells();
+  }
+  function onCancel(e) {
+    if (activePid !== null && e && e.pointerId !== undefined && activePid !== -1 && e.pointerId !== activePid) return;
+    dragging = false; activePid = null; startIdx = -1; sel = [];
+    if (!ended) paintCells();
+  }
+  function buildGrid() {
+    var sorted = pack.words.slice().sort(function (a, b) { return b.length - a.length; });
+    for (var att = 0; att < 25; att++) {
+      grid = Array.from({ length: N }, function () { return new Array(N).fill(''); });
+      placed = {};
+      sorted.forEach(function (w) {
+        for (var t = 0; t < 80; t++) {
+          var horiz = rnd(2) === 0;
+          var r = rnd(horiz ? N : Math.max(1, N - w.length + 1));
+          var c = rnd(horiz ? Math.max(1, N - w.length + 1) : N);
+          if (horiz && c + w.length > N) continue;
+          if (!horiz && r + w.length > N) continue;
+          var ok = true;
+          for (var i = 0; i < w.length; i++) {
+            var rr = r + (horiz ? 0 : i), cc = c + (horiz ? i : 0);
+            if (grid[rr][cc] && grid[rr][cc] !== w[i]) { ok = false; break; }
           }
-          placed[w] = cells; break;
+          if (ok) {
+            var cells = [];
+            for (var j = 0; j < w.length; j++) {
+              var rr2 = r + (horiz ? 0 : j), cc2 = c + (horiz ? j : 0);
+              grid[rr2][cc2] = w[j]; cells.push(rr2 * N + cc2);
+            }
+            placed[w] = cells; break;
+          }
         }
-      }
-    });
+      });
+      if (Object.keys(placed).length === pack.words.length) break;
+    }
     var alpha = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ';
     for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if (!grid[y][x]) grid[y][x] = alpha[rnd(alpha.length)];
-    document.removeEventListener('pointerup', onUp); document.addEventListener('pointerup', onUp);
-    render();
+  }
+  function begin() {
+    pack = PACKS[rnd(PACKS.length)];
+    found = {}; sel = []; dragging = false; ended = false; startIdx = -1; activePid = null;
+    buildGrid();
+    mountBoard();
+    paintCells();
+    unbindDocs();
+    document.addEventListener('pointermove', onMove, { passive: false });
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onCancel);
   }
   function checkSel() {
+    if (ended) return;
     var s = sel.map(function (idx) { return grid[Math.floor(idx / N)][idx % N]; }).join('');
     var rev = s.split('').reverse().join('');
     var hit = placed[s] ? s : placed[rev] ? rev : '';
@@ -5177,6 +5626,7 @@ function startWsearch() {
       found[hit] = 1; sfx('clear'); haptic(10);
       var total = Object.keys(placed).length, got = Object.keys(found).length;
       if (got === total) {
+        ended = true; unbindDocs();
         gameFinish({
           icon: 'search', score: got, numScore: got, won: true, unit: 'слов',
           mode: pack.name, rank: 'всё найдено', stats: 'Тема: ' + pack.name,
@@ -5193,30 +5643,47 @@ function startWsearch() {
     if (rw < 0 || c < 0 || rw >= N || c >= N) return -1;
     return rw * N + c;
   }
-  function render() {
-    var foundCells = {};
-    Object.keys(found).forEach(function (w) { (placed[w] || []).forEach(function (k) { foundCells[k] = 1; }); });
+  function mountBoard() {
     var html = '';
     for (var i = 0; i < N * N; i++) {
-      var cls = 'board-cell' + (sel.indexOf(i) >= 0 ? ' ws-sel' : foundCells[i] ? ' ws-found' : '');
-      html += '<div class="' + cls + '" style="font-size:15px">' + grid[Math.floor(i / N)][i % N] + '</div>';
+      html += '<div class="board-cell" style="font-size:15px;pointer-events:none">' + grid[Math.floor(i / N)][i % N] + '</div>';
     }
-    var wordsList = Object.keys(placed).map(function (w) {
-      return found[w] ? '<span style="color:var(--ok);text-decoration:line-through">' + w + '</span>' : '<span>' + w + '</span>';
-    }).join(' · ');
     gameBody.innerHTML =
       '<div class="word-play">' +
-        '<div class="mini-top"><span>Тема: <b>' + escHtml(pack.name) + '</b></span><span>' + Object.keys(found).length + '/' + Object.keys(placed).length + '</span></div>' +
+        '<div class="mini-top"><span>Тема: <b>' + escHtml(pack.name) + '</b></span><span id="wsCount">0/' + Object.keys(placed).length + '</span></div>' +
         '<div class="board-grid" id="wsGrid2" style="grid-template-columns:repeat(' + N + ',1fr);gap:2px;touch-action:none;user-select:none">' + html + '</div>' +
-        '<div class="cw-clues">' + wordsList + '</div>' +
+        '<div class="cw-clues" id="wsWords"></div>' +
       '</div>';
     var g = $('#wsGrid2');
-    g.addEventListener('pointerdown', function (e) { e.preventDefault(); var idx = cellAt(e); if (idx >= 0) { dragging = true; sel = [idx]; render(); } });
-    g.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
-      var idx = cellAt(e);
-      if (idx >= 0 && sel.indexOf(idx) < 0) { sel.push(idx); }
-    });
+    cellEls = g ? $$('.board-cell', g) : [];
+    if (g) {
+      g.addEventListener('pointerdown', function (e) {
+        if (ended) return;
+        e.preventDefault();
+        var idx = cellAt(e);
+        if (idx >= 0) {
+          activePid = e.pointerId !== undefined ? e.pointerId : -1;
+          try { if (e.pointerId !== undefined && g.setPointerCapture) g.setPointerCapture(e.pointerId); } catch (ignore) {}
+          dragging = true; startIdx = idx; sel = [idx]; paintCells();
+        }
+      });
+    }
+  }
+  function paintCells() {
+    var foundCells = {};
+    Object.keys(found).forEach(function (w) { (placed[w] || []).forEach(function (k) { foundCells[k] = 1; }); });
+    var selMap = {};
+    sel.forEach(function (k) { selMap[k] = 1; });
+    for (var i = 0; i < cellEls.length; i++) {
+      cellEls[i].className = 'board-cell' + (selMap[i] ? ' ws-sel' : foundCells[i] ? ' ws-found' : '');
+    }
+    var cnt = $('#wsCount'); if (cnt) cnt.textContent = Object.keys(found).length + '/' + Object.keys(placed).length;
+    var wl = $('#wsWords');
+    if (wl) {
+      wl.innerHTML = Object.keys(placed).map(function (w) {
+        return found[w] ? '<span style="color:var(--ok);text-decoration:line-through">' + w + '</span>' : '<span>' + w + '</span>';
+      }).join(' · ');
+    }
   }
   lobby();
 }
@@ -5234,7 +5701,7 @@ function startCrossword() {
     CW_LAST = idx; cur = PUZZLES[idx];
     SOL = cur.rows.join('').split('');
     var u = {}; SOL.forEach(function (ch) { u[ch] = 1; });
-    letters = Object.keys(u); vals = new Array(9).fill(''); sel = 0; mistakes = 0; ended = false;
+    letters = shuffleArr(Object.keys(u)); vals = new Array(9).fill(''); sel = 0; mistakes = 0; ended = false;
     render();
   }
   function put(ch) {
@@ -5300,11 +5767,28 @@ function startLadder() {
     }
     render('цель: ' + cur.target);
   }
+  function shortestStep(from, target) {
+    if (from === target) return target;
+    var words = Object.keys(DICT).filter(function (w) { return w.length === from.length; });
+    var q = [[from]], seen = {}; seen[from] = 1;
+    while (q.length) {
+      var p = q.shift(), last = p[p.length - 1];
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i]; if (seen[w]) continue;
+        var diff = 0; for (var k = 0; k < w.length; k++) if (w[k] !== last[k]) diff++;
+        if (diff !== 1) continue;
+        var np = p.concat([w]);
+        if (w === target) return np[1];
+        seen[w] = 1; q.push(np);
+      }
+    }
+    return null;
+  }
   function render(msg) {
     gameBody.innerHTML =
       '<div class="word-play">' +
-        '<div class="mini-top"><span>Шагов: <b>' + (chain.length - 1) + '</b> (мин. ' + cur.opt + ')</span><span id="ldTime">0.0 с</span></div>' +
-        '<div class="word-scramble">' + chain.join(' → ') + '</div>' +
+        '<div class="mini-top"><span>Шагов: <b>' + (chain.length - 1) + '</b> (мин. ' + cur.opt + ')</span><span id="ldTime">' + ((Date.now() - begun) / 1000).toFixed(1) + ' с</span></div>' +
+        '<div class="word-scramble" style="font-size:20px;letter-spacing:2px">' + chain.join(' → ') + '</div>' +
         '<div class="aim-hint">' + escHtml(msg) + '</div>' +
         '<div style="display:flex;gap:8px;justify-content:center;width:100%;max-width:300px">' +
           '<input id="ldInput" class="game-search" placeholder="следующее слово" maxlength="3" autocomplete="off" style="margin:0;flex:1">' +
@@ -5322,8 +5806,8 @@ function startLadder() {
     $('#ldHint').onclick = function () {
       var last = chain[chain.length - 1];
       var idx = cur.path ? cur.path.indexOf(last) : -1;
-      var hint = (idx >= 0 && cur.path[idx + 1]) ? cur.path[idx + 1] : cur.target;
-      render('Попробуй слово: ' + hint);
+      var hint = (idx >= 0 && cur.path[idx + 1]) ? cur.path[idx + 1] : shortestStep(last, cur.target);
+      render(hint ? ('Попробуй слово: ' + hint) : 'тупик — нажми «Назад»');
     };
   }
   lobby();
@@ -5386,7 +5870,7 @@ function startBlackjack() {
         '<div class="card-row">' + dh.map(function (c, i) { return cardFaceHtml(c, active && i === 1); }).join('') + '</div>' +
         '<div class="aim-hint">ты (' + val(ph) + ')</div>' +
         '<div class="card-row">' + ph.map(function (c) { return cardFaceHtml(c, false); }).join('') + '</div>' +
-        (msg ? '<div class="word-scramble" style="font-size:18px">' + escHtml(msg) + '</div>' : '') +
+        (msg ? '<div class="word-scramble" style="font-size:18px;letter-spacing:0">' + escHtml(msg) + '</div>' : '') +
         (active
           ? '<div class="mini-actions"><button type="button" class="mini-act on" id="bjHit">Ещё</button><button type="button" class="mini-act" id="bjStand">Стоп</button><button type="button" class="mini-act" id="bjDbl"' + (ph.length === 2 && chips >= bet * 2 ? '' : ' disabled') + '>Double</button></div>'
           : '<button type="button" class="g-btn" id="bjNext">' + (hand >= 5 || chips <= 0 ? 'Итог' : 'Следующая раздача') + '</button>') +
@@ -5441,7 +5925,7 @@ function startPokerDice() {
     var cnt = [0,0,0,0,0,0,0]; dice.forEach(function (d) { cnt[d]++; });
     var vals = cnt.slice(1).sort(function (a, b) { return b - a; });
     var sum = dice.reduce(function (a, b) { return a + b; }, 0);
-    if (vals[0] === 5) return { s: 50, n: 'Покер!' };
+    if (vals[0] === 5) return { s: 50 + sum, n: 'Покер!' };
     if (vals[0] === 4) return { s: 35 + sum, n: 'Каре' };
     if (vals[0] === 3 && vals[1] === 2) return { s: 30 + sum, n: 'Фулл-хаус' };
     if (vals[0] === 3) return { s: 18 + sum, n: 'Сет' };
@@ -5549,7 +6033,7 @@ function startFrogger() {
     for (var y = 1; y < 8; y++) {
       if (y === 4) { lanes.push(null); continue; }
       var dir = y % 2 === 0 ? 1 : -1;
-      var cars = [rnd(N), (rnd(N) + 4) % N];
+      var c0 = rnd(N); var cars = [c0, (c0 + 4) % N];
       lanes.push({ y: y, dir: dir, cars: cars, tick: 0, rate: Math.max(2, 6 - level) - (y % 2) });
     }
   }
@@ -5563,14 +6047,24 @@ function startFrogger() {
       '</div>';
     stopStick = mountStick($('#frStick'), function (dx, dy) { mv(dx, dy); }, { repeatMs: 145, initialDelayMs: 220 });
     var g = $('#frGrid'), st = null;
-    g.addEventListener('pointerdown', function (e) { st = { x: e.clientX, y: e.clientY }; });
+    g.addEventListener('pointerdown', function (e) {
+      if (st) return;
+      e.preventDefault();
+      st = { x: e.clientX, y: e.clientY, pid: e.pointerId !== undefined ? e.pointerId : -1 };
+      try { if (e.pointerId !== undefined && g.setPointerCapture) g.setPointerCapture(e.pointerId); } catch (ignore) {}
+    });
+    g.addEventListener('pointercancel', function (e) {
+      if (st && e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
+      st = null;
+    });
     g.addEventListener('pointerup', function (e) {
       if (!st) return;
+      if (e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
       var dx = e.clientX - st.x, dy = e.clientY - st.y; st = null;
       if (Math.abs(dx) < 16 && Math.abs(dy) < 16) return;
       if (Math.abs(dx) > Math.abs(dy)) mv(dx > 0 ? 1 : -1, 0); else mv(0, dy > 0 ? 1 : -1);
     });
-    document.addEventListener('keydown', kd);
+    document.removeEventListener('keydown', kd); document.addEventListener('keydown', kd);
     render();
     bag.every(tick, 140);
   }
@@ -5614,7 +6108,7 @@ function startFrogger() {
       var bg = y === 0 ? 'color-mix(in srgb, var(--ok) 25%, var(--surface))' : (y === 4 || y === 8) ? 'var(--surface-2)' : 'var(--surface)';
       var inner = (x === px && y === py) ? '<span style="width:72%;height:72%;border-radius:50%;background:var(--accent)"></span>'
         : isCar ? '<span style="width:86%;height:62%;border-radius:4px;background:var(--danger)"></span>' : '';
-      html += '<div style="aspect-ratio:1;display:grid;place-items:center;background:' + bg + ';border-radius:2px">' + inner + '</div>';
+      html += '<div style="aspect-ratio:1;display:grid;place-items:center;background:' + bg + ';border-radius:2px;pointer-events:none">' + inner + '</div>';
     }
     var lv = $('#frLvl'); if (lv) lv.textContent = String(level);
     var li = $('#frLives'); if (li) li.textContent = String(lives);
@@ -5630,7 +6124,7 @@ function startPacman() {
     '#o...#...o#',
     '#.#..#..#.#',
     '#.........#',
-    '#.#.###.#.#',
+    '#.#.#.#.#.#',
     '#...# #...#',
     '#.#.###.#.#',
     '#.........#',
@@ -5665,14 +6159,24 @@ function startPacman() {
       '</div>';
     stopStick = mountStick($('#pmStick'), function (dx, dy) { dir = [dx, dy]; }, { repeatMs: 0 });
     var g = $('#pmGrid'), st = null;
-    g.addEventListener('pointerdown', function (e) { st = { x: e.clientX, y: e.clientY }; });
+    g.addEventListener('pointerdown', function (e) {
+      if (st) return;
+      e.preventDefault();
+      st = { x: e.clientX, y: e.clientY, pid: e.pointerId !== undefined ? e.pointerId : -1 };
+      try { if (e.pointerId !== undefined && g.setPointerCapture) g.setPointerCapture(e.pointerId); } catch (ignore) {}
+    });
+    g.addEventListener('pointercancel', function (e) {
+      if (st && e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
+      st = null;
+    });
     g.addEventListener('pointerup', function (e) {
       if (!st) return;
+      if (e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
       var dx = e.clientX - st.x, dy = e.clientY - st.y; st = null;
       if (Math.abs(dx) < 16 && Math.abs(dy) < 16) return;
       dir = Math.abs(dx) > Math.abs(dy) ? [dx > 0 ? 1 : -1, 0] : [0, dy > 0 ? 1 : -1];
     });
-    document.addEventListener('keydown', kd);
+    document.removeEventListener('keydown', kd); document.addEventListener('keydown', kd);
     render();
     bag.every(tick, 220);
   }
@@ -5687,26 +6191,34 @@ function startPacman() {
     if (dots[pk]) { delete dots[pk]; score += 10; sfx('tap', 4); }
     if (powers[pk]) { delete powers[pk]; score += 30; frightT = 22; sfx('clear'); }
     if (frightT > 0) frightT--;
-    ghosts.forEach(function (g) {
+    function handleGhostHit(g) {
+      if (g.x !== px || g.y !== py) return false;
+      if (frightT > 0) { score += 100; g.x = 5; g.y = 5; sfx('clear'); return false; }
+      lives--; sfx('bad'); haptic(22); px = 5; py = 7; dir = [0, 0];
+      ghosts = [{ x: 1, y: 3 }, { x: 9, y: 3 }];
+      if (lives <= 0) {
+        ended = true; cleanup();
+        gameFinish({ icon: 'pac', score: score, numScore: score, won: score >= 200, unit: 'очк', mode: 'ур. ' + level, rank: score >= 800 ? 'легенда' : score >= 400 ? 'отлично' : 'съеден', stats: 'Уровень: ' + level, share: 'Пакман: ' + score + ' очков', again: begin });
+      }
+      return true;
+    }
+    for (var gi0 = 0; gi0 < ghosts.length && !ended; gi0++) {
+      if (handleGhostHit(ghosts[gi0])) break;
+    }
+    if (ended) return;
+    var lostLife = false;
+    for (var gi = 0; gi < ghosts.length && !ended && !lostLife; gi++) {
+      var g = ghosts[gi];
       var opts = [[1,0],[-1,0],[0,1],[0,-1]].filter(function (d) { return !isWall(g.x + d[0], g.y + d[1]); });
-      if (!opts.length) return;
+      if (!opts.length) continue;
       opts.sort(function (a, b) {
         var da = Math.abs(g.x + a[0] - px) + Math.abs(g.y + a[1] - py);
         var db = Math.abs(g.x + b[0] - px) + Math.abs(g.y + b[1] - py);
         return frightT > 0 ? db - da : (rnd(4) === 0 ? Math.random() - 0.5 : da - db);
       });
       g.x += opts[0][0]; g.y += opts[0][1];
-      if (g.x === px && g.y === py) {
-        if (frightT > 0) { score += 100; g.x = 5; g.y = 5; sfx('clear'); }
-        else {
-          lives--; sfx('bad'); haptic(22); px = 5; py = 7; dir = [0, 0];
-          if (lives <= 0) {
-            ended = true; cleanup();
-            gameFinish({ icon: 'pac', score: score, numScore: score, won: score >= 200, unit: 'очк', mode: 'ур. ' + level, rank: score >= 800 ? 'легенда' : score >= 400 ? 'отлично' : 'съеден', stats: 'Уровень: ' + level, share: 'Пакман: ' + score + ' очков', again: begin });
-          }
-        }
-      }
-    });
+      if (handleGhostHit(g)) lostLife = true;
+    }
     if (ended) return;
     if (!Object.keys(dots).length && !Object.keys(powers).length) {
       level++; score += 150; resetBoard(); sfx('win');
@@ -5723,7 +6235,7 @@ function startPacman() {
       else if (hasG) inner = '<span class="pac-ghost"' + (frightT > 0 ? ' style="background:#38bdf8"' : '') + '></span>';
       else if (powers[k]) inner = '<span class="pac-target" style="background:#facc15"></span>';
       else if (dots[k]) inner = '<span class="pac-dot"></span>';
-      html += '<button type="button" class="pac-cell' + (MAP[y][x] === '#' ? ' wall' : '') + '" disabled>' + inner + '</button>';
+      html += '<div class="pac-cell' + (MAP[y][x] === '#' ? ' wall' : '') + '" style="pointer-events:none">' + inner + '</div>';
     }
     var sc = $('#pmScore'); if (sc) sc.textContent = String(score);
     var inf = $('#pmInfo'); if (inf) inf.textContent = 'Ур.' + level + ' · жизни: ' + lives;
@@ -5766,7 +6278,7 @@ function startOrder() {
   function render() {
     gameBody.innerHTML =
       '<div class="word-play">' +
-        '<div class="mini-top"><span>Ищи: <b>' + next + '</b></span><span id="ordTime">0.0 с</span></div>' +
+        '<div class="mini-top"><span>Ищи: <b>' + next + '</b></span><span id="ordTime">' + ((Date.now() - begun) / 1000).toFixed(1) + ' с</span></div>' +
         '<div class="board-grid" style="grid-template-columns:repeat(' + N + ',1fr);gap:6px">' +
           nums.map(function (v) {
             var done = v < next;
@@ -5962,13 +6474,24 @@ function startP15() {
           }).join('') +
         '</div>' +
       '</div>';
-    $$('.board-cell', gameBody).forEach(function (b) { b.onclick = function () { tap(parseInt(b.dataset.i, 10)); }; });
-    var g = $('#p15Grid'), st = null;
-    g.addEventListener('pointerdown', function (e) { st = { x: e.clientX, y: e.clientY }; });
+    var g = $('#p15Grid'), st = null, didSwipe = false;
+    $$('.board-cell', gameBody).forEach(function (b) { b.onclick = function () { if (didSwipe) { didSwipe = false; return; } tap(parseInt(b.dataset.i, 10)); }; });
+    g.addEventListener('pointerdown', function (e) {
+      if (st) return;
+      didSwipe = false;
+      st = { x: e.clientX, y: e.clientY, pid: e.pointerId !== undefined ? e.pointerId : -1 };
+      try { if (e.pointerId !== undefined && g.setPointerCapture) g.setPointerCapture(e.pointerId); } catch (ignore) {}
+    });
+    g.addEventListener('pointercancel', function (e) {
+      if (st && e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
+      st = null; didSwipe = false;
+    });
     g.addEventListener('pointerup', function (e) {
       if (!st) return;
+      if (e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
       var dx = e.clientX - st.x, dy = e.clientY - st.y; st = null;
       if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
+      didSwipe = true;
       var blank = tiles.indexOf(0), br = Math.floor(blank / N), bc = blank % N;
       var tr = br, tc = bc;
       if (Math.abs(dx) > Math.abs(dy)) tc = dx > 0 ? bc - 1 : bc + 1;
@@ -6070,11 +6593,11 @@ function startBattleship() {
     var eLeft = remainDecks(eGrid, pShot), pLeft = remainDecks(pGrid, eShot);
     var eHtml = eGrid.map(function (_, i) {
       var st = pShot[i], bg = st === 2 ? 'var(--danger)' : st === 1 ? 'var(--surface-3)' : 'var(--surface)';
-      return '<button type="button" class="board-cell" data-i="' + i + '" style="background:' + bg + ';font-size:15px">' + (st === 2 ? '×' : st === 1 ? '·' : '') + '</button>';
+      return '<button type="button" class="board-cell" data-i="' + i + '" style="background:' + bg + (st === 2 ? ';color:#fff' : '') + ';font-size:15px">' + (st === 2 ? '×' : st === 1 ? '·' : '') + '</button>';
     }).join('');
     var pHtml = pGrid.map(function (v, i) {
       var st = eShot[i], bg = st === 2 ? 'var(--danger)' : v ? 'color-mix(in srgb, var(--accent) 45%, var(--surface))' : st === 1 ? 'var(--surface-3)' : 'var(--surface)';
-      return '<div style="aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--border);border-radius:3px;background:' + bg + ';font-size:11px">' + (st === 2 ? '×' : st === 1 ? '·' : '') + '</div>';
+      return '<div style="aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--border);border-radius:3px;background:' + bg + (st === 2 ? ';color:#fff' : '') + ';font-size:12px">' + (st === 2 ? '×' : st === 1 ? '·' : '') + '</div>';
     }).join('');
     gameBody.innerHTML =
       '<div class="word-play">' +
@@ -6090,18 +6613,19 @@ function startBattleship() {
 
 /* --- checkers (mandatory capture + multi-jump chains + kings + 2-ply AI) --- */
 function startCheckers() {
-  var b = [], kings = {}, sel = -1, lockIdx = -1, over = false, quiet = 0;
-  gameCleanup = function () {};
+  var b = [], kings = {}, sel = -1, lockIdx = -1, aiLockIdx = -1, turn = 1, bag = timerBag(), over = false, quiet = 0;
+  gameCleanup = bag.clear;
   function lobby() { gameLobby('checkers', 'Шашки', 'Обязательное взятие, цепочки ударов и дамки. Ты — лаймовые снизу.', 'Начать', begin); }
   function begin() {
-    b = new Array(64).fill(0); kings = {}; sel = -1; lockIdx = -1; over = false; quiet = 0;
+    bag.clear();
+    b = new Array(64).fill(0); kings = {}; sel = -1; lockIdx = -1; aiLockIdx = -1; turn = 1; over = false; quiet = 0;
     for (var y = 0; y < 3; y++) for (var x = 0; x < 8; x++) if ((x + y) % 2 === 1) b[y * 8 + x] = 2;
     for (var y2 = 5; y2 < 8; y2++) for (var x2 = 0; x2 < 8; x2++) if ((x2 + y2) % 2 === 1) b[y2 * 8 + x2] = 1;
     render();
   }
   function dirsFor(idx, side, ks) {
     if (ks[idx]) return [[-1,-1],[1,-1],[-1,1],[1,1]];
-    return side === 1 ? [[-1,-1],[1,-1]] : [[-1,1],[1,1]];
+    return side === 1 ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]];
   }
   function capsFrom(state, ks, idx, side) {
     var r = Math.floor(idx / 8), c = idx % 8, opp = side === 1 ? 2 : 1, out = [];
@@ -6141,25 +6665,24 @@ function startCheckers() {
     }
     return s;
   }
-  function finishCheck() {
-    var m1 = movesForSide(b, kings, 1).length, m2 = movesForSide(b, kings, 2).length;
+  function finishCheck(nextSide) {
     var c1 = b.filter(function (v) { return v === 1; }).length;
     var c2 = b.filter(function (v) { return v === 2; }).length;
-    if (c1 === 0 || m1 === 0) {
-      over = true; gameFinish({ icon: 'checkers', score: 'ИИ', numScore: 0, won: false, rank: 'поражение', stats: 'Осталось фигур: ' + c1, share: 'Шашки: поражение', again: begin }); return true;
+    if (c1 === 0 || (nextSide === 1 && movesForSide(b, kings, 1).length === 0)) {
+      over = true; bag.clear(); gameFinish({ icon: 'checkers', score: 'ИИ', numScore: 0, won: false, rank: 'поражение', stats: 'Осталось фигур: ' + c1, share: 'Шашки: поражение', again: begin }); return true;
     }
-    if (c2 === 0 || m2 === 0) {
-      over = true; gameFinish({ icon: 'checkers', score: 'ты', numScore: 1, won: true, rank: 'победа', stats: 'Осталось фигур: ' + c1, share: 'Шашки: победа!', again: begin }); return true;
+    if (c2 === 0 || (nextSide === 2 && movesForSide(b, kings, 2).length === 0)) {
+      over = true; bag.clear(); gameFinish({ icon: 'checkers', score: 'ты', numScore: 1, won: true, rank: 'победа', stats: 'Осталось фигур: ' + c1, share: 'Шашки: победа!', again: begin }); return true;
     }
     if (quiet >= 40) {
-      over = true; gameFinish({ icon: 'checkers', score: c1 > c2 ? 'ты' : c1 < c2 ? 'ИИ' : '=', numScore: c1 > c2 ? 1 : 0, won: c1 > c2, rank: c1 === c2 ? 'ничья' : 'по материалу', stats: '40 ходов без взятий', share: 'Шашки: ничья', again: begin }); return true;
+      over = true; bag.clear(); gameFinish({ icon: 'checkers', score: c1 > c2 ? 'ты' : c1 < c2 ? 'ИИ' : '=', numScore: c1 > c2 ? 1 : 0, won: c1 > c2, rank: c1 === c2 ? 'ничья' : 'по материалу', stats: '40 ходов без взятий', share: 'Шашки: ничья', again: begin }); return true;
     }
     return false;
   }
   function aiTurn() {
     if (over) return;
-    var mvs = movesForSide(b, kings, 2);
-    if (!mvs.length) { finishCheck(); return; }
+    var mvs = aiLockIdx >= 0 ? capsFrom(b, kings, aiLockIdx, 2) : movesForSide(b, kings, 2);
+    if (!mvs.length) { aiLockIdx = -1; finishCheck(2); return; }
     var bestMv = mvs[0], bestSc = -999;
     mvs.forEach(function (mv) {
       var nb = b.slice(), nk = Object.assign({}, kings);
@@ -6182,13 +6705,16 @@ function startCheckers() {
     applyMove(b, kings, bestMv, 2);
     quiet = bestMv.cap >= 0 ? 0 : quiet + 1;
     if (bestMv.cap >= 0 && capsFrom(b, kings, bestMv.to, 2).length) {
-      setTimeout(function () { if (gameAlive && !over) aiTurn(); }, 220);
-      render(); return;
+      aiLockIdx = bestMv.to;
+      render();
+      bag.after(function () { if (!over) aiTurn(); }, 220);
+      return;
     }
-    if (!finishCheck()) render();
+    aiLockIdx = -1; turn = 1;
+    if (!finishCheck(1)) render();
   }
   function tap(i) {
-    if (over) return;
+    if (over || turn !== 1) return;
     var legal = lockIdx >= 0 ? capsFrom(b, kings, lockIdx, 1) : movesForSide(b, kings, 1);
     if (sel >= 0) {
       var mv = legal.find(function (m) { return m.from === sel && m.to === i; });
@@ -6200,9 +6726,10 @@ function startCheckers() {
           lockIdx = mv.to; sel = mv.to; render(); return;
         }
         lockIdx = -1; sel = -1;
-        if (finishCheck()) return;
+        if (finishCheck(2)) return;
+        turn = 2;
         render();
-        setTimeout(function () { if (gameAlive && !over) aiTurn(); }, 220);
+        bag.after(function () { if (!over) aiTurn(); }, 220);
         return;
       }
     }
@@ -6218,7 +6745,7 @@ function startCheckers() {
     var html = b.map(function (v, i) {
       var dark = (Math.floor(i / 8) + (i % 8)) % 2 === 1;
       var cls = 'board-cell' + (dark ? ' chk-dark' : '') + (i === sel ? ' sel' : '');
-      var inner = v === 1 ? '<span style="width:74%;height:74%;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#0b0e14;font-size:12px">' + (kings[i] ? '♛' : '') + '</span>'
+      var inner = v === 1 ? '<span style="width:74%;height:74%;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:var(--on-accent);font-size:12px">' + (kings[i] ? '♛' : '') + '</span>'
         : v === 2 ? '<span style="width:74%;height:74%;border-radius:50%;background:var(--danger);display:grid;place-items:center;color:#fff;font-size:12px">' + (kings[i] ? '♛' : '') + '</span>'
         : dests[i] ? '<span class="rev-hint"></span>' : '';
       return '<button type="button" class="' + cls + '" data-i="' + i + '">' + inner + '</button>';
@@ -6268,7 +6795,7 @@ function startNonogram() {
   ];
   var N = NONO_SIZE, cur = P5[0], state = [], markX = false, painting = false, paintVal = 1, begun = 0, bag = timerBag(), ended = false;
   function onUp() { painting = false; }
-  gameCleanup = function () { bag.clear(); document.removeEventListener('pointerup', onUp); };
+  gameCleanup = function () { bag.clear(); document.removeEventListener('pointerup', onUp); document.removeEventListener('pointercancel', onUp); };
   function lobby() {
     gameLobby('image', 'Нонограмма', '16 рисунков 5×5 и 10 рисунков 8×8. Есть режим крестиков и протяжка пальцем.', 'Начать', begin, {
       modes: [{ id: 5, label: '5×5' }, { id: 8, label: '8×8' }],
@@ -6287,7 +6814,7 @@ function startNonogram() {
     var idx = rnd(bank.length); if (bank.length > 1 && idx === NONO_LAST) idx = (idx + 1) % bank.length;
     NONO_LAST = idx; cur = bank[idx];
     state = new Array(N * N).fill(0); markX = false; painting = false; paintVal = 1; begun = Date.now(); ended = false;
-    document.removeEventListener('pointerup', onUp); document.addEventListener('pointerup', onUp);
+    document.removeEventListener('pointerup', onUp); document.removeEventListener('pointercancel', onUp); document.addEventListener('pointerup', onUp); document.addEventListener('pointercancel', onUp);
     render();
     bag.every(function () { var t = $('#nnTime'); if (t && !ended) t.textContent = ((Date.now() - begun) / 1000).toFixed(1) + ' с'; }, 100);
   }
@@ -6298,9 +6825,14 @@ function startNonogram() {
     el.textContent = val === 2 ? '×' : '';
     sfx('tap');
     var ok = true;
-    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
-      var want = cur.g[r][c] === 1, got = state[r * N + c] === 1;
-      if (want !== got) { ok = false; break; }
+    for (var r = 0; r < N && ok; r++) {
+      var sRow = []; for (var c0 = 0; c0 < N; c0++) sRow.push(state[r * N + c0] === 1 ? 1 : 0);
+      if (clueOf(sRow) !== clueOf(cur.g[r])) ok = false;
+    }
+    for (var c = 0; c < N && ok; c++) {
+      var sCol = [], gCol = [];
+      for (var r0 = 0; r0 < N; r0++) { sCol.push(state[r0 * N + c] === 1 ? 1 : 0); gCol.push(cur.g[r0][c]); }
+      if (clueOf(sCol) !== clueOf(gCol)) ok = false;
     }
     if (ok) {
       ended = true; painting = false; bag.clear();
@@ -6312,10 +6844,10 @@ function startNonogram() {
     var rowClues = cur.g.map(clueOf);
     var colClues = [];
     for (var c = 0; c < N; c++) colClues.push(clueOf(cur.g.map(function (r) { return r[c]; })));
-    var html = '<div id="nnGrid" style="display:grid;grid-template-columns:44px repeat(' + N + ',1fr);gap:2px;width:min(92vw,340px);margin:0 auto;touch-action:none">';
-    html += '<div></div>' + colClues.map(function (cl) { return '<div style="font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;align-self:end;line-height:1.1">' + cl.split(' ').join('<br>') + '</div>'; }).join('');
+    var html = '<div id="nnGrid" style="display:grid;grid-template-columns:48px repeat(' + N + ',1fr);gap:2px;width:min(100%,360px);margin:0 auto;touch-action:none">';
+    html += '<div></div>' + colClues.map(function (cl) { return '<div style="font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center;align-self:end;line-height:1.1">' + cl.split(' ').join('<br>') + '</div>'; }).join('');
     for (var r = 0; r < N; r++) {
-      html += '<div style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;padding-right:4px">' + rowClues[r] + '</div>';
+      html += '<div style="font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;padding-right:4px">' + rowClues[r] + '</div>';
       for (var col = 0; col < N; col++) {
         var idx = r * N + col, v = state[idx];
         var bg = v === 1 ? 'var(--accent)' : 'var(--surface)';
@@ -6360,7 +6892,7 @@ function startNonogram() {
 /* --- mahjong (4 distinct layouts + Hint + Shuffle) --- */
 var MJ_LAYOUT = 0;
 function startMahjong() {
-  var POOL = ['bolt','palette','touch','music','trophy','aim','bug','calc','order','spell','help','plane'];
+  var POOL = ['bolt','palette','touch','music','trophy','aim','bug','calc','order','spell','help','flight'];
   var LAYOUTS = [
     { n: 'Классика', rows: [[1,1,1,1,1,1],[1,1,1,1,1,1],[1,1,1,1,1,1],[1,1,1,1,1,1]] },
     { n: 'Пирамида', rows: [[0,0,1,1,0,0],[0,1,1,1,1,0],[1,1,1,1,1,1],[1,1,1,1,1,1]] },
@@ -6385,7 +6917,8 @@ function startMahjong() {
     shuffleArr(icons);
     tiles = [[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]];
     coords.forEach(function (pt, idx) { tiles[pt[0]][pt[1]] = icons[idx]; });
-    sel = null; hintPair = []; moves = 0; ended = false; render();
+    sel = null; hintPair = []; moves = 0; ended = false;
+    if (!findPair()) shuffleLeft(); else render();
   }
   function isFree(r, c) {
     if (!tiles[r][c]) return false;
@@ -6402,8 +6935,19 @@ function startMahjong() {
   function shuffleLeft() {
     var vals = [], pts = [];
     for (var r = 0; r < 4; r++) for (var c = 0; c < 6; c++) if (tiles[r][c]) { vals.push(tiles[r][c]); pts.push([r, c]); }
-    shuffleArr(vals);
-    pts.forEach(function (pt, i) { tiles[pt[0]][pt[1]] = vals[i]; });
+    for (var att = 0; att < 40; att++) {
+      shuffleArr(vals);
+      pts.forEach(function (pt, i) { tiles[pt[0]][pt[1]] = vals[i]; });
+      if (findPair()) break;
+    }
+    if (!findPair() && pts.length >= 2) {
+      var freePts = pts.filter(function (pt) { return isFree(pt[0], pt[1]); });
+      if (freePts.length >= 2) {
+        var a = freePts[0], b = freePts[1], targetIc = tiles[a[0]][a[1]];
+        var matchPt = pts.find(function (pt) { return !(pt[0] === a[0] && pt[1] === a[1]) && tiles[pt[0]][pt[1]] === targetIc; });
+        if (matchPt) { var tmp = tiles[b[0]][b[1]]; tiles[b[0]][b[1]] = tiles[matchPt[0]][matchPt[1]]; tiles[matchPt[0]][matchPt[1]] = tmp; }
+      }
+    }
     sel = null; hintPair = []; render();
   }
   function tap(r, c) {
@@ -6419,8 +6963,8 @@ function startMahjong() {
         gameFinish({ icon: 'grid', score: moves, numScore: moves, won: true, unit: 'ход', mode: LAYOUTS[MJ_LAYOUT].n, rank: 'собрано!', stats: 'Раскладка: ' + LAYOUTS[MJ_LAYOUT].n, share: 'Маджонг (' + LAYOUTS[MJ_LAYOUT].n + '): ' + moves + ' ходов', again: begin });
         return;
       }
-      if (!findPair()) shuffleLeft();
-    } else { sel = [r, c]; sfx('bad'); }
+      if (!findPair()) { shuffleLeft(); return; }
+    } else { moves++; sel = [r, c]; sfx('bad'); }
     render();
   }
   function render() {
@@ -6491,14 +7035,24 @@ function startMaze() {
       '</div>';
     stopStick = mountStick($('#mzStick'), function (dx, dy, key) { move(key); }, { repeatMs: 145, initialDelayMs: 210 });
     var g = $('#mzGrid'), st = null;
-    g.addEventListener('pointerdown', function (e) { st = { x: e.clientX, y: e.clientY }; });
+    g.addEventListener('pointerdown', function (e) {
+      if (st) return;
+      e.preventDefault();
+      st = { x: e.clientX, y: e.clientY, pid: e.pointerId !== undefined ? e.pointerId : -1 };
+      try { if (e.pointerId !== undefined && g.setPointerCapture) g.setPointerCapture(e.pointerId); } catch (ignore) {}
+    });
+    g.addEventListener('pointercancel', function (e) {
+      if (st && e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
+      st = null;
+    });
     g.addEventListener('pointerup', function (e) {
       if (!st) return;
+      if (e.pointerId !== undefined && st.pid !== -1 && e.pointerId !== st.pid) return;
       var dx = e.clientX - st.x, dy = e.clientY - st.y; st = null;
       if (Math.abs(dx) < 16 && Math.abs(dy) < 16) return;
       move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
     });
-    document.addEventListener('keydown', kd);
+    document.removeEventListener('keydown', kd); document.addEventListener('keydown', kd);
     render();
     bag.every(function () { var t = $('#mzTime'); if (t && !ended) t.textContent = ((Date.now() - begun) / 1000).toFixed(1) + ' с'; }, 100);
   }
@@ -6521,11 +7075,11 @@ function startMaze() {
     for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
       var dark = MAZE_FOG && Math.abs(x - px) + Math.abs(y - py) > 2;
       var ch = MAP[y][x], inner = '';
-      if (dark) { html += '<button type="button" class="pac-cell wall" style="background:#070a0f" disabled></button>'; continue; }
+      if (dark) { html += '<div class="pac-cell wall" style="background:#070a0f;pointer-events:none"></div>'; continue; }
       if (x === px && y === py) inner = '<span class="pac-man"></span>';
       else if (ch === 'E') inner = '<span class="pac-target"></span>';
       else if (vis[x + ',' + y]) inner = '<span class="pac-dot" style="opacity:.4"></span>';
-      html += '<button type="button" class="pac-cell' + (ch === '#' ? ' wall' : '') + '" disabled>' + inner + '</button>';
+      html += '<div class="pac-cell' + (ch === '#' ? ' wall' : '') + '" style="pointer-events:none">' + inner + '</div>';
     }
     var g = $('#mzGrid');
     if (g) g.innerHTML = html;
@@ -6594,7 +7148,7 @@ function startRemember() {
 }
 
 /* --- simon (musical synth tones + speed modes) --- */
-var SIMON_STEP = 560;
+var SIMON_STEP = 520;
 function startSimon() {
   var bag = timerBag(), seq = [], idx = 0, accepting = false, score = 0;
   var FREQS = [261.6, 329.6, 392.0, 523.2];
@@ -6617,6 +7171,7 @@ function startSimon() {
   }
   function playSeq() {
     accepting = false; idx = 0;
+    var hs = $('#smHint'); if (hs) hs.textContent = 'смотри…';
     seq.forEach(function (v, k) { bag.after(function () { flash(v); }, 350 + k * SIMON_STEP); });
     bag.after(function () { accepting = true; var h = $('#smHint'); if (h) h.textContent = 'повтори (' + seq.length + ')'; }, 400 + seq.length * SIMON_STEP);
   }
@@ -6635,7 +7190,7 @@ function startSimon() {
         if (!accepting) return;
         var k = parseInt(b.dataset.s, 10); flash(k);
         if (k !== seq[idx]) {
-          accepting = false; sfx('bad');
+          accepting = false; bag.clear(); sfx('bad');
           gameFinish({ icon: 'eq', score: score, numScore: score, won: score >= 4, unit: 'ур.', rank: score >= 10 ? 'феномен' : score >= 6 ? 'отлично' : 'ошибка', stats: 'Повторено уровней: ' + score, share: 'Саймон: ' + score + ' уровней', again: begin });
           return;
         }
@@ -6655,10 +7210,10 @@ function startSimon() {
 
 /* --- mancala (compact 412px-safe + 2-ply lookahead AI) --- */
 function startMancala() {
-  var pits = [], over = false, msg = 'твой ход — выбери нижнюю лунку';
-  gameCleanup = function () {};
+  var pits = [], over = false, turn = 0, bag = timerBag(), msg = 'твой ход — выбери нижнюю лунку';
+  gameCleanup = bag.clear;
   function lobby() { gameLobby('eco', 'Манкала', 'Собирай камни в правый магазин. Попадание в свой магазин даёт ещё ход!', 'Начать', begin); }
-  function begin() { pits = [4,4,4,4,4,4,0,4,4,4,4,4,4,0]; over = false; msg = 'твой ход'; render(); }
+  function begin() { bag.clear(); turn = 0; pits = [4,4,4,4,4,4,0,4,4,4,4,4,4,0]; over = false; msg = 'твой ход'; render(); }
   function sow(state, idx, side) {
     var n = state[idx]; state[idx] = 0; var p = idx;
     var oppStore = side === 0 ? 13 : 6, myStore = side === 0 ? 6 : 13;
@@ -6698,15 +7253,15 @@ function startMancala() {
     });
     var again = sow(pits, best, 1);
     if (checkEnd()) return;
-    if (again) { msg = 'ИИ ходит ещё раз'; render(); setTimeout(function () { if (gameAlive && !over) aiTurn(); }, 300); }
-    else { msg = 'твой ход'; render(); }
+    if (again) { msg = 'ИИ ходит ещё раз'; render(); bag.after(function () { if (!over) aiTurn(); }, 300); }
+    else { turn = 0; msg = 'твой ход'; render(); }
   }
   function tap(i) {
-    if (over || pits[i] <= 0) return;
+    if (over || turn !== 0 || pits[i] <= 0) return;
     var again = sow(pits, i, 0); sfx('tap', 3);
     if (checkEnd()) return;
     if (again) { msg = 'ещё ход!'; render(); }
-    else { msg = 'думает ИИ…'; render(); setTimeout(function () { if (gameAlive && !over) aiTurn(); }, 300); }
+    else { turn = 1; msg = 'думает ИИ…'; render(); bag.after(function () { if (!over) aiTurn(); }, 300); }
   }
   function render() {
     gameBody.innerHTML =
@@ -6828,8 +7383,8 @@ function startTower() {
 /* --- dots (smart box-avoiding AI + 3x3/4x4/5x5) --- */
 var DOTS_N = 3;
 function startDots() {
-  var N = DOTS_N, H = [], V = [], box = [], turn = 1, over = false;
-  gameCleanup = function () {};
+  var N = DOTS_N, H = [], V = [], box = [], turn = 1, bag = timerBag(), over = false;
+  gameCleanup = bag.clear;
   function lobby() {
     gameLobby('grid', 'Точки и квадраты', 'Соединяй точки и закрывай квадраты раньше умного ИИ.', 'Начать', begin, {
       modes: [{ id: 3, label: '3×3' }, { id: 4, label: '4×4' }, { id: 5, label: '5×5' }],
@@ -6838,7 +7393,7 @@ function startDots() {
     });
   }
   function begin() {
-    N = DOTS_N; over = false; turn = 1;
+    bag.clear(); N = DOTS_N; over = false; turn = 1;
     H = new Array((N + 1) * N).fill(0);
     V = new Array(N * (N + 1)).fill(0);
     box = new Array(N * N).fill(0);
@@ -6887,7 +7442,7 @@ function startDots() {
     var pick = takes.length ? takes[rnd(takes.length)] : safe.length ? safe[rnd(safe.length)] : moves[rnd(moves.length)];
     var g = placeEdge(pick.t, pick.i, 2);
     if (checkEnd()) return;
-    if (g > 0) { render(); setTimeout(function () { if (gameAlive && !over) aiTurn(); }, 220); }
+    if (g > 0) { render(); bag.after(function () { if (!over) aiTurn(); }, 220); }
     else { turn = 1; render(); }
   }
   function tapEdge(t, idx) {
@@ -6895,7 +7450,7 @@ function startDots() {
     if (t === 'h' ? H[idx] : V[idx]) return;
     var g = placeEdge(t, idx, 1); sfx(g ? 'clear' : 'tap');
     if (checkEnd()) return;
-    if (!g) { turn = 2; render(); setTimeout(function () { if (gameAlive && !over) aiTurn(); }, 220); }
+    if (!g) { turn = 2; render(); bag.after(function () { if (!over) aiTurn(); }, 220); }
     else render();
   }
   function render() {
@@ -6974,7 +7529,7 @@ function startPeg() {
         if (!anyMove()) {
           ended = true;
           var left = Object.keys(b).filter(function (x) { return b[x] === 1; }).length;
-          gameFinish({ icon: 'drop', score: left, numScore: left, won: left <= 5, unit: 'ост.', rank: left === 1 ? 'гений!' : left <= 3 ? 'отлично' : 'ходы вышли', stats: 'Ходов: ' + moves + ' · осталось шашек: ' + left, share: 'Пэг-сола: осталось ' + left, again: begin });
+          gameFinish({ icon: 'drop', score: left, numScore: left, won: left <= 6, unit: 'ост.', rank: left === 1 ? 'гений!' : left <= 3 ? 'отлично' : 'ходы вышли', stats: 'Ходов: ' + moves + ' · осталось шашек: ' + left, share: 'Пэг-сола: осталось ' + left, again: begin });
           return;
         }
         render(); return;
@@ -6998,7 +7553,7 @@ function startPeg() {
     gameBody.innerHTML =
       '<div class="word-play">' +
         '<div class="mini-top"><span>Осталось: <b>' + left + '</b></span><span>Ходов: ' + moves + '</span></div>' +
-        '<div class="board-grid" style="grid-template-columns:repeat(7,1fr);gap:4px;max-width:316px">' + html + '</div>' +
+        '<div class="board-grid" style="grid-template-columns:repeat(7,1fr);gap:4px;max-width:340px">' + html + '</div>' +
         '<div class="mini-actions"><button type="button" class="mini-act" id="pgUndo"' + (undo.length ? '' : ' disabled') + '>Отмена</button><button type="button" class="mini-act" id="pgReset">Заново</button></div>' +
       '</div>';
     $$('.board-cell', gameBody).forEach(function (el) { el.onclick = function () { tap(parseInt(el.dataset.r, 10), parseInt(el.dataset.c, 10)); }; });
@@ -7218,10 +7773,10 @@ var QUIZ_FOOD = [
   { q: 'Из чего делают оливковое масло?', a: 'оливок', w: ['подсолнечника','кукурузы','льна'] },
   { q: 'Страна происхождения пиццы?', a: 'Италия', w: ['Франция','США','Греция'] },
   { q: 'Какой овощ — основа борща?', a: 'свёкла', w: ['морковь','капуста','чеснок'] },
-  { q: 'Что добавляют в тесто для подъёма?', a: 'дрожжи', w: ['соду','уксус','масло'] },
+  { q: 'Что добавляют в тесто для подъёма?', a: 'дрожжи', w: ['соль','уксус','масло'] },
   { q: 'Какая специя дороже золота?', a: 'шафран', w: ['ваниль','кардамон','мускат'] },
   { q: 'Из чего делают какао-напиток?', a: 'бобов какао', w: ['кофейных зёрен','чая','цикория'] },
-  { q: 'Какой продукт получают из молока ферментацией?', a: 'кефир', w: ['масло','сливки','сыр'] },
+  { q: 'Какой продукт получают из молока ферментацией?', a: 'кефир', w: ['масло','сливки','сгущёнку'] },
   { q: 'Зерно для манной каши?', a: 'пшеница', w: ['рис','овёс','гречка'] },
   { q: 'Традиционный ингредиент хумуса?', a: 'нут', w: ['фасоль','чечевица','горох'] },
   { q: 'Из какой крупы готовят плов?', a: 'рис', w: ['гречка','пшено','булгур'] },
@@ -7297,6 +7852,12 @@ var QUIZ_MUSIC = [
   { q: 'Обозначение тихого звучания в нотах?', a: 'piano (p)', w: ['forte (f)','staccato','legato'] },
   { q: 'Как называется высокий женский голос?', a: 'сопрано', w: ['альт','баритон','тенор'] }
 ];
+function closeInfo() {
+  var sc = $('#infoScrim');
+  if (!sc) return;
+  sc.classList.remove('show');
+  setTimeout(function () { if (!sc.classList.contains('show')) sc.hidden = true; }, 220);
+}
 function showGameInfo(gid) {
   var def = GAMES[gid];
   if (!def) return;
@@ -7345,9 +7906,10 @@ function startAim() {
     var f = $('#aimField'), b = $('#aimTarget');
     if (!f || !b) return;
     var r = f.getBoundingClientRect();
-    var w = Math.max(60, r.width - 56), h = Math.max(60, r.height - 56);
-    b.style.left = (8 + Math.random() * Math.max(1, w)) + 'px';
-    b.style.top = (8 + Math.random() * Math.max(1, h)) + 'px';
+    var tw = b.offsetWidth || 64, th = b.offsetHeight || 64, pad = 8;
+    var w = Math.max(0, r.width - tw - pad * 2), h = Math.max(0, r.height - th - pad * 2);
+    b.style.left = (pad + Math.random() * w) + 'px';
+    b.style.top = (pad + Math.random() * h) + 'px';
   }
   function hit() {
     if (ended) return;
@@ -7357,9 +7919,10 @@ function startAim() {
       ended = true; bag.clear();
       var ms = Date.now() - begun;
       var acc = Math.round(hits / (hits + misses) * 100);
-      var rank = ms < 9000 ? 'снайпер' : ms < 14000 ? 'твёрдая рука' : 'не спеши';
+      var perTarget = ms / total;
+      var rank = perTarget < 600 ? 'снайпер' : perTarget < 950 ? 'твёрдая рука' : 'не спеши';
       gameFinish({
-        icon: 'aim', score: (ms / 1000).toFixed(1), numScore: parseFloat((ms / 1000).toFixed(1)), won: true, unit: 'с', rank: rank,
+        icon: 'aim', score: (ms / 1000).toFixed(1), numScore: parseFloat((ms / 1000).toFixed(1)), won: true, unit: 'с', mode: total + ' целей', rank: rank,
         stats: 'Точность: ' + acc + '% · Промахи: ' + misses,
         share: 'Меткий глаз: ' + total + ' целей за ' + (ms / 1000).toFixed(1) + ' с, точность ' + acc + '% — ' + rank,
         again: begin
@@ -7370,13 +7933,14 @@ function startAim() {
 }
 
 function startWhack() {
-  var score = 0, left = 20000, active = -1, bomb = false, bag = timerBag(), ended = false;
-  gameCleanup = bag.clear;
+  var score = 0, left = 20000, active = -1, bomb = false, bag = timerBag(), spawnTimer = null, ended = false;
+  function clearSpawn() { if (spawnTimer) { clearTimeout(spawnTimer); spawnTimer = null; } }
+  gameCleanup = function () { clearSpawn(); bag.clear(); };
   function lobby() {
     gameLobby('bug', 'Не нажми', 'Жми по кротам с лапой (+1), не трогай бомбы с крестом (−2). 20 секунд.', 'Начать', begin);
   }
   function begin() {
-    bag.clear(); ended = false; score = 0; left = 20000; active = -1;
+    clearSpawn(); bag.clear(); ended = false; score = 0; left = 20000; active = -1;
     var cells = '';
     for (var i = 0; i < 9; i++) cells += '<button class="wh-cell" data-i="' + i + '"></button>';
     gameBody.innerHTML =
@@ -7406,6 +7970,8 @@ function startWhack() {
     bomb = Math.random() < 0.22;
     var cell = grid.children[active];
     if (cell) { cell.className = 'wh-cell ' + (bomb ? 'bomb' : 'mole'); cell.innerHTML = bomb ? ICONS.bomb : ICONS.pets; }
+    clearSpawn();
+    spawnTimer = bag.after(function () { if (!ended) spawn(); }, bomb ? 900 : 1300);
   }
   function tap(i) {
     if (ended || i !== active) return;
@@ -7475,7 +8041,7 @@ function startMath() {
       if (dd !== 0 && answer + dd >= 0) cand.push(answer + dd);
     }
     shuffleArr(cand);
-    var opts = [answer].concat(cand.slice(0, 3));
+    var opts = shuffleArr([answer].concat(cand.slice(0, 3)));
     var grid = $('#mGrid'); if (!grid) return;
     grid.innerHTML = opts.map(function (v) {
       return '<button class="math-opt" data-v="' + v + '">' + v + '</button>';
@@ -7495,7 +8061,7 @@ function startMath() {
   function finish() {
     var rank = score >= 15 ? 'калькулятор' : score >= 10 ? 'быстрый ум' : score >= 5 ? 'норм' : 'надо размяться';
     gameFinish({
-      icon: 'calc', score: score, unit: 'очков', rank: rank,
+      icon: 'calc', score: score, unit: 'очков', mode: MATH_MODE === 'all' ? 'Всё' : MATH_MODE, rank: rank,
       stats: '20 секунд · ошибка −1',
       share: 'Счёт: ' + score + ' очков за 20 секунд — ' + rank,
       again: begin
@@ -7553,7 +8119,7 @@ function startMemory() {
         var ms = Date.now() - begun;
         var rank = moves <= MEM_PAIRS * 1.5 ? 'фотопамять' : moves <= MEM_PAIRS * 2.2 ? 'зоркий' : 'потренируйся';
         gameFinish({
-          icon: 'grid', score: moves, numScore: moves, won: true, unit: 'ходов', rank: rank,
+          icon: 'grid', score: moves, numScore: moves, won: true, unit: 'ходов', mode: MEM_PAIRS + ' пар', rank: rank,
           stats: 'Время: ' + (ms / 1000).toFixed(1) + ' с',
           share: 'Пары: ' + moves + ' ходов за ' + (ms / 1000).toFixed(1) + ' с — ' + rank,
           again: begin
@@ -7583,6 +8149,7 @@ function startStop() {
   function nextRound() {
     round++;
     if (round > rounds) { ended = true; bag.clear(); return finish(); }
+    bag.clear();
     locked = false;
     target = 3;
     begun = Date.now();
@@ -7631,7 +8198,7 @@ function startOdd() {
     { v: ['1','3','5','8'], odd: '8' },
     { v: ['пн','вт','ср','янв'], odd: 'янв' },
     { v: ['10','20','40','45'], odd: '45' },
-    { v: ['ромб','куб','шар','пирамида'], odd: 'пирамида' },
+    { v: ['ромб','куб','шар','пирамида'], odd: 'ромб' },
     { v: ['A','B','C','1'], odd: '1' }
   ];
   gameCleanup = bag.clear;
@@ -7757,13 +8324,13 @@ function startPairs() {
   }
   function deal() {
     var bases = [];
-    while (bases.length < 4) { var n = 2 + rnd(9); if (bases.indexOf(n) < 0) bases.push(n); }
+    while (bases.length < 4) { var n = 2 + rnd(9); if (bases.indexOf(n) < 0 && bases.every(function (b) { return b !== n * n && b * b !== n; })) bases.push(n); }
     cur = [];
     bases.forEach(function (n) { cur.push({ v: n, k: n }); cur.push({ v: n * n, k: n }); });
     shuffleArr(cur);
     first = null; lock = false;
     var grid = $('#prGrid'); if (!grid) return;
-    grid.innerHTML = cur.map(function (c, i) { return '<button class="mem-card" data-i="' + i + '">' + c.v + '</button>'; }).join('');
+    grid.innerHTML = cur.map(function (c, i) { return '<button class="mem-card pairs-card" data-i="' + i + '">' + c.v + '</button>'; }).join('');
     $$('.mem-card', grid).forEach(function (b) {
       b.addEventListener('click', function () { tap(parseInt(b.dataset.i, 10), b); });
     });
@@ -7796,54 +8363,62 @@ function startPairs() {
 }
 
 function startChimp() {
-  var bag = timerBag(), round = 0, ended = false, next = 1, cells = [];
+  var bag = timerBag(), round = 0, passed = 0, hidden = false, ended = false, next = 1, cells = [];
   gameCleanup = bag.clear;
-  function lobby() { gameLobby('calc', 'Числовой шимпанзе', 'Запомни, где лежат числа 1–4, потом нажми их по порядку.', 'Начать', begin); }
+  function lobby() { gameLobby('calc', 'Числовой шимпанзе', 'Запомни позиции цифр и нажми их по возрастанию. Первый тап скрывает остальные!', 'Начать', begin); }
   function begin() {
-    bag.clear(); ended = false; round = 0; next = 1;
+    bag.clear(); ended = false; round = 0; passed = 0; hidden = false; next = 1;
     gameBody.innerHTML =
       '<div class="ord-play">' +
-        '<div class="mini-top"><span>Раунд: <b id="chRound">1</b></span><span id="chState">запомни</span></div>' +
+        '<div class="mini-top"><span>Раунд: <b id="chRound">1</b>/8</span><span id="chState">запомни</span></div>' +
         '<div class="ord-grid" id="chGrid"></div>' +
       '</div>';
     startRound();
   }
+  function hideRemaining() {
+    hidden = true;
+    $$('#chGrid .ord-cell:not(.done)').forEach(function (b) { b.textContent = ''; b.classList.add('hidden'); });
+    var s2 = $('#chState'); if (s2) s2.textContent = 'жми по порядку';
+  }
   function startRound() {
+    bag.clear(); hidden = false;
     round++; next = 1;
-    var count = Math.min(9, 3 + round);
-    cells = shuffleArr([1,2,3,4,5,6,7,8,9].slice(0, count));
+    var count = Math.min(12, 3 + round);
+    var pool = []; for (var k = 1; k <= count; k++) pool.push(k);
+    cells = shuffleArr(pool);
     var grid = $('#chGrid'); if (!grid) return;
-    grid.innerHTML = cells.map(function (n, i) { return '<button class="ord-cell" data-n="' + n + '">' + n + '</button>'; }).join('');
+    grid.style.gridTemplateColumns = count > 9 ? 'repeat(3,1fr)' : 'repeat(3,1fr)';
+    grid.innerHTML = cells.map(function (n) { return '<button class="ord-cell" data-n="' + n + '">' + n + '</button>'; }).join('');
     var r = $('#chRound'); if (r) r.textContent = round;
     var st = $('#chState'); if (st) st.textContent = 'запомни';
     $$('.ord-cell', grid).forEach(function (b) {
       b.addEventListener('click', function () { tap(parseInt(b.dataset.n, 10), b); });
     });
-    bag.after(function () {
-      $$('.ord-cell').forEach(function (b) { b.textContent = ''; });
-      var s2 = $('#chState'); if (s2) s2.textContent = 'жми по порядку';
-    }, 1300);
+    bag.after(hideRemaining, 1400);
   }
   function tap(n, btn) {
-    if (ended) return;
-    if (!n) return;
+    if (ended || !n || btn.classList.contains('done')) return;
     if (n === next) {
       btn.textContent = String(n);
+      btn.classList.remove('hidden');
       btn.classList.add('done');
+      if (!hidden) { bag.clear(); hideRemaining(); }
       next++; haptic(5); blip();
       if (next > cells.length) {
-        if (round >= 5) { ended = true; finish(); } else startRound();
+        passed++;
+        if (passed >= 8) { finish(true); }
+        else { bag.after(startRound, 350); }
       }
     } else {
-      ended = true; bag.clear(); finish();
+      finish(false);
     }
   }
-  function finish() {
-    var passed = round - 1;
-    var rank = passed >= 4 ? 'шимпанзе' : passed >= 2 ? 'хорошая память' : 'забывчивый';
+  function finish(wonAll) {
+    ended = true; bag.clear();
+    var rank = passed >= 8 ? 'супер-шимпанзе' : passed >= 5 ? 'шимпанзе' : passed >= 3 ? 'хорошая память' : 'забывчивый';
     gameFinish({
-      icon: 'calc', score: passed, unit: 'раундов', rank: rank,
-      stats: 'Ошибся — игра окончена',
+      icon: 'calc', score: passed, numScore: passed, won: passed >= 3, unit: 'раундов', rank: rank,
+      stats: wonAll ? 'Все 8 раундов пройдены!' : 'Ошибся на раунде ' + round,
       share: 'Числовой шимпанзе: прошёл ' + passed + ' раундов',
       again: begin
     });
@@ -7990,7 +8565,7 @@ function startQuiz() {
   function finish() {
     var rk = score >= 9 ? 'знаток' : score >= 6 ? 'эрудит' : score >= 3 ? 'неплохо' : 'ещё раз';
     gameFinish({
-      icon: 'help', score: score, unit: 'верных', rank: rk,
+      icon: 'help', score: score, numScore: score, won: wrong < 3 && score > 0, unit: 'верных', mode: curLabel, rank: rk,
       stats: curLabel + ' · ошибок: ' + wrong + ' из ' + items.length,
       share: 'Викторина (' + curLabel + '): ' + score + ' верных — ' + rk,
       again: begin
@@ -8034,8 +8609,12 @@ function startCompare() {
   function pick(v, btn) {
     if (ended) return;
     var big = Math.max(a, b);
-    if (v === big) { score++; btn.classList.add('correct'); blip(); haptic(5); }
-    else { score = Math.max(0, score - 1); btn.classList.add('wrong'); haptic(15); }
+    var ok = v === big;
+    if (ok) { score++; blip(); haptic(5); }
+    else { score = Math.max(0, score - 1); haptic(15); }
+    btn.classList.remove('correct', 'wrong');
+    btn.classList.add(ok ? 'correct' : 'wrong');
+    bag.after(function () { btn.classList.remove('correct', 'wrong'); }, 150);
     var s = $('#cmpScore'); if (s) s.textContent = score;
     nextPair();
   }
@@ -8056,15 +8635,14 @@ function startReactSound() {
   gameCleanup = function () { bag.clear(); clearTimeout(goTimer); };
   function lobby() { gameLobby('bell', 'Слушай и жми', 'Три попытки. Жми, как только услышишь сигнал.', 'Начать', begin); }
   function begin() {
-    bag.clear(); round = 0; times = [];
+    bag.clear(); clearTimeout(goTimer); goTimer = null; round = 0; times = [];
     nextRound();
   }
   function nextRound() {
-    round++;
     phase = 'waiting';
     gameBody.innerHTML =
       '<div class="g-wrap">' +
-        '<div class="rx-meta">Попытка ' + round + ' из 3</div>' +
+        '<div class="rx-meta">Попытка ' + (times.length + 1) + ' из 3</div>' +
         '<div class="rx-stage waiting" id="rxStage"><span id="rxText">слушай…</span></div>' +
         '<div class="rx-hint">сигнал будет звуком, а не картинкой</div>' +
       '</div>';
@@ -8093,7 +8671,7 @@ function startReactSound() {
       stage.className = 'rx-stage done';
       var t2 = $('#rxText'); if (t2) t2.textContent = ms + ' мс';
       blip(); haptic(14);
-      if (round >= 3) bag.after(finish, 800); else bag.after(nextRound, 800);
+      if (times.length >= 3) bag.after(finish, 800); else bag.after(nextRound, 800);
     }
   }
   function finish() {
@@ -8130,7 +8708,11 @@ function startGeese() {
     var cells = '';
     for (var n = 1; n <= 30; n++) {
       var cls = 'board-cell geese-cell';
-      var inner = '<span class="geese-num">' + n + '</span>';
+      var tag = '';
+      if (LADDERS[n]) { cls += ' geese-ladder'; tag = '<span class="geese-tag">↑' + LADDERS[n] + '</span>'; }
+      else if (SNAKES[n]) { cls += ' geese-snake'; tag = '<span class="geese-tag">↓' + SNAKES[n] + '</span>'; }
+      else if (n < 30 && n % 6 === 0) { cls += ' geese-goose'; tag = '<span class="geese-tag">★</span>'; }
+      var inner = '<span class="geese-num">' + n + '</span>' + tag;
       if (n === me) inner += '<span class="goose-token me"></span>';
       if (n === ai) inner += '<span class="goose-token ai"></span>';
       if (n === 30) cls += ' geese-goal';
@@ -8147,37 +8729,37 @@ function startGeese() {
     if (rb) rb.onclick = playerRoll;
   }
   function applyMove(pos, dice) {
-    var np = pos + dice;
+    var np = pos + dice, note = '';
     if (np > 30) np = 60 - np;
-    if (LADDERS[np]) np = LADDERS[np];
-    if (SNAKES[np]) np = SNAKES[np];
-    return np;
+    if (LADDERS[np]) { note = ' · лестница ' + np + '→' + LADDERS[np]; np = LADDERS[np]; }
+    else if (SNAKES[np]) { note = ' · змея ' + np + '→' + SNAKES[np]; np = SNAKES[np]; }
+    return { pos: np, note: note };
   }
   function playerRoll() {
     if (over || busy || turn !== 'me') return;
     busy = true;
     var d = 1 + rnd(6);
-    me = applyMove(me, d);
+    var mv = applyMove(me, d); me = mv.pos;
     haptic(6);
     if (me >= 30) { over = true; bag.clear(); return finish(true); }
-    render('выпало ' + d + (me % 6 === 0 ? ' — гусь, ещё ход' : ''));
-    if (me % 6 === 0) { busy = false; render('гусь — ещё ход'); return; }
+    if (me % 6 === 0) { busy = false; render('выпало ' + d + mv.note + ' — гусь, ещё ход'); return; }
     turn = 'ai';
+    render('выпало ' + d + mv.note);
     bag.after(aiRoll, 650);
   }
   function aiRoll() {
     if (over) return;
     var d = 1 + rnd(6);
-    ai = applyMove(ai, d);
+    var mv = applyMove(ai, d); ai = mv.pos;
     haptic(4);
     if (ai >= 30) { over = true; bag.clear(); return finish(false); }
-    if (ai % 6 === 0) { render('ИИ: гусь, ещё ход'); bag.after(aiRoll, 650); return; }
+    if (ai % 6 === 0) { render('ИИ: ' + d + mv.note + ' — гусь, ещё ход'); bag.after(aiRoll, 650); return; }
     turn = 'me'; busy = false;
-    render('ИИ выбросил ' + d + ' — твой ход');
+    render('ИИ выбросил ' + d + mv.note + ' — твой ход');
   }
   function finish(won) {
     gameFinish({
-      icon: 'flight', score: won ? me : ai, unit: won ? 'твоя клетка' : 'клетка ИИ', rank: won ? 'первый у финиша' : 'ИИ быстрее',
+      icon: 'flight', score: won ? me : ai, scoreLabel: won ? 'Победа (' + me + ':' + ai + ')' : 'Поражение', numScore: won ? 1 : 0, won: won, unit: won ? 'твоя клетка' : 'клетка ИИ', rank: won ? 'первый у финиша' : 'ИИ быстрее',
       stats: 'Ты: ' + me + ' · ИИ: ' + ai,
       share: 'Гуси: ' + (won ? 'победил' : 'проиграл ИИ') + ' (' + me + ':' + ai + ')',
       again: begin
@@ -8211,11 +8793,13 @@ function startOddShape() {
   }
   function next() {
     var kind = rnd(3);
-    var color = ['var(--accent)', 'var(--danger)', 'var(--ok)', '#19bcd9'][rnd(4)];
+    var palette = ['var(--accent)', 'var(--danger)', 'var(--ok)', 'var(--strong)'];
+    var ci = rnd(palette.length);
+    var color = palette[ci];
     var mode = rnd(2); // 0 shape, 1 color
     oddIdx = rnd(9);
     var otherKind = (kind + 1 + rnd(2)) % 3;
-    var otherColor = color === 'var(--accent)' ? 'var(--danger)' : 'var(--accent)';
+    var otherColor = palette[(ci + 1 + rnd(palette.length - 1)) % palette.length];
     var html = '';
     for (var i = 0; i < 9; i++) {
       var k = i === oddIdx && mode === 0 ? otherKind : kind;

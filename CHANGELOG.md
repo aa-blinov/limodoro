@@ -9,6 +9,49 @@ Keep a Changelog format.
 
 - Nothing yet.
 
+## 6.20.0 — 2026-12-23
+
+### Fixed
+
+- Block Blast drop precision: added `MonoCore.blockBlastBestAnchor` with lift
+  offset (`DRAG_LIFT = 72`), grid inset compensation, `pointerId` /
+  `setPointerCapture` / `pointercancel` handling, `lastPv` lift-jitter fallback,
+  tap-to-place centering, and hidden empty bbox cells.
+- Shared game framework and modal stacking: added missing `closeInfo()`, fixed
+  `openScoreboard()` / `closeScoreboard()` `.show` transition (using synchronous
+  reflow instead of an extra `requestAnimationFrame`), raised `#infoScrim`
+  (`z-index: 85`) and `#dialogScrim` (`z-index: 88`) above `#gameView` (`80`)
+  and `#scoreboardScrim` (`75`), allowed `score === 0` wins for `dir: 'low'`
+  metrics in `MonoCore.recordGameResult`, rejected `<= 0` high-score wins in
+  `inferWinAndScore()`, and added lifecycle guards in `mountStick()`.
+- Critical gameplay and logic bugs across the 80 games: Checkers diagonal
+  direction, AI turn lock, and multi-jump chain handling; Pac-Man ghost-house
+  exit `(5,4)`, pre/post-move collision checks, and death reset; Word Search
+  victory preservation, guaranteed 8-word placement, and straight-line drag;
+  Flow and Zip in-place drag rendering without DOM teardown and Zip early
+  final-checkpoint rejection; Water Sort `undo` restoring the extra tube; Whack
+  auto-despawn timers for bombs and moles; Math answer shuffling; Pairs overlay
+  removal and collision-free values; Chimp 8-round scoring and safe `.done`
+  taps; Sudoku unique-solution generator (MRV bitmask check) and `.board-cell.sel`
+  highlight; Mahjong solvable deals, `'flight'` icon fix, and mismatch move
+  counting; Bowling 10th-frame bonus rolls; Poker Dice 5-of-a-kind scoring;
+  Invaders direction-aware edge bounce; Golf substep collision and push-out;
+  Mines cell sizing and light-theme `.n1` contrast; Nonogram clue sizing and
+  clue-matching win check; Geese markers, transitions, and score labels;
+  ReactSound false-start handling; plus timer cleanup, turn locks, pointer
+  capture, and range/copy fixes across the remaining games.
+
+### Changed
+
+- Added `canvasTheme()` and updated 12 canvas/arcade games (`breakout`, `pong`,
+  `suika`, `tetris`, `stack`, `flappy`, `dodge`, `asteroids`, `invaders`,
+  `basketball`, `darts`, `rhythm`) so HUD elements, balls, and paddles remain
+  readable in the light theme.
+- Switched Pac-Man, Sokoban, and Maze grids to `DIV` cells for reliable touch
+  swiping alongside the virtual thumbstick.
+- Adjusted `stop` and `tower` star thresholds and updated `stop` and `pairs`
+  descriptions in `GAME_INFO`.
+
 ## 6.19.0 — 2026-12-23
 
 ### Added

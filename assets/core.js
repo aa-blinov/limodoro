@@ -352,7 +352,7 @@
         board = board.slice(0, 5);
       }
     } else if (dir === 'low') {
-      if (won && score > 0) {
+      if (won && score >= 0) {
         if (prevBest === null || score < prevBest) {
           best = score;
           isNewBest = true;
@@ -474,6 +474,33 @@
       clearedLines: clearedRows.length + clearedCols.length,
       placedCount: cells.length
     };
+  }
+
+  function blockBlastBestAnchor(grid, cells, rowFloat, colFloat, maxSnapDist) {
+    if (!Array.isArray(grid) || !Array.isArray(cells) || !cells.length) return null;
+    if (!grid.length || !Array.isArray(grid[0])) return null;
+    if (typeof rowFloat !== 'number' || typeof colFloat !== 'number' || !isFinite(rowFloat) || !isFinite(colFloat)) return null;
+    var H = grid.length, W = grid[0].length;
+    var r0 = Math.round(rowFloat), c0 = Math.round(colFloat);
+    if (r0 < -2 || c0 < -2 || r0 >= H + 1 || c0 >= W + 1) return null;
+    if (blockBlastCanPlace(grid, cells, r0, c0)) return { r: r0, c: c0, ok: true };
+    var snap = typeof maxSnapDist === 'number' && maxSnapDist >= 0 ? maxSnapDist : 0.9;
+    var rMin = Math.max(0, Math.floor(rowFloat) - 1);
+    var rMax = Math.min(H - 1, Math.ceil(rowFloat) + 1);
+    var cMin = Math.max(0, Math.floor(colFloat) - 1);
+    var cMax = Math.min(W - 1, Math.ceil(colFloat) + 1);
+    var best = null, bestDist = Infinity;
+    for (var r = rMin; r <= rMax; r++) {
+      for (var c = cMin; c <= cMax; c++) {
+        if (!blockBlastCanPlace(grid, cells, r, c)) continue;
+        var dist = Math.hypot(r - rowFloat, c - colFloat);
+        if (dist <= snap && dist < bestDist) {
+          bestDist = dist;
+          best = { r: r, c: c, ok: true };
+        }
+      }
+    }
+    return best || { r: r0, c: c0, ok: false };
   }
 
   /* Pure game engine: Water Sort */
@@ -844,6 +871,7 @@
     summarizeGameProgress: summarizeGameProgress,
     blockBlastCanPlace: blockBlastCanPlace,
     blockBlastPlace: blockBlastPlace,
+    blockBlastBestAnchor: blockBlastBestAnchor,
     waterSortCanPour: waterSortCanPour,
     waterSortPour: waterSortPour,
     waterSortIsSolved: waterSortIsSolved,

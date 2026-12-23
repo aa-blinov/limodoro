@@ -297,6 +297,25 @@ eq(MonoCore.isValidSoundId('unknown'), false, 'sound unknown');
   eq(l3.stars, 3, 'low 20s earns 3 stars');
   eq(l3.record.board.map((x) => x.v), [20, 40], 'low board sorted asc wins only');
 
+  // Low-score mode: 0-mistake win MUST record best=0 and 3 stars (Crossword), while 0 loss stays ignored
+  const cwWin = MonoCore.recordGameResult({}, 'crossword', {
+    score: 0, label: '0 ош.', unit: 'ош.', dir: 'low', won: true,
+    mode: '', date: '2026-12-23', starsThresholds: [5, 2, 0]
+  });
+  eq(cwWin.isNewBest, true, 'low zero-score win is new best');
+  eq(cwWin.record.best, 0, 'low zero-score win sets best to 0');
+  eq(cwWin.record.board.length, 1, 'low zero-score win records board entry');
+  eq(cwWin.stars, 3, 'low zero-score win earns 3 stars');
+
+  const cwLoss = MonoCore.recordGameResult({}, 'crossword', {
+    score: 0, label: '0 ош.', unit: 'ош.', dir: 'low', won: false,
+    mode: '', date: '2026-12-23', starsThresholds: [5, 2, 0]
+  });
+  eq(cwLoss.isNewBest, false, 'low zero-score loss is not new best');
+  eq(cwLoss.record.best, null, 'low zero-score loss leaves best null');
+  eq(cwLoss.record.board.length, 0, 'low zero-score loss adds no board entry');
+  eq(cwLoss.stars, 0, 'low zero-score loss earns 0 stars');
+
   // Win/streak mode + level persistence
   const w1 = MonoCore.recordGameResult({}, 'watersort', {
     score: 1, label: 'ур. 2', unit: 'побед', dir: 'win', won: true,
@@ -374,6 +393,33 @@ eq(MonoCore.isValidSoundId('unknown'), false, 'sound unknown');
   eq(pl.placedCount, 1, 'bb placed count 1');
   eq(pl.grid[0][0], 0, 'bb cleared intersection is empty');
   eq(g1[0][0], 0, 'bb does not mutate input grid');
+}
+
+// blockBlastBestAnchor
+{
+  const empty = () => Array.from({ length: 8 }, () => new Array(8).fill(0));
+  const g0 = empty();
+  const sq3 = [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]];
+  // Exact valid float coordinates
+  eq(MonoCore.blockBlastBestAnchor(g0, [[0, 0]], 2.1, 3.2, 0.9), { r: 2, c: 3, ok: true }, 'bbBest exact valid');
+  // Slightly off bottom-right edge with 3x3: round gives (6,6) OOB, snaps to (5,5) (dist ~0.81 <= 0.9)
+  eq(MonoCore.blockBlastBestAnchor(g0, sq3, 5.6, 5.55, 0.9), { r: 5, c: 5, ok: true }, 'bbBest snaps 3x3 inside edge');
+  // Slightly off blocked cell: (2,2) occupied, (3,2) free (dist 0.6 <= 0.9)
+  const gBlk = empty();
+  gBlk[2][2] = 1;
+  eq(MonoCore.blockBlastBestAnchor(gBlk, [[0, 0]], 2.4, 2.0, 0.9), { r: 3, c: 2, ok: true }, 'bbBest snaps around obstacle');
+  // Far outside board returns null
+  eq(MonoCore.blockBlastBestAnchor(g0, [[0, 0]], -4, 2, 0.9), null, 'bbBest null far above');
+  eq(MonoCore.blockBlastBestAnchor(g0, [[0, 0]], 10, 2, 0.9), null, 'bbBest null far below');
+  // Completely blocked within maxSnapDist returns ok: false
+  const gFull = empty();
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) gFull[y][x] = 1;
+  eq(MonoCore.blockBlastBestAnchor(gFull, [[0, 0]], 2.4, 2.0, 0.9), { r: 2, c: 2, ok: false }, 'bbBest ok:false when blocked');
+  // Respects maxSnapDist when nearest free cell is farther than threshold
+  gFull[3][2] = 0;
+  eq(MonoCore.blockBlastBestAnchor(gFull, [[0, 0]], 2.4, 2.0, 0.4), { r: 2, c: 2, ok: false }, 'bbBest rejects snap past maxSnapDist');
+  // Larger snap radius for tap-to-place finds nearest free anchor
+  eq(MonoCore.blockBlastBestAnchor(gFull, [[0, 0]], 2.4, 2.0, 1.5), { r: 3, c: 2, ok: true }, 'bbBest larger snap finds free cell');
 }
 
 // waterSortCanPour, waterSortPour, waterSortIsSolved
