@@ -13,39 +13,22 @@ var GAME_DEFS = [
   { id: 'reaction', title: 'Рефлекс', icon: 'bolt', enter: startReaction },
   { id: 'stroop', title: 'Струп', icon: 'palette', enter: startStroop },
   { id: 'taps', title: 'Тап-шторм', icon: 'touch', enter: startTaps },
-  { id: 'aim', title: 'Меткий глаз', icon: 'aim', enter: startAimNorm },
-  { id: 'aim-easy', title: 'Меткий глаз · легко', icon: 'aim', enter: startAimEasy },
-  { id: 'aim-hard', title: 'Меткий глаз · сложно', icon: 'aim', enter: startAimHard },
+  { id: 'aim', title: 'Меткий глаз', icon: 'aim', enter: startAim },
   { id: 'whack', title: 'Не нажми', icon: 'bug', enter: startWhack },
-  { id: 'math', title: 'Счёт', icon: 'calc', enter: startMathMixed },
-  { id: 'math-add', title: 'Счёт +', icon: 'calc', enter: startMathAdd },
-  { id: 'math-sub', title: 'Счёт −', icon: 'calc', enter: startMathSub },
-  { id: 'math-mul', title: 'Счёт ×', icon: 'calc', enter: startMathMul },
-  { id: 'math-div', title: 'Счёт ÷', icon: 'calc', enter: startMathDiv },
+  { id: 'math', title: 'Счёт', icon: 'calc', enter: startMath },
   { id: 'order', title: 'Порядок', icon: 'order', enter: startOrder },
-  { id: 'memory', title: 'Пары', icon: 'grid', enter: startMemory8 },
-  { id: 'memory12', title: 'Пары 12', icon: 'grid', enter: startMemory12 },
-  { id: 'memory18', title: 'Пары 18', icon: 'grid', enter: startMemory18 },
-  { id: 'simon', title: 'Саймон', icon: 'eq', enter: startSimonNorm },
-  { id: 'simon-easy', title: 'Саймон · легко', icon: 'eq', enter: startSimonEasy },
-  { id: 'simon-hard', title: 'Саймон · сложно', icon: 'eq', enter: startSimonHard },
+  { id: 'memory', title: 'Пары', icon: 'grid', enter: startMemory },
+  { id: 'simon', title: 'Саймон', icon: 'eq', enter: startSimon },
   { id: 'anagram', title: 'Анаграмма', icon: 'spell', enter: startAnagram },
   { id: 'guess', title: 'Угадай', icon: 'help', enter: startGuess },
   { id: 'ttt', title: 'Крестики-нолики', icon: 'ttt', enter: startTtt },
   { id: 'merge', title: '2048', icon: 'merge', enter: startMerge },
-  { id: 'snake', title: 'Змейка', icon: 'route', enter: startSnakeNorm },
-  { id: 'snake-slow', title: 'Змейка · спокойная', icon: 'route', enter: startSnakeSlow },
-  { id: 'snake-fast', title: 'Змейка · быстрая', icon: 'route', enter: startSnakeFast },
-  { id: 'mines', title: 'Сапёр', icon: 'flag', enter: startMines6 },
-  { id: 'mines8', title: 'Сапёр 8×8', icon: 'flag', enter: startMines8 },
-  { id: 'mines10', title: 'Сапёр 10×10', icon: 'flag', enter: startMines10 },
-  { id: 'p15', title: 'Пятнашки', icon: 'puzzle', enter: startP15_4 },
-  { id: 'p15-3', title: 'Восьмёрка', icon: 'puzzle', enter: startP15_3 },
-  { id: 'p15-5', title: 'Пятнашки 5×5', icon: 'puzzle', enter: startP15_5 },
+  { id: 'snake', title: 'Змейка', icon: 'route', enter: startSnake },
+  { id: 'mines', title: 'Сапёр', icon: 'flag', enter: startMines },
+  { id: 'p15', title: 'Пятнашки', icon: 'puzzle', enter: startP15 },
   { id: 'mastermind', title: 'Кодовый замок', icon: 'key', enter: startMastermind },
   { id: 'breakout', title: 'Арканоид', icon: 'block', enter: startBreakout },
-  { id: 'flappy', title: 'Флэппи', icon: 'flight', enter: startFlappyNorm },
-  { id: 'flappy-narrow', title: 'Флэппи · узко', icon: 'flight', enter: startFlappyNarrow },
+  { id: 'flappy', title: 'Флэппи', icon: 'flight', enter: startFlappy },
   { id: 'pong', title: 'Пинг-понг', icon: 'pong', enter: startPong },
   { id: 'stop', title: 'Стоп-сигнал', icon: 'flag', enter: startStop },
   { id: 'odd', title: 'Найди лишнее', icon: 'grid', enter: startOdd },
@@ -54,26 +37,19 @@ var GAME_DEFS = [
   { id: 'hang', title: 'Виселица', icon: 'spell', enter: startHang },
   { id: 'chimp', title: 'Числовой шимпанзе', icon: 'calc', enter: startChimp },
   { id: 'dodge', title: 'Уворот', icon: 'route', enter: startDodge },
-  { id: 'lights', title: 'Погаси свет', icon: 'grid', enter: startLights3 },
-  { id: 'lights4', title: 'Погаси свет 4×4', icon: 'grid', enter: startLights4 },
-  { id: 'lights5', title: 'Погаси свет 5×5', icon: 'grid', enter: startLights5 },
+  { id: 'lights', title: 'Погаси свет', icon: 'grid', enter: startLights },
   { id: 'fizz', title: 'FizzBuzz', icon: 'calc', enter: startFizz },
-  { id: 'tower', title: 'Ханойская башня', icon: 'layers', enter: startTower4 },
-  { id: 'tower3', title: 'Башня · 3 диска', icon: 'layers', enter: startTower3 },
-  { id: 'tower5', title: 'Башня · 5 дисков', icon: 'layers', enter: startTower5 },
-  { id: 'sudoku', title: 'Судоку 6×6', icon: 'grid', enter: startSudoku },
+  { id: 'tower', title: 'Ханойская башня', icon: 'layers', enter: startTower },
+  { id: 'sudoku', title: 'Судоку', icon: 'grid', enter: startSudoku },
   { id: 'reversi', title: 'Реверси', icon: 'reversi', enter: startReversi },
-  { id: 'gomoku', title: 'Пять в ряд', icon: 'gomoku', enter: startGomokuSmart },
-  { id: 'gomoku-easy', title: 'Пять в ряд · легко', icon: 'gomoku', enter: startGomokuEasy },
+  { id: 'gomoku', title: 'Пять в ряд', icon: 'gomoku', enter: startGomoku },
   { id: 'connect', title: 'Четыре в ряд', icon: 'circle', enter: startConnect },
   { id: 'mancala', title: 'Манкала', icon: 'eco', enter: startMancala },
   { id: 'nim', title: 'Ним', icon: 'terrain', enter: startNim },
   { id: 'battleship', title: 'Морской бой', icon: 'boat', enter: startBattleship },
   { id: 'checkers', title: 'Шашки', icon: 'checkers', enter: startCheckers },
   { id: 'peg', title: 'Пэг-сола', icon: 'drop', enter: startPeg },
-  { id: 'tetris', title: 'Тетрис', icon: 'block', enter: startTetrisLvl1 },
-  { id: 'tetris-lvl3', title: 'Тетрис · уровень 3', icon: 'block', enter: startTetrisLvl3 },
-  { id: 'tetris-lvl6', title: 'Тетрис · уровень 6', icon: 'block', enter: startTetrisLvl6 },
+  { id: 'tetris', title: 'Тетрис', icon: 'block', enter: startTetris },
   { id: 'asteroids', title: 'Астероиды', icon: 'star', enter: startAsteroids },
   { id: 'invaders', title: 'Захватчики', icon: 'flight', enter: startInvaders },
   { id: 'frogger', title: 'Дорога', icon: 'car', enter: startFrogger },
@@ -83,20 +59,13 @@ var GAME_DEFS = [
   { id: 'bulls', title: 'Быки и коровы', icon: 'dice', enter: startBulls },
   { id: 'wordle', title: 'Вордл', icon: 'spell', enter: startWordle },
   { id: 'sokoban', title: 'Сокобан', icon: 'archive', enter: startSokoban },
-  { id: 'quiz-capitals', title: 'Столицы', icon: 'help', enter: function () { makeQuiz({ icon: 'help', title: 'Столицы', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_CAPITALS })(); } },
-  { id: 'quiz-antonyms', title: 'Антонимы', icon: 'spell', enter: function () { makeQuiz({ icon: 'spell', title: 'Антонимы', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_ANTONYMS })(); } },
-  { id: 'quiz-synonyms', title: 'Синонимы', icon: 'spell', enter: function () { makeQuiz({ icon: 'spell', title: 'Синонимы', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_SYNONYMS })(); } },
-  { id: 'quiz-translate', title: 'Переведи', icon: 'help', enter: function () { makeQuiz({ icon: 'help', title: 'Переведи', desc: '10 слов с английского.', items: QUIZ_TRANSLATE })(); } },
-  { id: 'quiz-science', title: 'Наука', icon: 'help', enter: function () { makeQuiz({ icon: 'help', title: 'Наука', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_SCIENCE })(); } },
-  { id: 'quiz-history', title: 'История', icon: 'help', enter: function () { makeQuiz({ icon: 'help', title: 'История', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_HISTORY })(); } },
+  { id: 'quiz', title: 'Викторина', icon: 'help', enter: startQuiz },
   { id: 'blackjack', title: 'Блэкджек', icon: 'dice', enter: startBlackjack },
   { id: 'higher', title: 'Выше или ниже', icon: 'trending', enter: startHigherLower },
   { id: 'pokerdice', title: 'Покер на костях', icon: 'dice', enter: startPokerDice },
   { id: 'queens', title: 'Ферзи', icon: 'crown', enter: startQueens },
   { id: 'dots', title: 'Точки и квадраты', icon: 'grid', enter: startDots },
   { id: 'mahjong', title: 'Маджонг-лайт', icon: 'grid', enter: startMahjong },
-  { id: 'sudoku9', title: 'Судоку 9×9', icon: 'grid', enter: startSudoku9 },
-  { id: 'nonogram10', title: 'Нонограмма 10×10', icon: 'image', enter: startNonogram10 },
   { id: 'runner', title: 'Бегун', icon: 'route', enter: startRunner },
   { id: 'golf', title: 'Гольф', icon: 'flag', enter: startGolf },
   { id: 'basket', title: 'Баскетбол', icon: 'circle', enter: startBasketball },
@@ -107,23 +76,12 @@ var GAME_DEFS = [
   { id: 'crossword', title: 'Кросс-сетка', icon: 'grid', enter: startCrossword },
   { id: 'compare', title: 'Больше-меньше', icon: 'calc', enter: startCompare },
   { id: 'reactsound', title: 'Слушай и жми', icon: 'bell', enter: startReactSound },
-  { id: 'sudoku4', title: 'Судоку 4×4', icon: 'grid', enter: startSudoku4 },
   { id: 'reactcolor', title: 'Цветной рефлекс', icon: 'aim', enter: startReactColor },
-  { id: 'quiz-geography', title: 'География', icon: 'help', enter: function () { makeQuiz({ icon: 'help', title: 'География', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_GEOGRAPHY })(); } },
-  { id: 'quiz-animals', title: 'Животные', icon: 'help', enter: function () { makeQuiz({ icon: 'help', title: 'Животные', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_ANIMALS })(); } },
-  { id: 'quiz-food', title: 'Еда', icon: 'help', enter: function () { makeQuiz({ icon: 'help', title: 'Еда', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_FOOD })(); } },
-  { id: 'quiz-sport', title: 'Спорт', icon: 'help', enter: function () { makeQuiz({ icon: 'help', title: 'Спорт', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_SPORT })(); } },
-  { id: 'mines12', title: 'Сапёр 12×12', icon: 'flag', enter: function () { MINES_N = 12; MINES_M = 22; startMines(); } },
-  { id: 'memory6', title: 'Пары 6', icon: 'grid', enter: function () { MEM_PAIRS = 6; startMemory(); } },
   { id: 'maze', title: 'Лабиринт', icon: 'route', enter: startMaze },
   { id: 'geese', title: 'Гуси', icon: 'flight', enter: startGeese },
   { id: 'oddshape', title: 'Лишняя фигура', icon: 'grid', enter: startOddShape },
   { id: 'rhythm', title: 'В ритм', icon: 'music', enter: startRhythm },
-  { id: 'remember', title: 'Запомни слова', icon: 'grid', enter: startRemember },
-  { id: 'quiz-body', title: 'Тело', icon: 'help', enter: function () { makeQuiz({ icon: 'help', title: 'Тело', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_BODY })(); } },
-  { id: 'quiz-space', title: 'Космос', icon: 'star', enter: function () { makeQuiz({ icon: 'star', title: 'Космос', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_SPACE })(); } },
-  { id: 'quiz-cinema', title: 'Кино', icon: 'help', enter: function () { makeQuiz({ icon: 'help', title: 'Кино', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_CINEMA })(); } },
-  { id: 'quiz-music', title: 'Музыка', icon: 'music', enter: function () { makeQuiz({ icon: 'music', title: 'Музыка', desc: '10 вопросов, 3 ошибки — конец.', items: QUIZ_MUSIC })(); } }
+  { id: 'remember', title: 'Запомни слова', icon: 'grid', enter: startRemember }
 ];
 var GAMES = {};
 GAME_DEFS.forEach(function (d) { GAMES[d.id] = d; });
@@ -131,45 +89,72 @@ GAME_DEFS.forEach(function (d) { GAMES[d.id] = d; });
 var GAME_TAGS = {
   reaction: 'реакция', taps: 'реакция', aim: 'реакция', whack: 'реакция',
   order: 'реакция', pairs: 'реакция', chimp: 'реакция', stop: 'реакция',
+  compare: 'реакция', reactsound: 'реакция', reactcolor: 'реакция',
+  oddshape: 'реакция', rhythm: 'реакция', higher: 'реакция',
   stroop: 'логика', math: 'логика', memory: 'логика', simon: 'логика',
   ttt: 'логика', merge: 'логика', mines: 'логика', p15: 'логика',
   mastermind: 'логика', odd: 'логика', seq: 'логика', lights: 'логика',
   fizz: 'логика', tower: 'логика', sudoku: 'логика', reversi: 'логика',
   gomoku: 'логика', connect: 'логика', mancala: 'логика', nim: 'логика',
-  battleship: 'логика', checkers: 'логика', peg: 'логика',
-  wsearch: 'слова', wordle: 'слова', nonogram: 'логика', bulls: 'логика', sokoban: 'логика',
-  anagram: 'слова', guess: 'слова', hang: 'слова', echo: 'слова',
+  battleship: 'логика', checkers: 'логика', peg: 'логика', nonogram: 'логика',
+  bulls: 'логика', sokoban: 'логика', quiz: 'логика', blackjack: 'логика',
+  pokerdice: 'логика', queens: 'логика', dots: 'логика', mahjong: 'логика',
+  maze: 'логика', geese: 'логика', remember: 'логика',
+  wsearch: 'слова', wordle: 'слова', anagram: 'слова', guess: 'слова',
+  hang: 'слова', ladder: 'слова', crossword: 'слова',
   snake: 'аркады', breakout: 'аркады', flappy: 'аркады', pong: 'аркады',
-  dodge: 'аркады', fall: 'аркады', tetris: 'аркады', asteroids: 'аркады',
-  invaders: 'аркады', frogger: 'аркады', pacman: 'аркады',
-  'math-add': 'логика', 'math-sub': 'логика', 'math-mul': 'логика', 'math-div': 'логика',
-  memory12: 'логика', memory18: 'логика', mines8: 'логика', mines10: 'логика',
-  'p15-3': 'логика', 'p15-5': 'логика', lights4: 'логика', lights5: 'логика',
-  tower3: 'логика', tower5: 'логика',   tower6: 'логика',
-  sudoku4: 'логика', reactcolor: 'реакция',
-  'quiz-geography': 'слова', 'quiz-animals': 'слова', 'quiz-food': 'слова', 'quiz-sport': 'логика',
-  tower7: 'логика', mines12: 'логика', memory6: 'логика',
-  'snake-slow': 'аркады', 'snake-fast': 'аркады', 'tetris-lvl3': 'аркады', 'tetris-lvl6': 'аркады',
-  'flappy-narrow': 'аркады', 'gomoku-easy': 'логика',
-
-  sudoku4: 'логика', reactcolor: 'реакция',
-  'quiz-geography': 'слова', 'quiz-animals': 'слова', 'quiz-food': 'слова', 'quiz-sport': 'логика',
-  tower7: 'логика', mines12: 'логика', memory6: 'логика',
-  maze: 'логика', geese: 'логика', chain: 'слова', oddshape: 'реакция', rhythm: 'реакция', remember: 'логика',
-  'quiz-body': 'слова', 'quiz-space': 'логика', 'quiz-cinema': 'логика', 'quiz-music': 'логика',
-  'quiz-capitals': 'слова', 'quiz-antonyms': 'слова', 'quiz-synonyms': 'слова', 'quiz-translate': 'слова', 'quiz-science': 'логика', 'quiz-history': 'логика',
-  war: 'реакция', higher: 'реакция', runner: 'аркады', golf: 'аркады', basket: 'аркады', penalty: 'аркады', bowling: 'аркады', darts: 'аркады',
-  ladder: 'слова', crossword: 'слова', compare: 'реакция', reactsound: 'реакция',
-  'aim-easy': 'реакция', 'aim-hard': 'реакция', 'simon-easy': 'логика', 'simon-hard': 'логика',
+  dodge: 'аркады', tetris: 'аркады', asteroids: 'аркады', invaders: 'аркады',
+  frogger: 'аркады', pacman: 'аркады', runner: 'аркады', golf: 'аркады',
+  basket: 'аркады', penalty: 'аркады', bowling: 'аркады', darts: 'аркады'
 };
 GAME_DEFS.forEach(function (d) { d.tag = GAME_TAGS[d.id] || 'логика'; });
-var gamesExpanded = false;
+
+var RECENT_GAMES_KEY = 'pomo.v2.recentGames';
 var gameFilter = 'все';
+var gameSearchQuery = '';
+
+function recordRecentGame(id) {
+  var list = MonoStore.getJSON(RECENT_GAMES_KEY);
+  if (!Array.isArray(list)) list = [];
+  list = [id].concat(list.filter(function (x) { return x !== id && !!GAMES[x]; })).slice(0, 4);
+  MonoStore.setJSON(RECENT_GAMES_KEY, list);
+  renderRecentGames();
+}
+
+function renderRecentGames() {
+  var wrap = $('#recentGames');
+  if (!wrap) return;
+  if (gameFilter !== 'все' || gameSearchQuery.trim()) {
+    wrap.hidden = true;
+    wrap.innerHTML = '';
+    return;
+  }
+  var list = MonoStore.getJSON(RECENT_GAMES_KEY);
+  if (!Array.isArray(list)) list = [];
+  list = list.filter(function (id) { return !!GAMES[id]; }).slice(0, 4);
+  if (!list.length) {
+    wrap.hidden = true;
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.hidden = false;
+  wrap.innerHTML = '<span class="recent-label">недавние:</span>' + list.map(function (id) {
+    return '<button class="recent-chip" type="button" data-recent="' + id + '">' + escHtml(GAMES[id].title) + '</button>';
+  }).join('');
+  $$('.recent-chip', wrap).forEach(function (b) {
+    b.addEventListener('click', function () { openGame(b.dataset.recent); });
+  });
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
 function openGame(id) {
   if (currentGame || !GAMES[id]) return;
   if (S.running) { pause(); toast('Таймер на паузе'); }
   ensureAudio();
+  recordRecentGame(id);
   currentGame = id;
   gameAlive = true;
   shareText = '';
@@ -185,25 +170,39 @@ function openGame(id) {
 function buildGameGrid() {
   var grid = $('#gameGrid');
   if (!grid) return;
-  var list = GAME_DEFS.filter(function (d) { return gameFilter === 'все' || d.tag === gameFilter; });
-  grid.innerHTML = list.map(function (d) {
-    return '<button class="game-tile" data-game="' + d.id + '">' +
-      '<span class="gt-info" data-info="' + d.id + '" role="button" aria-label="Как играть">i</span>' +
-      '<span class="gt-ico">' + (ICONS[d.icon] || ICONS.grid) + '</span>' +
-      '<span class="gt-name">' + d.title + '</span></button>';
-  }).join('');
-  $$('.game-tile', grid).forEach(function (b) {
-    b.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('.gt-info')) { e.preventDefault(); showGameInfo(b.dataset.game); return; }
-      openGame(b.dataset.game);
-    });
+  var q = gameSearchQuery.trim().toLowerCase();
+  var list = GAME_DEFS.filter(function (d) {
+    if (gameFilter !== 'все' && d.tag !== gameFilter) return false;
+    if (!q) return true;
+    var info = (GAME_INFO[d.id] || '').toLowerCase();
+    return d.title.toLowerCase().indexOf(q) !== -1 || info.indexOf(q) !== -1;
   });
-  var rnd = $('#randomGame');
-  if (rnd) {
-    rnd.innerHTML = ICONS.dice || '';
-    rnd.onclick = function () {
-      if (!list.length) return;
-      var pick = list[Math.floor(Math.random() * list.length)];
+  renderRecentGames();
+  if (!list.length) {
+    grid.innerHTML = '<p class="games-loading">Ничего не найдено</p>';
+  } else {
+    grid.innerHTML = list.map(function (d) {
+      return '<div class="game-tile">' +
+        '<button class="gt-open" type="button" data-game="' + d.id + '">' +
+        '<span class="gt-ico">' + (ICONS[d.icon] || ICONS.grid) + '</span>' +
+        '<span class="gt-name">' + escHtml(d.title) + '</span></button>' +
+        '<button class="gt-info" type="button" data-info="' + d.id + '" aria-label="Как играть: ' + escHtml(d.title) + '"><span>i</span></button>' +
+        '</div>';
+    }).join('');
+    $$('.gt-open', grid).forEach(function (b) {
+      b.addEventListener('click', function () { openGame(b.dataset.game); });
+    });
+    $$('.gt-info', grid).forEach(function (b) {
+      b.addEventListener('click', function (e) { e.stopPropagation(); showGameInfo(b.dataset.info); });
+    });
+  }
+  var rndBtn = $('#randomGame');
+  if (rndBtn) {
+    rndBtn.innerHTML = ICONS.dice || '';
+    rndBtn.onclick = function () {
+      var pool = list.length ? list : GAME_DEFS;
+      if (!pool.length) return;
+      var pick = pool[Math.floor(Math.random() * pool.length)];
       openGame(pick.id);
     };
   }
@@ -222,6 +221,14 @@ function initGameFilters() {
       buildGameGrid();
     });
   });
+  var search = $('#gameSearch');
+  if (search) {
+    search.value = gameSearchQuery;
+    search.addEventListener('input', function () {
+      gameSearchQuery = search.value || '';
+      buildGameGrid();
+    });
+  }
 }
 
 function closeGame() {
@@ -592,14 +599,41 @@ function shuffleArr(a) {
   for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; }
   return a;
 }
-function gameLobby(icon, title, desc, label, onStart) {
+function gameLobby(icon, title, desc, label, onStart, opts) {
+  var modesHtml = '';
+  if (opts && Array.isArray(opts.modes) && opts.modes.length) {
+    modesHtml = '<div class="mode-row" role="group" aria-label="Режим">' + opts.modes.map(function (m) {
+      var on = String(m.id) === String(opts.current);
+      return '<button type="button" class="mode-chip' + (on ? ' on' : '') + '" data-mode="' + escHtml(String(m.id)) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + escHtml(m.label) + '</button>';
+    }).join('') + '</div>';
+  }
   gameBody.innerHTML =
     '<div class="g-wrap">' +
       '<div class="g-icon">' + (ICONS[icon] || ICONS.grid) + '</div>' +
-      '<h3>' + title + '</h3>' +
-      '<p>' + desc + '</p>' +
-      '<button class="g-btn" id="gStart">' + (label || 'Играть') + '</button>' +
+      '<h3>' + escHtml(title) + '</h3>' +
+      '<p>' + escHtml(desc) + '</p>' +
+      modesHtml +
+      '<button class="g-btn" id="gStart">' + escHtml(label || 'Играть') + '</button>' +
     '</div>';
+  if (opts && Array.isArray(opts.modes) && opts.onMode) {
+    $$('.mode-chip', gameBody).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var raw = btn.dataset.mode;
+        var found = null;
+        for (var i = 0; i < opts.modes.length; i++) {
+          if (String(opts.modes[i].id) === raw) { found = opts.modes[i].id; break; }
+        }
+        opts.current = found;
+        opts.onMode(found);
+        $$('.mode-chip', gameBody).forEach(function (x) {
+          var isOn = x === btn;
+          x.classList.toggle('on', isOn);
+          x.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        });
+        haptic(4);
+      });
+    });
+  }
   $('#gStart').onclick = function () { haptic(8); ensureAudio(); onStart(); };
 }
 function gameFinish(o) {
@@ -624,7 +658,11 @@ function startAim() {
   var hits = 0, misses = 0, total = AIM_COUNT, begun = 0, bag = timerBag(), ended = false;
   gameCleanup = bag.clear;
   function lobby() {
-    gameLobby('aim', 'Меткий глаз', '15 мишеней. Бей точно и быстро. Промахи считаются.', 'Начать', begin);
+    gameLobby('aim', 'Меткий глаз', 'Попадай по целям. Промахи считаются.', 'Начать', begin, {
+      modes: [{ id: 10, label: '10 целей' }, { id: 15, label: '15 целей' }, { id: 25, label: '25 целей' }],
+      current: AIM_COUNT,
+      onMode: function (m) { AIM_COUNT = total = m; }
+    });
   }
   function begin() {
     bag.clear(); ended = false; hits = 0; misses = 0; begun = Date.now();
@@ -673,9 +711,6 @@ function startAim() {
   lobby();
 }
 
-function startAimNorm() { AIM_COUNT = 15; startAim(); }
-function startAimEasy() { AIM_COUNT = 10; startAim(); }
-function startAimHard() { AIM_COUNT = 25; startAim(); }
 
 /* --- whack --- */
 function startWhack() {
@@ -736,13 +771,26 @@ function startWhack() {
 }
 
 /* --- math --- */
-var MATH_OPS = ['+', '−', '×'];
-var MATH_TITLE = 'Счёт';
+var MATH_OPS = ['+', '−', '×', '÷'], MATH_MODE = 'all';
 function startMath() {
   var score = 0, left = 20000, bag = timerBag(), ended = false, answer = 0, locked = false;
   gameCleanup = bag.clear;
+  function applyMode(m) {
+    MATH_MODE = m;
+    MATH_OPS = m === 'all' ? ['+', '−', '×', '÷'] : [m];
+  }
   function lobby() {
-    gameLobby('calc', MATH_TITLE, '20 секунд. Выбирай правильный ответ. Ошибка — минус очко.', 'Начать', begin);
+    gameLobby('calc', 'Счёт', '20 секунд. Выбирай правильный ответ. Ошибка — минус очко.', 'Начать', begin, {
+      modes: [
+        { id: 'all', label: 'Всё' },
+        { id: '+', label: '+' },
+        { id: '−', label: '−' },
+        { id: '×', label: '×' },
+        { id: '÷', label: '÷' }
+      ],
+      current: MATH_MODE,
+      onMode: applyMode
+    });
   }
   function begin() {
     bag.clear(); ended = false; score = 0; left = 20000;
@@ -801,11 +849,6 @@ function startMath() {
   }
   lobby();
 }
-function startMathMixed() { MATH_OPS = ['+', '−', '×', '÷']; MATH_TITLE = 'Счёт'; startMath(); }
-function startMathAdd() { MATH_OPS = ['+']; MATH_TITLE = 'Счёт +'; startMath(); }
-function startMathSub() { MATH_OPS = ['−']; MATH_TITLE = 'Счёт −'; startMath(); }
-function startMathMul() { MATH_OPS = ['×']; MATH_TITLE = 'Счёт ×'; startMath(); }
-function startMathDiv() { MATH_OPS = ['÷']; MATH_TITLE = 'Счёт ÷'; startMath(); }
 
 /* --- order --- */
 function startOrder() {
@@ -865,7 +908,11 @@ function startMemory() {
   var pool = ['bolt', 'palette', 'touch', 'music', 'trophy', 'route', 'flag', 'flight', 'aim', 'bug', 'calc', 'order', 'spell', 'help', 'block', 'star', 'car', 'pac', 'search', 'check'];
   gameCleanup = bag.clear;
   function lobby() {
-    gameLobby('grid', 'Пары', 'Открывай по две карточки и находи пары. Меньше ходов — лучше.', 'Начать', begin);
+    gameLobby('grid', 'Пары', 'Открывай по две карточки и находи пары. Меньше ходов — лучше.', 'Начать', begin, {
+      modes: [{ id: 6, label: '6 пар' }, { id: 8, label: '8 пар' }, { id: 12, label: '12 пар' }],
+      current: MEM_PAIRS,
+      onMode: function (m) { MEM_PAIRS = m; }
+    });
   }
   function begin() {
     bag.clear(); ended = false; open = []; lock = false; matched = 0; moves = 0; begun = Date.now();
@@ -923,9 +970,6 @@ function startMemory() {
   }
   lobby();
 }
-function startMemory8() { MEM_PAIRS = 8; startMemory(); }
-function startMemory12() { MEM_PAIRS = 12; startMemory(); }
-function startMemory18() { MEM_PAIRS = 18; startMemory(); }
 
 /* --- simon --- */
 var SIMON_STEP = 620;
@@ -934,7 +978,11 @@ function startSimon() {
   var freqs = [329.63, 392.00, 523.25, 659.25];
   gameCleanup = bag.clear;
   function lobby() {
-    gameLobby('eq', 'Саймон', 'Повторяй последовательность. Каждый круг длиннее.', 'Начать', begin);
+    gameLobby('eq', 'Саймон', 'Повторяй последовательность. Каждый круг длиннее.', 'Начать', begin, {
+      modes: [{ id: 820, label: 'Легко' }, { id: 620, label: 'Норм' }, { id: 420, label: 'Быстро' }],
+      current: SIMON_STEP,
+      onMode: function (m) { SIMON_STEP = m; }
+    });
   }
   function begin() {
     bag.clear(); seq = []; pos = 0; score = 0;
@@ -1006,9 +1054,6 @@ function startSimon() {
 }
 
 
-function startSimonNorm() { SIMON_STEP = 620; startSimon(); }
-function startSimonEasy() { SIMON_STEP = 820; startSimon(); }
-function startSimonHard() { SIMON_STEP = 420; startSimon(); }
 
 /* --- anagram --- */
 function startAnagram() {
@@ -1355,7 +1400,11 @@ function startSnake() {
   var bag = timerBag(), snake = [], dir = null, food = null, foodEaten = 0, ended = false, N = 12;
   gameCleanup = function () { bag.clear(); removeKey(); };
   function lobby() {
-    gameLobby('route', 'Змейка', 'Собирай еду и не врезайся. Свайпай по полю.', 'Начать', begin);
+    gameLobby('route', 'Змейка', 'Собирай еду и не врезайся. Свайпай по полю.', 'Начать', begin, {
+      modes: [{ id: 240, label: 'Спокойная' }, { id: 170, label: 'Норм' }, { id: 115, label: 'Быстрая' }],
+      current: SNAKE_MS,
+      onMode: function (m) { SNAKE_MS = m; }
+    });
   }
   function begin() {
     bag.clear(); removeKey(); ended = false; foodEaten = 0; dir = { x: 1, y: 0 };
@@ -1465,43 +1514,47 @@ function startSnake() {
   }
   lobby();
 }
-function startSnakeNorm() { SNAKE_MS = 170; startSnake(); }
-function startSnakeSlow() { SNAKE_MS = 240; startSnake(); }
-function startSnakeFast() { SNAKE_MS = 115; startSnake(); }
 
 /* --- minesweeper --- */
 var MINES_N = 6, MINES_M = 6;
 function startMines() {
   var bag = timerBag(), N = MINES_N, MINES = MINES_M, cells = [], first = true, ended = false, flags = {}, mode = false, begun = 0, opened = 0;
   gameCleanup = bag.clear;
+  function applySize(sz) {
+    MINES_N = N = sz;
+    MINES_M = MINES = sz === 10 ? 15 : sz === 8 ? 10 : 6;
+  }
   function lobby() {
-    gameLobby('flag', 'Сапёр', 'Открой все безопасные клетки. Тап — открыть, режим флага — пометить.', 'Начать', begin);
+    gameLobby('flag', 'Сапёр', 'Открой все безопасные клетки. Тап — открыть, режим флага — пометить.', 'Начать', begin, {
+      modes: [{ id: 6, label: '6×6' }, { id: 8, label: '8×8' }, { id: 10, label: '10×10' }],
+      current: N,
+      onMode: applySize
+    });
   }
   function begin() {
-    bag.clear(); first = true; ended = false; flags = {}; mode = false; opened = 0; begun = Date.now();
+    bag.clear(); N = MINES_N; MINES = MINES_M;
+    first = true; ended = false; flags = {}; mode = false; opened = 0; begun = Date.now();
     cells = [];
     for (var i = 0; i < N * N; i++) cells.push({ mine: false, open: false, n: 0 });
     gameBody.innerHTML =
       '<div class="mine-play">' +
-        '<div class="mini-top"><span>Мины: <b>' + MINES + '</b></span><span id="mnTime">0.0 с</span><button class="g-toggle" id="mnMode">копать</button></div>' +
-        '<div class="mine-hint">тап — открыть · режим «флаг» — пометить</div>' +
+        '<div class="mini-top"><span>Мины: <b id="mnLeft">' + MINES + '</b></span><button class="g-toggle" id="mnMode">Открывать</button></div>' +
         '<div class="mine-grid" id="mnGrid" style="grid-template-columns:repeat(' + N + ',1fr)"></div>' +
+        '<div class="mine-hint">Режим флага — помечай подозрительные клетки</div>' +
       '</div>';
     $('#mnMode').onclick = function () {
       mode = !mode;
+      this.textContent = mode ? 'Флаг' : 'Открывать';
       this.classList.toggle('on', mode);
-      this.textContent = mode ? 'флаг' : 'копать';
+      haptic(4);
     };
     render();
-    bag.every(function () {
-      var t = $('#mnTime'); if (t) t.textContent = ((Date.now() - begun) / 1000).toFixed(1) + ' с';
-    }, 100);
   }
-  function plant(safe) {
-    var spots = [];
-    for (var i = 0; i < N * N; i++) if (i !== safe) spots.push(i);
-    shuffleArr(spots);
-    for (var k = 0; k < MINES; k++) cells[spots[k]].mine = true;
+  function plant(safeIdx) {
+    var pool = [];
+    for (var i = 0; i < N * N; i++) if (i !== safeIdx) pool.push(i);
+    shuffleArr(pool);
+    for (var k = 0; k < MINES; k++) cells[pool[k]].mine = true;
     for (var i2 = 0; i2 < N * N; i2++) {
       if (cells[i2].mine) continue;
       var x = i2 % N, y = Math.floor(i2 / N), count = 0;
@@ -1516,14 +1569,25 @@ function startMines() {
     if (ended || cells[i].open) return;
     if (first) { first = false; plant(i); }
     if (mode) {
-      if (flags[i]) { delete flags[i]; } else { flags[i] = true; }
-      haptic(4); render(); return;
+      if (flags[i]) delete flags[i];
+      else flags[i] = true;
+      var leftEl = $('#mnLeft');
+      if (leftEl) leftEl.textContent = Math.max(0, MINES - Object.keys(flags).length);
+      haptic(4);
+      render();
+      return;
     }
     if (flags[i]) return;
+    if (cells[i].mine) {
+      ended = true;
+      haptic(30);
+      for (var m = 0; m < N * N; m++) if (cells[m].mine) cells[m].open = true;
+      render();
+      bag.after(lose, 900);
+      return;
+    }
     openCell(i);
-    var mine = cells[i].mine;
     render();
-    if (mine) { ended = true; bag.clear(); lose(); return; }
     if (opened >= N * N - MINES) { ended = true; bag.clear(); win(); }
   }
   function openCell(i) {
@@ -1560,13 +1624,12 @@ function startMines() {
     });
   }
   function lose() {
-    for (var i = 0; i < N * N; i++) if (cells[i].mine) cells[i].open = true;
-    render();
+    bag.clear();
     var ms = Date.now() - begun;
     gameFinish({
       icon: 'flag', score: opened, unit: 'клеток', rank: 'подорвался',
-      stats: 'Время: ' + (ms / 1000).toFixed(1) + ' с',
-      share: 'Сапёр: подорвался, открыв ' + opened + ' клеток',
+      stats: 'Сапёр ' + N + '×' + N + ' · время: ' + (ms / 1000).toFixed(1) + ' с',
+      share: 'Сапёр ' + N + '×' + N + ': подорвался, открыв ' + opened + ' клеток',
       again: begin
     });
   }
@@ -1576,15 +1639,12 @@ function startMines() {
     gameFinish({
       icon: 'flag', score: (ms / 1000).toFixed(1), unit: 'с', rank: rank,
       stats: 'Все ' + (N * N - MINES) + ' безопасных клеток открыты',
-      share: 'Сапёр 6×6 пройден за ' + (ms / 1000).toFixed(1) + ' с — ' + rank,
+      share: 'Сапёр ' + N + '×' + N + ' пройден за ' + (ms / 1000).toFixed(1) + ' с — ' + rank,
       again: begin
     });
   }
   lobby();
 }
-function startMines6() { MINES_N = 6; MINES_M = 6; startMines(); }
-function startMines8() { MINES_N = 8; MINES_M = 10; startMines(); }
-function startMines10() { MINES_N = 10; MINES_M = 15; startMines(); }
 
 /* --- 15 puzzle --- */
 var P15_N = 4;
@@ -1592,7 +1652,11 @@ function startP15() {
   var bag = timerBag(), N = P15_N, LEN = N * N, board = [], moves = 0, begun = 0, ended = false;
   gameCleanup = bag.clear;
   function lobby() {
-    gameLobby('puzzle', N === 3 ? 'Восьмёрка' : N === 5 ? 'Пятнашки 5×5' : 'Пятнашки', 'Расставь числа 1–' + (LEN - 1) + ' по порядку. Тапай рядом с пустой клеткой.', 'Начать', begin);
+    gameLobby('puzzle', 'Пятнашки', 'Расставь числа по порядку. Тапай рядом с пустой клеткой.', 'Начать', begin, {
+      modes: [{ id: 3, label: '3×3' }, { id: 4, label: '4×4' }, { id: 5, label: '5×5' }],
+      current: N,
+      onMode: function (m) { P15_N = N = m; LEN = m * m; }
+    });
   }
   function begin() {
     bag.clear(); ended = false; moves = 0; begun = Date.now();
@@ -1658,9 +1722,6 @@ function startP15() {
   }
   lobby();
 }
-function startP15_3() { P15_N = 3; startP15(); }
-function startP15_4() { P15_N = 4; startP15(); }
-function startP15_5() { P15_N = 5; startP15(); }
 
 /* --- mastermind --- */
 function startMastermind() {
@@ -1913,7 +1974,11 @@ function startFlappy() {
   var bird, pipes, score, spawnAt, frame, started;
   gameCleanup = function () { if (raf) cancelAnimationFrame(raf); document.removeEventListener('keydown', onKeyFlap); };
   function lobby() {
-    gameLobby('flight', 'Флэппи', 'Тапай, чтобы лететь. Пролетай между трубами.', 'Начать', begin);
+    gameLobby('flight', 'Флэппи', 'Тапай, чтобы лететь. Пролетай между трубами.', 'Начать', begin, {
+      modes: [{ id: 150, label: 'Норм' }, { id: 118, label: 'Узко' }],
+      current: FLAPPY_GAP,
+      onMode: function (m) { FLAPPY_GAP = m; }
+    });
   }
   function begin() {
     var c = makeCanvas('тапни, чтобы взлететь');
@@ -1996,8 +2061,6 @@ function startFlappy() {
   lobby();
 }
 
-function startFlappyNorm() { FLAPPY_GAP = 150; startFlappy(); }
-function startFlappyNarrow() { FLAPPY_GAP = 118; startFlappy(); }
 
 /* --- pong --- */
 function startPong() {
@@ -2517,7 +2580,12 @@ var LIGHTS_N = 3;
 function startLights() {
   var N = LIGHTS_N, grid = [], ended = false, moves = 0;
   gameCleanup = function () {};
-  function lobby() { gameLobby('grid', 'Погаси свет', 'Тап по клетке гасит её и соседей. Сделай всё тёмным.', 'Начать', begin); }
+  function lobby() { gameLobby('grid', 'Погаси свет', 'Тап по клетке гасит её и соседей. Сделай всё тёмным.', 'Начать', begin, {
+      modes: [{ id: 3, label: '3×3' }, { id: 4, label: '4×4' }, { id: 5, label: '5×5' }],
+      current: N,
+      onMode: function (m) { LIGHTS_N = N = m; }
+    });
+  }
   function begin() {
     grid = []; ended = false; moves = 0;
     for (var i = 0; i < N * N; i++) grid.push(false);
@@ -2557,9 +2625,6 @@ function startLights() {
   }
   lobby();
 }
-function startLights3() { LIGHTS_N = 3; startLights(); }
-function startLights4() { LIGHTS_N = 4; startLights(); }
-function startLights5() { LIGHTS_N = 5; startLights(); }
 
 /* --- fizzbuzz --- */
 function startFizz() {
@@ -2607,138 +2672,17 @@ function startFizz() {
   lobby();
 }
 
-/* --- echo typing --- */
-function startEcho() {
-  var bag = timerBag(), left = 25000, score = 0, ended = false, target = '', typed = '';
-  var WORDS = ['фокус','отдых','ритм','книга','таймер','облако','ветер','звук','минута','перерыв','помидор','экран','мысль','слово','код','свет','чай','нота','игра','блог'];
-  gameCleanup = bag.clear;
-  function lobby() { gameLobby('spell', 'Слепая клавиатура', 'Набирай слово на скорость. 25 секунд.', 'Начать', begin); }
-  function begin() {
-    bag.clear(); ended = false; score = 0; left = 25000; typed = '';
-    gameBody.innerHTML =
-      '<div class="word-play">' +
-        '<div class="mini-top"><span>Счёт: <b id="ecScore">0</b></span><span id="ecTime">25.0 с</span></div>' +
-        '<div class="word-scramble" id="ecWord">—</div>' +
-        '<div class="word-hint" id="ecTyped">печатай</div>' +
-        '<input class="g-input" id="ecInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="слово">' +
-      '</div>';
-    next();
-    var inp = $('#ecInput');
-    if (inp) {
-      inp.addEventListener('input', function () {
-        var v = inp.value.toLowerCase();
-        var t = $('#ecTyped'); if (t) t.textContent = v || 'печатай';
-        if (v === target) { score++; blip(); haptic(6); var s = $('#ecScore'); if (s) s.textContent = score; next(); }
-      });
-      inp.focus();
-    }
-    bag.every(function () {
-      left -= 100;
-      var t = $('#ecTime'); if (t) t.textContent = Math.max(0, left / 1000).toFixed(1) + ' с';
-      if (left <= 0) { ended = true; bag.clear(); finish(); }
-    }, 100);
-  }
-  function next() {
-    var prev = target;
-    do { target = WORDS[rnd(WORDS.length)]; } while (target === prev);
-    typed = '';
-    var w = $('#ecWord'); if (w) w.textContent = target.toUpperCase();
-    var i = $('#ecInput'); if (i) { i.value = ''; i.focus(); }
-    var t = $('#ecTyped'); if (t) t.textContent = 'печатай';
-  }
-  function finish() {
-    var rank = score >= 8 ? 'машинистка' : score >= 4 ? 'быстро печатаешь' : 'разомнись';
-    gameFinish({
-      icon: 'spell', score: score, unit: 'слов', rank: rank,
-      stats: '25 секунд',
-      share: 'Слепая клавиатура: ' + score + ' слов за 25 секунд — ' + rank,
-      again: begin
-    });
-  }
-  lobby();
-}
-
-/* --- fall catcher --- */
-function startFall() {
-  var W = 360, H = 480, bag = timerBag(), ended = false, raf = 0, ctx = null, canvas = null;
-  var bx = 180, items = [], score = 0, misses = 0, frame = 0, keys = {};
-  gameCleanup = function () { if (raf) cancelAnimationFrame(raf); document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku); };
-  function lobby() { gameLobby('flight', 'Ловец', 'Лови лаймовые квадраты, избегай красных. 5 промахов.', 'Начать', begin); }
-  function begin() {
-    var c = makeCanvas('лови лаймные · избегай красных');
-    if (!c) return;
-    canvas = c.cv; ctx = c.ctx;
-    canvas.width = W; canvas.height = H;
-    bx = W / 2; items = []; score = 0; misses = 0; frame = 0; ended = false;
-    canvas.addEventListener('pointermove', move);
-    canvas.addEventListener('pointerdown', move);
-    document.addEventListener('keydown', kd);
-    document.addEventListener('keyup', ku);
-    raf = requestAnimationFrame(loop);
-  }
-  function move(e) {
-    if (!canvas) return;
-    var r = canvas.getBoundingClientRect();
-    bx = (e.clientX - r.left) / Math.max(1, r.width) * W;
-  }
-  function kd(e) { keys[e.key] = true; }
-  function ku(e) { keys[e.key] = false; }
-  function loop() {
-    if (!gameAlive || ended) return;
-    frame++;
-    if (keys['ArrowLeft']) bx -= 7;
-    if (keys['ArrowRight']) bx += 7;
-    bx = Math.max(34, Math.min(W - 34, bx));
-    if (frame % 34 === 0) items.push({ x: 16 + Math.random() * (W - 32), y: -16, bad: Math.random() < 0.28, v: 3.4 + frame / 900 });
-    for (var i = items.length - 1; i >= 0; i--) {
-      var it = items[i];
-      it.y += it.v;
-      if (it.y > H - 46 && it.y < H - 14 && Math.abs(it.x - bx) < 40) {
-        items.splice(i, 1);
-        if (it.bad) { misses++; haptic(15); } else { score++; haptic(5); }
-        continue;
-      }
-      if (it.y > H + 20) {
-        items.splice(i, 1);
-        if (!it.bad) misses++;
-        if (misses >= 5) { ended = true; if (raf) cancelAnimationFrame(raf); return finish(); }
-      }
-    }
-    draw();
-    raf = requestAnimationFrame(loop);
-  }
-  function draw() {
-    var accent = cssVar('--accent', '#95d600'), strong = cssVar('--strong', '#e9ecef'), danger = cssVar('--danger', '#e06c75'), muted = cssVar('--muted', '#7b8495');
-    ctx.clearRect(0, 0, W, H);
-    for (var i = 0; i < items.length; i++) {
-      ctx.fillStyle = items[i].bad ? danger : accent;
-      ctx.fillRect(items[i].x - 9, items[i].y - 9, 18, 18);
-    }
-    ctx.fillStyle = strong;
-    ctx.fillRect(bx - 34, H - 40, 68, 12);
-    ctx.fillStyle = muted; ctx.font = '13px monospace';
-    ctx.fillText('счёт ' + score, 12, 22);
-    ctx.fillText('промахи ' + misses + '/5', W - 110, 22);
-  }
-  function finish() {
-    var rank = score >= 40 ? 'ловец' : score >= 20 ? 'неплохо' : 'мимо';
-    gameFinish({
-      icon: 'flight', score: score, unit: 'поймано', rank: rank,
-      stats: 'Промахов: ' + misses,
-      share: 'Ловец: ' + score + ' пойманных — ' + rank,
-      again: begin
-    });
-  }
-  lobby();
-}
-
-
 /* --- tower of hanoi --- */
 var TOWER_N = 4;
 function startTower() {
   var bag = timerBag(), pegs = [], held = null, moves = 0, begun = 0, ended = false;
   gameCleanup = bag.clear;
-  function lobby() { gameLobby('layers', 'Ханойская башня', 'Переложи башню на правый колышек. Тап — взять диск, тап по колышку — положить. Большой нельзя на маленький.', 'Начать', begin); }
+  function lobby() { gameLobby('layers', 'Ханойская башня', 'Переложи башню на правый колышек. Большой нельзя на маленький.', 'Начать', begin, {
+      modes: [{ id: 3, label: '3 диска' }, { id: 4, label: '4 диска' }, { id: 5, label: '5 дисков' }],
+      current: TOWER_N,
+      onMode: function (m) { TOWER_N = m; }
+    });
+  }
   function begin() {
     bag.clear(); ended = false; moves = 0; held = null; begun = Date.now();
     pegs = [[], [], []];
@@ -2795,22 +2739,142 @@ function startTower() {
   }
   lobby();
 }
-function startTower3() { TOWER_N = 3; startTower(); }
-function startTower4() { TOWER_N = 4; startTower(); }
-function startTower5() { TOWER_N = 5; startTower(); }
-function startTower6() { TOWER_N = 6; startTower(); }
 
-/* --- sudoku 6x6 --- */
+/* --- sudoku (4x4 / 6x6 / 9x9) --- */
+var SUDOKU_SIZE = 6;
 function startSudoku() {
-  var bag = timerBag(), sol = [], board = [], sel = -1, mistakes = 0, begun = 0, ended = false;
+  var bag = timerBag(), N = SUDOKU_SIZE, BR = 2, BC = 3, sol = [], board = [], given = [], sel = -1, mistakes = 0, begun = 0, ended = false;
   gameCleanup = bag.clear;
-  function lobby() { gameLobby('grid', 'Судоку 6×6', 'Цифры 1–6 без повторов в строках, столбцах и блоках 2×3.', 'Начать', begin); }
+  function cfg(sz) {
+    SUDOKU_SIZE = N = sz;
+    if (sz === 4) { BR = 2; BC = 2; }
+    else if (sz === 9) { BR = 3; BC = 3; }
+    else { BR = 2; BC = 3; }
+  }
+  function baseGrid(sz) {
+    var r, c, g = [];
+    if (sz === 4) {
+      return [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1];
+    }
+    if (sz === 6) {
+      return [1,2,3,4,5,6, 4,5,6,1,2,3, 2,3,1,5,6,4, 5,6,4,2,3,1, 3,1,2,6,4,5, 6,4,5,3,1,2];
+    }
+    for (r = 0; r < 9; r++) for (c = 0; c < 9; c++) g.push((3 * (r % 3) + Math.floor(r / 3) + c) % 9 + 1);
+    return g;
+  }
+  function generatePuzzle(sz) {
+    cfg(sz);
+    var grid = baseGrid(sz);
+    var mat = [];
+    for (var r = 0; r < sz; r++) mat.push(grid.slice(r * sz, (r + 1) * sz));
+    // Shuffle digits
+    var perm = [];
+    for (var d = 1; d <= sz; d++) perm.push(d);
+    shuffleArr(perm);
+    for (var r2 = 0; r2 < sz; r2++) for (var c2 = 0; c2 < sz; c2++) mat[r2][c2] = perm[mat[r2][c2] - 1];
+    // Shuffle rows inside each band
+    var bands = sz / BR;
+    for (var b = 0; b < bands; b++) {
+      var rows = [];
+      for (var i = 0; i < BR; i++) rows.push(mat[b * BR + i]);
+      shuffleArr(rows);
+      for (var i2 = 0; i2 < BR; i2++) mat[b * BR + i2] = rows[i2];
+    }
+    // Shuffle bands themselves
+    var bandIdx = [];
+    for (var bi = 0; bi < bands; bi++) bandIdx.push(bi);
+    shuffleArr(bandIdx);
+    var matB = [];
+    bandIdx.forEach(function (idx) {
+      for (var i3 = 0; i3 < BR; i3++) matB.push(mat[idx * BR + i3]);
+    });
+    mat = matB;
+    // Shuffle cols inside each stack
+    var stacks = sz / BC;
+    var colMap = [];
+    var stackOrder = [];
+    for (var si = 0; si < stacks; si++) stackOrder.push(si);
+    shuffleArr(stackOrder);
+    stackOrder.forEach(function (st) {
+      var cols = [];
+      for (var ci = 0; ci < BC; ci++) cols.push(st * BC + ci);
+      shuffleArr(cols);
+      colMap = colMap.concat(cols);
+    });
+    var matC = [];
+    for (var rr = 0; rr < sz; rr++) {
+      var nrow = [];
+      for (var cc = 0; cc < sz; cc++) nrow.push(mat[rr][colMap[cc]]);
+      matC.push(nrow);
+    }
+    mat = matC;
+    // Optional transpose for square boxes (4x4, 9x9)
+    if (BR === BC && rnd(2) === 1) {
+      var tr = [];
+      for (var x = 0; x < sz; x++) {
+        var trow = [];
+        for (var y = 0; y < sz; y++) trow.push(mat[y][x]);
+        tr.push(trow);
+      }
+      mat = tr;
+    }
+    var flat = [];
+    for (var ry = 0; ry < sz; ry++) for (var cx = 0; cx < sz; cx++) flat.push(mat[ry][cx]);
+    return flat;
+  }
+  function isValidComplete(b) {
+    for (var i = 0; i < N * N; i++) if (!b[i]) return false;
+    var seen, r, c, br, bc;
+    for (r = 0; r < N; r++) {
+      seen = {};
+      for (c = 0; c < N; c++) { if (seen[b[r * N + c]]) return false; seen[b[r * N + c]] = 1; }
+    }
+    for (c = 0; c < N; c++) {
+      seen = {};
+      for (r = 0; r < N; r++) { if (seen[b[r * N + c]]) return false; seen[b[r * N + c]] = 1; }
+    }
+    for (br = 0; br < N; br += BR) for (bc = 0; bc < N; bc += BC) {
+      seen = {};
+      for (r = 0; r < BR; r++) for (c = 0; c < BC; c++) {
+        var v = b[(br + r) * N + (bc + c)];
+        if (seen[v]) return false;
+        seen[v] = 1;
+      }
+    }
+    return true;
+  }
+  function hasConflict(idx) {
+    var v = board[idx];
+    if (!v) return false;
+    var r = Math.floor(idx / N), c = idx % N;
+    var br = Math.floor(r / BR) * BR, bc = Math.floor(c / BC) * BC;
+    for (var i = 0; i < N; i++) {
+      if (i !== c && board[r * N + i] === v) return true;
+      if (i !== r && board[i * N + c] === v) return true;
+    }
+    for (var rr = 0; rr < BR; rr++) for (var cc = 0; cc < BC; cc++) {
+      var k = (br + rr) * N + (bc + cc);
+      if (k !== idx && board[k] === v) return true;
+    }
+    return false;
+  }
+  function lobby() {
+    gameLobby('grid', 'Судоку', 'Заполни сетку без повторов в строках, столбцах и блоках.', 'Начать', begin, {
+      modes: [{ id: 4, label: '4×4' }, { id: 6, label: '6×6' }, { id: 9, label: '9×9' }],
+      current: N,
+      onMode: function (m) { cfg(m); }
+    });
+  }
   function begin() {
     bag.clear(); ended = false; mistakes = 0; sel = -1; begun = Date.now();
-    sol = [1,2,3,4,5,6, 4,5,6,1,2,3, 2,3,1,5,6,4, 5,6,4,2,3,1, 3,1,2,6,4,5, 6,4,5,3,1,2];
+    sol = generatePuzzle(SUDOKU_SIZE);
     board = sol.slice();
-    var idxs = shuffleArr([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35]);
-    for (var k = 0; k < 14; k++) board[idxs[k]] = 0;
+    var idxs = [];
+    for (var i = 0; i < N * N; i++) idxs.push(i);
+    shuffleArr(idxs);
+    var holes = N === 4 ? 7 : N === 6 ? 16 : 36;
+    for (var k = 0; k < holes; k++) board[idxs[k]] = 0;
+    given = board.map(function (v) { return v !== 0; });
     render();
     bag.every(function () {
       var t = $('#sdTime'); if (t) t.textContent = ((Date.now() - begun) / 1000).toFixed(1) + ' с';
@@ -2818,63 +2882,56 @@ function startSudoku() {
   }
   function render() {
     var cells = '';
-    for (var i = 0; i < 36; i++) {
-      var given = sol[i] === board[i] && board[i] !== 0 && isGiven(i);
-      var cls = 'board-cell' + (i === sel ? ' sudoku-sel' : '') + (given ? ' sudoku-given' : '');
+    for (var i = 0; i < N * N; i++) {
+      var r = Math.floor(i / N), c = i % N;
+      var cls = 'board-cell sudoku-cell' +
+        (i === sel ? ' sudoku-sel' : '') +
+        (given[i] ? ' sudoku-given' : '') +
+        (!given[i] && hasConflict(i) ? ' sudoku-bad' : '') +
+        ((c + 1) % BC === 0 && c < N - 1 ? ' sudoku-br' : '') +
+        ((r + 1) % BR === 0 && r < N - 1 ? ' sudoku-bb' : '');
       cells += '<button class="' + cls + '" data-i="' + i + '">' + (board[i] || '') + '</button>';
     }
     var keys = '';
-    for (var n = 1; n <= 6; n++) keys += '<button class="key-btn" data-n="' + n + '">' + n + '</button>';
+    for (var n = 1; n <= N; n++) keys += '<button class="key-btn" data-n="' + n + '">' + n + '</button>';
     keys += '<button class="key-btn erase" data-n="0">стереть</button>';
+    var kpCols = N === 9 ? 5 : N === 6 ? 4 : 5;
     gameBody.innerHTML =
       '<div class="word-play">' +
         '<div class="mini-top"><span>Ошибки: <b id="sdErr">' + mistakes + '</b></span><span id="sdTime">0.0 с</span></div>' +
-        '<div class="board-grid" id="sdGrid" style="grid-template-columns:repeat(6,1fr)">' + cells + '</div>' +
-        '<div class="keypad">' + keys + '</div>' +
+        '<div class="board-grid sudoku-grid" id="sdGrid" style="grid-template-columns:repeat(' + N + ',1fr)">' + cells + '</div>' +
+        '<div class="keypad" style="grid-template-columns:repeat(' + kpCols + ',1fr)">' + keys + '</div>' +
         '<div class="word-hint">выбери клетку, потом цифру</div>' +
       '</div>';
     $$('#sdGrid .board-cell').forEach(function (b) {
       b.addEventListener('click', function () {
         var i = parseInt(b.dataset.i, 10);
-        if (isGiven(i)) return;
+        if (given[i]) return;
         sel = i; render();
       });
     });
-    $$('#sdTime, .key-btn').forEach(function () {});
     $$('.keypad .key-btn').forEach(function (b) {
       b.addEventListener('click', function () { put(parseInt(b.dataset.n, 10)); });
     });
   }
-  function isGiven(i) { return givenAt[i]; }
-  var givenAt = [];
   function put(n) {
-    if (ended || sel < 0) return;
+    if (ended || sel < 0 || given[sel]) return;
     board[sel] = n;
-    if (n !== 0 && n !== sol[sel]) { mistakes++; haptic(15); var e = $('#sdErr'); if (e) e.textContent = mistakes; }
+    if (n !== 0 && hasConflict(sel)) { mistakes++; haptic(15); }
     else if (n !== 0) { haptic(5); blip(); }
     render();
-    var won = true;
-    for (var i = 0; i < 36; i++) if (board[i] !== sol[i]) { won = false; break; }
-    if (won) { ended = true; bag.clear(); finish(); }
+    if (isValidComplete(board)) { ended = true; bag.clear(); finish(); }
   }
   function finish() {
     var ms = Date.now() - begun;
-    var rank = mistakes === 0 ? 'без ошибок' : mistakes <= 2 ? 'аккуратно' : 'добрался';
+    var rank = mistakes === 0 ? 'чисто' : mistakes <= 3 ? 'аккуратно' : 'добрался';
     gameFinish({
       icon: 'grid', score: mistakes, unit: 'ошибок', rank: rank,
-      stats: 'Время: ' + (ms / 1000).toFixed(1) + ' с',
-      share: 'Судоку 6×6: решено с ' + mistakes + ' ошибками за ' + (ms / 1000).toFixed(1) + ' с',
+      stats: 'Судоку ' + N + '×' + N + ' · время: ' + (ms / 1000).toFixed(1) + ' с',
+      share: 'Судоку ' + N + '×' + N + ': решено с ' + mistakes + ' ошибками за ' + (ms / 1000).toFixed(1) + ' с',
       again: begin
     });
   }
-  // capture givens in begin wrapper: rebuild givenAt there
-  var origBegin = begin;
-  begin = function () {
-    origBegin();
-    givenAt = [];
-    for (var i = 0; i < 36; i++) givenAt[i] = board[i] !== 0;
-    render();
-  };
   lobby();
 }
 
@@ -2973,7 +3030,12 @@ var GOMOKU_AI = 'smart';
 function startGomoku() {
   var bag = timerBag(), board = [], over = false, N = 9;
   gameCleanup = bag.clear;
-  function lobby() { gameLobby('aim', 'Пять в ряд', 'Собери 5 своих в линию раньше соперника. Твои — лаймовые.', 'Начать', begin); }
+  function lobby() { gameLobby('aim', 'Пять в ряд', 'Собери 5 своих в линию раньше соперника. Твои — лаймовые.', 'Начать', begin, {
+      modes: [{ id: 'easy', label: 'Легко' }, { id: 'smart', label: 'Умный' }],
+      current: GOMOKU_AI,
+      onMode: function (m) { GOMOKU_AI = m; }
+    });
+  }
   function begin() {
     bag.clear(); over = false;
     board = new Array(N * N).fill(0);
@@ -3069,8 +3131,6 @@ function startGomoku() {
   lobby();
 }
 
-function startGomokuSmart() { GOMOKU_AI = 'smart'; startGomoku(); }
-function startGomokuEasy() { GOMOKU_AI = 'easy'; startGomoku(); }
 
 /* --- connect four --- */
 function startConnect() {
@@ -3705,7 +3765,12 @@ function startTetris() {
   var KEYS = Object.keys(SHAPES);
   var COLORS = { I: '#19bcd9', O: '#ffe012', T: '#ce69d6', S: '#95d600', Z: '#e06c75', J: '#6fa8ff', L: '#ff8a00' };
   gameCleanup = function () { bag.clear(); document.removeEventListener('keydown', onKey); };
-  function lobby() { gameLobby('block', 'Тетрис', 'Складывай фигуры в линии. Стрелки и кнопки под полем.', 'Начать', begin); }
+  function lobby() { gameLobby('block', 'Тетрис', 'Складывай фигуры в линии. Стрелки и кнопки под полем.', 'Начать', begin, {
+      modes: [{ id: 1, label: 'Ур. 1' }, { id: 3, label: 'Ур. 3' }, { id: 6, label: 'Ур. 6' }],
+      current: TETRIS_LVL,
+      onMode: function (m) { TETRIS_LVL = m; }
+    });
+  }
   function begin() {
     var c = makeCanvas('стрелки или кнопки под полем');
     if (!c) return;
@@ -3853,9 +3918,6 @@ function startTetris() {
   lobby();
 }
 
-function startTetrisLvl1() { TETRIS_LVL = 1; startTetris(); }
-function startTetrisLvl3() { TETRIS_LVL = 3; startTetris(); }
-function startTetrisLvl6() { TETRIS_LVL = 6; startTetris(); }
 
 /* --- asteroids shooter --- */
 function startAsteroids() {
@@ -4429,15 +4491,29 @@ function startWsearch() {
 }
 
 /* --- nonogram --- */
+var NONO_SIZE = 5, NONO_LAST = -1;
 function startNonogram() {
-  var PATTERN = [
-    [0,1,1,1,0],
-    [1,1,1,1,1],
-    [1,1,1,1,1],
-    [0,1,1,1,0],
-    [0,1,0,1,0]
+  var P5 = [
+    [[0,1,1,1,0],[1,1,1,1,1],[1,1,1,1,1],[0,1,1,1,0],[0,1,0,1,0]],
+    [[0,1,0,1,0],[1,1,1,1,1],[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0]],
+    [[0,0,1,0,0],[0,1,1,1,0],[1,1,1,1,1],[0,1,1,1,0],[0,1,1,1,0]],
+    [[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[0,1,0,1,0],[1,0,0,0,1]],
+    [[0,1,1,1,0],[1,0,0,0,1],[1,0,1,0,1],[1,0,0,0,1],[0,1,1,1,0]],
+    [[0,0,1,0,0],[0,1,1,1,0],[1,0,1,0,1],[0,0,1,0,0],[0,0,1,0,0]],
+    [[1,1,1,1,1],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,1],[0,1,0,1,0]],
+    [[0,1,0,0,0],[1,1,1,0,0],[0,1,1,1,1],[0,1,1,1,0],[0,1,0,1,0]],
+    [[1,1,0,1,1],[1,1,0,1,1],[0,0,1,0,0],[1,1,1,1,1],[0,1,1,1,0]],
+    [[0,0,1,0,0],[0,1,0,1,0],[1,1,1,1,1],[1,0,1,0,1],[1,1,1,1,1]]
   ];
-  var state = [], ended = false, begun = 0, bag = timerBag();
+  var P8 = [
+    [[0,0,1,1,1,1,0,0],[0,1,1,1,1,1,1,0],[1,1,0,1,1,0,1,1],[1,1,1,1,1,1,1,1],[1,1,1,0,0,1,1,1],[0,1,1,1,1,1,1,0],[0,0,1,1,1,1,0,0],[0,0,1,0,0,1,0,0]],
+    [[0,0,0,1,1,0,0,0],[0,0,1,1,1,1,0,0],[0,1,1,1,1,1,1,0],[1,1,1,1,1,1,1,1],[0,0,1,1,1,1,0,0],[0,0,1,1,1,1,0,0],[0,1,1,1,1,1,1,0],[0,0,0,1,1,0,0,0]],
+    [[0,1,1,0,0,1,1,0],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,0],[0,0,1,1,1,1,0,0],[0,0,0,1,1,0,0,0],[0,0,0,0,0,0,0,0]],
+    [[1,0,0,0,0,0,0,1],[1,1,0,0,0,0,1,1],[1,1,1,1,1,1,1,1],[1,0,1,1,1,1,0,1],[1,1,1,1,1,1,1,1],[0,1,1,0,0,1,1,0],[0,0,1,1,1,1,0,0],[0,0,0,1,1,0,0,0]],
+    [[0,0,1,1,1,1,0,0],[0,1,0,0,0,0,1,0],[1,0,1,0,0,1,0,1],[1,0,0,0,0,0,0,1],[1,0,1,1,1,1,0,1],[0,1,0,0,0,0,1,0],[0,0,1,1,1,1,0,0],[0,0,0,1,1,0,0,0]],
+    [[0,0,0,1,1,0,0,0],[0,0,1,1,1,1,0,0],[0,1,1,0,0,1,1,0],[1,1,1,1,1,1,1,1],[1,1,0,1,1,0,1,1],[1,1,1,1,1,1,1,1],[1,0,1,0,0,1,0,1],[0,0,1,0,0,1,0,0]]
+  ];
+  var N = NONO_SIZE, PATTERN = P5[0], rowClues = [], colClues = [], state = [], ended = false, begun = 0, bag = timerBag();
   gameCleanup = bag.clear;
   function clues(line) {
     var out = [], run = 0;
@@ -4445,14 +4521,25 @@ function startNonogram() {
     if (run) out.push(run);
     return out.length ? out : [0];
   }
-  var rowClues = PATTERN.map(clues);
-  var colClues = [];
-  for (var c = 0; c < 5; c++) colClues.push(clues(PATTERN.map(function (r) { return r[c]; })));
-  function lobby() { gameLobby('image', 'Нонограмма', 'Закрашивай клетки по подсказкам сверху и слева. Повторный тап — крестик, потом пусто.', 'Начать', begin); }
+  function lobby() {
+    gameLobby('image', 'Нонограмма', 'Закрашивай клетки по подсказкам. Тап: пусто → заливка → крестик.', 'Начать', begin, {
+      modes: [{ id: 5, label: '5×5' }, { id: 8, label: '8×8' }],
+      current: N,
+      onMode: function (m) { NONO_SIZE = N = m; }
+    });
+  }
   function begin() {
     bag.clear(); ended = false; begun = Date.now();
-    state = [];
-    for (var i = 0; i < 25; i++) state.push(0);
+    N = NONO_SIZE;
+    var bank = N === 8 ? P8 : P5;
+    var idx = rnd(bank.length);
+    if (bank.length > 1 && idx === NONO_LAST) idx = (idx + 1) % bank.length;
+    NONO_LAST = idx;
+    PATTERN = bank[idx];
+    rowClues = PATTERN.map(clues);
+    colClues = [];
+    for (var c = 0; c < N; c++) colClues.push(clues(PATTERN.map(function (r) { return r[c]; })));
+    state = new Array(N * N).fill(0);
     render();
     bag.every(function () {
       var t = $('#ncTime'); if (t) t.textContent = ((Date.now() - begun) / 1000).toFixed(1) + ' с';
@@ -4468,18 +4555,18 @@ function startNonogram() {
       head += '<span class="nc-clue">' + col.join('<br>') + '</span>';
     });
     var rows = '';
-    for (var y = 0; y < 5; y++) {
+    for (var y = 0; y < N; y++) {
       rows += '<span class="nc-clue-row">' + rowClues[y].join(' ') + '</span>';
-      for (var x = 0; x < 5; x++) {
-        var i = y * 5 + x;
+      for (var x = 0; x < N; x++) {
+        var i = y * N + x;
         var cls = 'board-cell nc-cell' + (state[i] === 1 ? ' nc-filled' : state[i] === 2 ? ' nc-cross' : '');
         rows += '<button class="' + cls + '" data-i="' + i + '">' + (state[i] === 2 ? '×' : '') + '</button>';
       }
     }
     gameBody.innerHTML =
       '<div class="word-play">' +
-        '<div class="mini-top"><span>Нонограмма 5×5</span><span id="ncTime">0.0 с</span></div>' +
-        '<div class="nono-grid">' + head + rows + '</div>' +
+        '<div class="mini-top"><span>Нонограмма ' + N + '×' + N + '</span><span id="ncTime">0.0 с</span></div>' +
+        '<div class="nono-grid" style="grid-template-columns:auto repeat(' + N + ',1fr)">' + head + rows + '</div>' +
         '<div class="word-hint">тап: пусто → заливка → крестик</div>' +
       '</div>';
     $$('#gameBody .nc-cell').forEach(function (b) {
@@ -4491,17 +4578,28 @@ function startNonogram() {
     state[i] = (state[i] + 1) % 3;
     haptic(4);
     render();
-    var won = true;
-    for (var k = 0; k < 25; k++) if ((state[k] === 1) !== (PATTERN[Math.floor(k / 5)][k % 5] === 1)) { won = false; break; }
-    if (won) { ended = true; bag.clear(); finish(); }
+    if (checkSolved()) { ended = true; bag.clear(); finish(); }
+  }
+  function checkSolved() {
+    for (var y = 0; y < N; y++) {
+      var row = [];
+      for (var x = 0; x < N; x++) row.push(state[y * N + x] === 1 ? 1 : 0);
+      if (clues(row).join(',') !== rowClues[y].join(',')) return false;
+    }
+    for (var c = 0; c < N; c++) {
+      var col = [];
+      for (var ry = 0; ry < N; ry++) col.push(state[ry * N + c] === 1 ? 1 : 0);
+      if (clues(col).join(',') !== colClues[c].join(',')) return false;
+    }
+    return true;
   }
   function finish() {
     var ms = Date.now() - begun;
-    var rank = ms < 30000 ? 'быстро' : 'собрал';
+    var rank = ms < 35000 ? 'быстро' : ms < 90000 ? 'художник' : 'добрался';
     gameFinish({
       icon: 'image', score: (ms / 1000).toFixed(1), unit: 'с', rank: rank,
-      stats: 'Картинка собрана',
-      share: 'Нонограмма: собрал картинку за ' + (ms / 1000).toFixed(1) + ' с',
+      stats: 'Нонограмма ' + N + '×' + N + ' собрана',
+      share: 'Нонограмма ' + N + '×' + N + ': решил за ' + (ms / 1000).toFixed(1) + ' с — ' + rank,
       again: begin
     });
   }
@@ -4570,29 +4668,28 @@ function startBulls() {
 
 /* --- wordle --- */
 function startWordle() {
-  var WORDS = ['слово','звук','нота','игра','свет','ночь','день','река','гора','море','небо','ветер','мысль','фокус','отдых','тайна','школа','книга','песня','танец','город','рынок','товар','успех','форма','время','место','пункт','номер','ответ'];
+  var WORDS = ["слово","ветер","мысль","фокус","отдых","тайна","школа","книга","песня","танец","город","рынок","товар","успех","форма","время","место","пункт","номер","ответ","берег","лодка","замок","дождь","гроза","весна","осень","холод","тепло","искра","пламя","земля","океан","туман","волна","песок","птица","кошка","пчела","олень","ягода","арбуз","лимон","вишня","тыква","перец","сахар","пирог","топор","молот","парус","вагон","поезд","метро","карта","рамка","лампа","стена","крыша","дверь","чашка","ложка","вилка","миска","судья","ручка","альфа","гамма","поток"];
   var secret = '', rows = [], cur = '', ended = false;
   var KB = ['йцукенгшщзхъ','фывапролджэ','ячсмитьбю'];
-  gameCleanup = function () {};
+  gameCleanup = function () { document.removeEventListener('keydown', onKey); };
+  function norm(s) { return String(s || '').toLowerCase().replace(/ё/g, 'е'); }
   function lobby() { gameLobby('spell', 'Вордл', 'Угадай слово из 5 букв за 6 попыток.', 'Начать', begin); }
   function begin() {
-    secret = WORDS[rnd(WORDS.length)];
+    secret = norm(WORDS[rnd(WORDS.length)]);
     rows = []; cur = ''; ended = false;
+    document.removeEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey);
     render();
   }
+  function onKey(e) {
+    if (ended || !gameAlive) return;
+    if (e.key === 'Backspace') { e.preventDefault(); press('back'); return; }
+    if (e.key === 'Enter') { e.preventDefault(); press('enter'); return; }
+    var ch = norm(e.key);
+    if (ch.length === 1 && /[а-я]/.test(ch)) press(ch);
+  }
   function feedback(g) {
-    var res = [], scopy = secret.split('');
-    var gcopy = g.split('');
-    for (var i = 0; i < 5; i++) {
-      if (gcopy[i] === scopy[i]) { res[i] = 'exact'; scopy[i] = gcopy[i] = ''; }
-    }
-    for (var j = 0; j < 5; j++) {
-      if (!gcopy[j]) { res[j] = 'absent'; continue; }
-      var k = scopy.indexOf(gcopy[j]);
-      if (k >= 0) { res[j] = 'present'; scopy[k] = ''; }
-      else res[j] = 'absent';
-    }
-    return res;
+    return MonoCore.wordleFeedback(norm(g), secret);
   }
   function render() {
     var grid = '';
@@ -4608,10 +4705,11 @@ function startWordle() {
       grid += '</div>';
     }
     var used = {};
+    var rank = { absent: 1, present: 2, exact: 3 };
     rows.forEach(function (row) {
       row.g.split('').forEach(function (ch, i) {
         var st = row.fb[i];
-        if (!used[ch] || st === 'exact') used[ch] = st;
+        if (!used[ch] || rank[st] > rank[used[ch]]) used[ch] = st;
       });
     });
     var kb = '';
@@ -4638,24 +4736,24 @@ function startWordle() {
     if (ended) return;
     if (k === 'back') { cur = cur.slice(0, -1); render(); return; }
     if (k === 'enter') return submit();
-    if (cur.length < 5) { cur += k; render(); }
+    if (cur.length < 5) { cur += norm(k); render(); }
   }
   function submit() {
     if (ended || cur.length !== 5) { haptic(12); return; }
-    var g = cur;
+    var g = norm(cur);
     var fb = feedback(g);
     rows.push({ g: g, fb: fb });
     cur = '';
     haptic(6);
-    if (g === secret) { ended = true; return finish(true); }
-    if (rows.length >= 6) { ended = true; return finish(false); }
+    if (g === secret) { ended = true; document.removeEventListener('keydown', onKey); return finish(true); }
+    if (rows.length >= 6) { ended = true; document.removeEventListener('keydown', onKey); return finish(false); }
     render();
   }
   function finish(won) {
-    var rank = won ? (rows.length <= 3 ? 'с первой' : rows.length <= 5 ? 'угадал' : 'впритык') : 'слово ушло';
+    var rk = won ? (rows.length <= 3 ? 'с первой' : rows.length <= 5 ? 'угадал' : 'впритык') : 'слово ушло';
     gameFinish({
       icon: 'spell', score: won ? rows.length : '—', unit: won ? 'попыток' : '',
-      rank: rank,
+      rank: rk,
       stats: 'Слово: ' + secret,
       share: won ? 'Вордл: угадал «' + secret + '» за ' + rows.length + ' попыток' : 'Вордл: не угадал «' + secret + '»',
       again: begin
@@ -4665,32 +4763,44 @@ function startWordle() {
 }
 
 /* --- sokoban mini --- */
+var SOKO_IDX = 0;
 function startSokoban() {
-  var MAP = [
-    '######',
-    '#    #',
-    '# $$ #',
-    '#    #',
-    '# @..#',
-    '######'
-  ];
-  var H = MAP.length, W = MAP[0].length, walls = {}, targets = {}, player = null, boxes = [], moves = 0, ended = false;
+  var LEVELS = [["#######","#     #","# .$$ #","#  .  #","# @   #","#  #  #","#######"],["########","#.    .#","#  $$  #","#  #   #","#   @  #","#      #","########"],["#######","#. #  #","# $ $ #","#  @  #","#  # .#","#     #","#######"],["########","#   .  #","#  $#$ #","#  .@  #","#  #   #","#      #","########"],["#######","#.   .#","#  $  #","#  $  #","#  @  #","#     #","#######"],["#######","#  .  #","# $$$ #","# .@. #","#     #","#     #","#######"],["######","#    #","# $$ #","#    #","# @..#","######"],["#######","# . . #","#  #  #","# $$$ #","# .@  #","#     #","#######"]];
+  var H = 0, W = 0, walls = {}, targets = {}, player = null, boxes = [], moves = 0, ended = false, undoStack = [];
   gameCleanup = function () { document.removeEventListener('keydown', onKey); };
-  function lobby() { gameLobby('archive', 'Сокобан', 'Толкай ящики на точки. Свайп, стрелки или кнопки.', 'Начать', begin); }
-  function begin() {
-    ended = false; moves = 0;
-    walls = {}; targets = {}; boxes = []; player = null;
+  function lobby() {
+    var modes = [];
+    for (var i = 0; i < LEVELS.length; i++) modes.push({ id: i, label: 'Ур. ' + (i + 1) });
+    gameLobby('archive', 'Сокобан', 'Толкай ящики на точки. 8 уровней, есть отмена хода.', 'Начать', begin, {
+      modes: modes,
+      current: SOKO_IDX,
+      onMode: function (m) { SOKO_IDX = m; }
+    });
+  }
+  function loadLevel(idx) {
+    SOKO_IDX = (idx + LEVELS.length) % LEVELS.length;
+    var MAP = LEVELS[SOKO_IDX];
+    H = MAP.length; W = MAP[0].length;
+    walls = {}; targets = {}; boxes = []; undoStack = [];
+    player = null; moves = 0; ended = false;
     for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
-      var ch = MAP[y][x];
-      if (ch === '#') walls[y * W + x] = true;
-      if (ch === '.') targets[y * W + x] = true;
-      if (ch === '$') boxes.push({ x: x, y: y });
-      if (ch === '@') player = { x: x, y: y };
+      var ch = MAP[y][x], k = x + ',' + y;
+      if (ch === '#') walls[k] = 1;
+      else if (ch === '.') targets[k] = 1;
+      else if (ch === '$') boxes.push({ x: x, y: y });
+      else if (ch === '@') player = { x: x, y: y };
     }
+  }
+  function begin() {
+    loadLevel(SOKO_IDX);
     gameBody.innerHTML =
       '<div class="word-play">' +
-        '<div class="mini-top"><span>Ходы: <b id="skMoves">0</b></span><span>ящики на точках</span></div>' +
-        '<div class="board-grid" id="skGrid" style="grid-template-columns:repeat(' + W + ',1fr)"></div>' +
+        '<div class="mini-top"><span>Уровень: <b>' + (SOKO_IDX + 1) + ' / ' + LEVELS.length + '</b></span><span>Ходы: <b id="skMoves">0</b></span></div>' +
+        '<div class="board-grid" id="skGrid" style="grid-template-columns:repeat(' + W + ',1fr);gap:1px"></div>' +
+        '<div class="dpad-row">' +
+          '<button class="g-tonal" id="skUndo" type="button">Отмена</button>' +
+          '<button class="g-tonal" id="skReset" type="button">Сброс</button>' +
+        '</div>' +
         '<div class="ctl-row">' +
           '<button class="snake-btn" data-dir="left" aria-label="Влево">' + ICONS.chevLeft + '</button>' +
           '<button class="snake-btn" data-dir="up" aria-label="Вверх">' + ICONS.chevUp + '</button>' +
@@ -4698,22 +4808,25 @@ function startSokoban() {
           '<button class="snake-btn" data-dir="right" aria-label="Вправо">' + ICONS.chevRight + '</button>' +
         '</div>' +
       '</div>';
+    $('#skUndo').onclick = undo;
+    $('#skReset').onclick = begin;
     $$('.ctl-row .snake-btn').forEach(function (b) {
       b.addEventListener('pointerdown', function (e) { e.preventDefault(); move(b.dataset.dir); });
     });
     var g = $('#skGrid');
     if (g) {
-      var start = null;
-      g.addEventListener('pointerdown', function (e) { start = { x: e.clientX, y: e.clientY }; });
+      var st = null;
+      g.addEventListener('pointerdown', function (e) { st = { x: e.clientX, y: e.clientY }; });
       g.addEventListener('pointerup', function (e) {
-        if (!start) return;
-        var dx = e.clientX - start.x, dy = e.clientY - start.y;
-        start = null;
-        if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+        if (!st) return;
+        var dx = e.clientX - st.x, dy = e.clientY - st.y;
+        st = null;
+        if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
         if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
         else move(dy > 0 ? 'down' : 'up');
       });
     }
+    document.removeEventListener('keydown', onKey);
     document.addEventListener('keydown', onKey);
     render();
   }
@@ -4723,106 +4836,183 @@ function startSokoban() {
     else if (e.key === 'ArrowDown') move('down');
     else if (e.key === 'ArrowLeft') move('left');
     else if (e.key === 'ArrowRight') move('right');
+    else if (e.key === 'z' || e.key === 'Z') undo();
   }
   function boxAt(x, y) {
     for (var i = 0; i < boxes.length; i++) if (boxes[i].x === x && boxes[i].y === y) return i;
     return -1;
   }
-  function move(d) {
-    if (ended || !player) return;
-    var dx = d === 'right' ? 1 : d === 'left' ? -1 : 0;
-    var dy = d === 'down' ? 1 : d === 'up' ? -1 : 0;
-    var nx = player.x + dx, ny = player.y + dy;
-    if (walls[ny * W + nx]) return;
-    var bi = boxAt(nx, ny);
-    if (bi >= 0) {
-      var bx = nx + dx, by = ny + dy;
-      if (walls[by * W + bx] || boxAt(bx, by) >= 0) return;
-      boxes[bi].x = bx; boxes[bi].y = by;
-    }
-    player.x = nx; player.y = ny;
-    moves++;
+  function undo() {
+    if (ended || !undoStack.length) return;
+    var snap = undoStack.pop();
+    player = snap.player;
+    boxes = snap.boxes;
+    moves = snap.moves;
     haptic(4);
-    var m = $('#skMoves'); if (m) m.textContent = moves;
-    if (boxes.every(function (b) { return targets[b.y * W + b.x]; })) { ended = true; document.removeEventListener('keydown', onKey); return finish(); }
     render();
   }
+  function move(d) {
+    if (ended) return;
+    var dx = d === 'left' ? -1 : d === 'right' ? 1 : 0;
+    var dy = d === 'up' ? -1 : d === 'down' ? 1 : 0;
+    var nx = player.x + dx, ny = player.y + dy;
+    if (walls[nx + ',' + ny]) return;
+    var bi = boxAt(nx, ny);
+    var snap = {
+      player: { x: player.x, y: player.y },
+      boxes: boxes.map(function (b) { return { x: b.x, y: b.y }; }),
+      moves: moves
+    };
+    if (bi >= 0) {
+      var bx = nx + dx, by = ny + dy;
+      if (walls[bx + ',' + by] || boxAt(bx, by) >= 0) return;
+      boxes[bi].x = bx; boxes[bi].y = by;
+    }
+    undoStack.push(snap);
+    player.x = nx; player.y = ny; moves++;
+    haptic(4);
+    render();
+    var won = boxes.every(function (b) { return !!targets[b.x + ',' + b.y]; });
+    if (won) {
+      ended = true;
+      document.removeEventListener('keydown', onKey);
+      finish();
+    }
+  }
   function render() {
+    var mEl = $('#skMoves'); if (mEl) mEl.textContent = moves;
     var g = $('#skGrid'); if (!g) return;
     var html = '';
     for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
-      var idx = y * W + x, inner = '';
-      if (walls[idx]) inner = '';
-      else {
-        if (targets[idx]) inner += '<span class="soko-target"></span>';
-        if (boxAt(x, y) >= 0) inner = '<span class="soko-box"></span>';
-        if (player && player.x === x && player.y === y) inner = '<span class="soko-player"></span>';
-      }
-      html += '<button class="board-cell soko-cell' + (walls[idx] ? ' wall' : '') + '" disabled style="' + (walls[idx] ? 'background:var(--surface-3)' : '') + '">' + inner + '</button>';
+      var k = x + ',' + y;
+      var cls = 'pac-cell soko-cell' + (walls[k] ? ' wall' : '');
+      var inner = '';
+      if (walls[k]) inner = '';
+      else if (player.x === x && player.y === y) inner = '<span class="soko-player"></span>';
+      else if (boxAt(x, y) >= 0) inner = '<span class="soko-box' + (targets[k] ? ' soko-on' : '') + '"></span>';
+      else if (targets[k]) inner = '<span class="soko-target"></span>';
+      html += '<div class="' + cls + '">' + inner + '</div>';
     }
     g.innerHTML = html;
   }
   function finish() {
-    var rank = moves <= 25 ? 'идеально' : moves <= 45 ? 'хорошо' : 'добрался';
+    var rank = moves <= 20 ? 'идеально' : moves <= 40 ? 'хорошо' : 'добрался';
+    var nextIdx = (SOKO_IDX + 1) % LEVELS.length;
+    var prevIdx = SOKO_IDX;
+    SOKO_IDX = nextIdx;
     gameFinish({
       icon: 'archive', score: moves, unit: 'ходов', rank: rank,
-      stats: 'Все ящики на точках',
-      share: 'Сокобан: ' + moves + ' ходов — ' + rank,
+      stats: 'Уровень ' + (prevIdx + 1) + ' пройден — все ящики на точках',
+      share: 'Сокобан (ур. ' + (prevIdx + 1) + '): ' + moves + ' ходов — ' + rank,
       again: begin
     });
   }
   lobby();
 }
 
-
 /* --- quiz engine --- */
-function makeQuiz(data) {
-  return function () {
-    var bag = timerBag(), items = [], idx = 0, score = 0, wrong = 0, ended = false;
-    gameCleanup = bag.clear;
-    function lobby() { gameLobby(data.icon, data.title, data.desc, 'Начать', begin); }
-    function begin() {
-      bag.clear(); ended = false; score = 0; wrong = 0; idx = 0;
-      items = shuffleArr(data.items.slice()).slice(0, Math.min(10, data.items.length));
-      renderQ();
+var QUIZ_TOPIC = 'mix';
+function startQuiz() {
+  var TOPICS = [
+    { id: 'mix', label: 'Случайная', items: null },
+    { id: 'capitals', label: 'Столицы', items: QUIZ_CAPITALS },
+    { id: 'antonyms', label: 'Антонимы', items: QUIZ_ANTONYMS },
+    { id: 'synonyms', label: 'Синонимы', items: QUIZ_SYNONYMS },
+    { id: 'translate', label: 'Переведи', items: QUIZ_TRANSLATE },
+    { id: 'science', label: 'Наука', items: QUIZ_SCIENCE },
+    { id: 'history', label: 'История', items: QUIZ_HISTORY },
+    { id: 'geography', label: 'География', items: QUIZ_GEOGRAPHY },
+    { id: 'animals', label: 'Животные', items: QUIZ_ANIMALS },
+    { id: 'food', label: 'Еда', items: QUIZ_FOOD },
+    { id: 'sport', label: 'Спорт', items: QUIZ_SPORT },
+    { id: 'body', label: 'Тело', items: QUIZ_BODY },
+    { id: 'space', label: 'Космос', items: QUIZ_SPACE },
+    { id: 'cinema', label: 'Кино', items: QUIZ_CINEMA },
+    { id: 'music', label: 'Музыка', items: QUIZ_MUSIC }
+  ];
+  var bag = timerBag(), items = [], idx = 0, score = 0, wrong = 0, ended = false, locked = false, curLabel = 'Случайная';
+  gameCleanup = bag.clear;
+  function poolFor(id) {
+    if (id === 'mix') {
+      var all = [];
+      for (var i = 1; i < TOPICS.length; i++) all = all.concat(TOPICS[i].items);
+      return all;
     }
-    function renderQ() {
-      var cur = items[idx];
-      var opts = shuffleArr([cur.a].concat(cur.w));
-      gameBody.innerHTML =
-        '<div class="word-play">' +
-          '<div class="mini-top"><span>Вопрос: <b>' + (idx + 1) + ' / ' + items.length + '</b></span><span>ошибки: <b>' + wrong + '</b></span></div>' +
-          '<div class="math-expr" style="font-size:var(--text-xl);letter-spacing:0;padding:var(--sp-5)">' + cur.q + '</div>' +
-          '<div class="math-grid">' + opts.map(function (o) { return '<button class="math-opt" data-v="' + o + '" style="font-size:var(--text-md)">' + o + '</button>'; }).join('') + '</div>' +
-        '</div>';
+    for (var j = 1; j < TOPICS.length; j++) if (TOPICS[j].id === id) return TOPICS[j].items.slice();
+    return QUIZ_CAPITALS.slice();
+  }
+  function lobby() {
+    gameLobby('help', 'Викторина', '10 вопросов по выбранной теме. Три ошибки — конец раунда.', 'Начать', begin, {
+      modes: TOPICS.map(function (t) { return { id: t.id, label: t.label }; }),
+      current: QUIZ_TOPIC,
+      onMode: function (m) { QUIZ_TOPIC = m; }
+    });
+  }
+  function begin() {
+    bag.clear(); ended = false; locked = false; score = 0; wrong = 0; idx = 0;
+    for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].id === QUIZ_TOPIC) curLabel = TOPICS[i].label;
+    var pool = poolFor(QUIZ_TOPIC);
+    items = shuffleArr(pool).slice(0, Math.min(10, pool.length));
+    renderQ();
+  }
+  function renderQ() {
+    locked = false;
+    var cur = items[idx];
+    var opts = shuffleArr([cur.a].concat(cur.w));
+    gameBody.innerHTML =
+      '<div class="word-play">' +
+        '<div class="mini-top"><span>' + escHtml(curLabel) + ' · <b>' + (idx + 1) + ' / ' + items.length + '</b></span><span>ошибки: <b>' + wrong + '</b></span></div>' +
+        '<div class="math-expr" style="font-size:var(--text-xl);letter-spacing:0;padding:var(--sp-5)">' + escHtml(cur.q) + '</div>' +
+        '<div class="math-grid">' + opts.map(function (o) {
+          return '<button class="math-opt" data-v="' + escHtml(o) + '" style="font-size:var(--text-md)">' + escHtml(o) + '</button>';
+        }).join('') + '</div>' +
+      '</div>';
+    $$('#gameBody .math-opt').forEach(function (b) {
+      b.addEventListener('click', function () { answer(b.dataset.v, b); });
+    });
+  }
+  function answer(v, btn) {
+    if (ended || locked) return;
+    locked = true;
+    var cur = items[idx];
+    if (v === cur.a) {
+      score++;
+      btn.classList.add('correct');
+      blip();
+      haptic(6);
+    } else {
+      wrong++;
+      btn.classList.add('wrong');
       $$('#gameBody .math-opt').forEach(function (b) {
-        b.addEventListener('click', function () { answer(b.dataset.v, b); });
+        if (b.dataset.v === cur.a) b.classList.add('answer-ok');
       });
-    }
-    function answer(v, btn) {
-      if (ended) return;
-      var cur = items[idx];
-      if (v === cur.a) {
-        score++; btn.classList.add('correct'); blip(); haptic(6);
-      } else {
-        wrong++; btn.classList.add('wrong'); haptic(15);
-        if (wrong >= 3) { ended = true; bag.clear(); return finish(); }
+      haptic(15);
+      if (wrong >= 3) {
+        ended = true;
+        bag.clear();
+        bag.after(finish, 550);
+        return;
       }
-      idx++;
-      if (idx >= items.length) { ended = true; bag.clear(); return finish(); }
-      bag.after(renderQ, 420);
     }
-    function finish() {
-      var rank = score >= 9 ? 'знаток' : score >= 6 ? 'эрудит' : score >= 3 ? 'неплохо' : 'ещё раз';
-      gameFinish({
-        icon: data.icon, score: score, unit: 'верных', rank: rank,
-        stats: 'Ошибок: ' + wrong + ' из ' + items.length,
-        share: data.title + ': ' + score + ' верных — ' + rank,
-        again: begin
-      });
+    idx++;
+    if (idx >= items.length) {
+      ended = true;
+      bag.clear();
+      bag.after(finish, 420);
+      return;
     }
-    lobby();
-  };
+    bag.after(renderQ, 420);
+  }
+  function finish() {
+    var rk = score >= 9 ? 'знаток' : score >= 6 ? 'эрудит' : score >= 3 ? 'неплохо' : 'ещё раз';
+    gameFinish({
+      icon: 'help', score: score, unit: 'верных', rank: rk,
+      stats: curLabel + ' · ошибок: ' + wrong + ' из ' + items.length,
+      share: 'Викторина (' + curLabel + '): ' + score + ' верных — ' + rk,
+      again: begin
+    });
+  }
+  lobby();
 }
 var QUIZ_CAPITALS = [
   { q: 'Столица Франции?', a: 'Париж', w: ['Лондон','Рим','Берлин'] },
@@ -4848,7 +5038,9 @@ var QUIZ_ANTONYMS = [
   { q: 'Антоним слова «громкий»?', a: 'тихий', w: ['звучный','ясный','громогласный'] },
   { q: 'Антоним слова «тяжёлый»?', a: 'лёгкий', w: ['весомый','грузный','плотный'] },
   { q: 'Антоним слова «добрый»?', a: 'злой', w: ['ласковый','милый','хороший'] },
-  { q: 'Антоним слова «светлый»?', a: 'тёмный', w: ['ясный','бледный','светящийся'] }
+  { q: 'Антоним слова «светлый»?', a: 'тёмный', w: ['ясный','бледный','светящийся'] },
+  { q: 'Антоним слова «широкий»?', a: 'узкий', w: ['просторный','глубокий','длинный'] },
+  { q: 'Антоним слова «высокий»?', a: 'низкий', w: ['крутой','длинный','толстый'] }
 ];
 var QUIZ_SYNONYMS = [
   { q: 'Синоним слова «счастливый»?', a: 'радостный', w: ['грустный','усталый','спокойный'] },
@@ -4858,7 +5050,11 @@ var QUIZ_SYNONYMS = [
   { q: 'Синоним слова «начало»?', a: 'старт', w: ['конец','середина','край'] },
   { q: 'Синоним слова «друг»?', a: 'приятель', w: ['враг','сосед','знакомый'] },
   { q: 'Синоним слова «храбрый»?', a: 'смелый', w: ['боязливый','тихий','ловкий'] },
-  { q: 'Синоним слова «быстрый»?', a: 'скорый', w: ['медленный','вялый','тихий'] }
+  { q: 'Синоним слова «быстрый»?', a: 'скорый', w: ['медленный','вялый','тихий'] },
+  { q: 'Синоним слова «холодный»?', a: 'ледяной', w: ['тёплый','влажный','душный'] },
+  { q: 'Синоним слова «умный»?', a: 'мудрый', w: ['глупый','тихий','весёлый'] },
+  { q: 'Синоним слова «дом»?', a: 'жилище', w: ['двор','парк','мост'] },
+  { q: 'Синоним слова «путь»?', a: 'дорога', w: ['тупик','стена','овраг'] }
 ];
 var QUIZ_TRANSLATE = [
   { q: 'Как переводится «apple»?', a: 'яблоко', w: ['груша','слива','вишня'] },
@@ -4868,7 +5064,11 @@ var QUIZ_TRANSLATE = [
   { q: 'Как переводится «timer»?', a: 'таймер', w: ['часы','секундомер','будильник'] },
   { q: 'Как переводится «game»?', a: 'игра', w: ['спорт','матч','турнир'] },
   { q: 'Как переводится «music»?', a: 'музыка', w: ['песня','нота','звук'] },
-  { q: 'Как переводится «friend»?', a: 'друг', w: ['брат','сосед','враг'] }
+  { q: 'Как переводится «friend»?', a: 'друг', w: ['брат','сосед','враг'] },
+  { q: 'Как переводится «window»?', a: 'окно', w: ['дверь','стена','пол'] },
+  { q: 'Как переводится «river»?', a: 'река', w: ['озеро','море','ручей'] },
+  { q: 'Как переводится «forest»?', a: 'лес', w: ['поле','гора','сад'] },
+  { q: 'Как переводится «morning»?', a: 'утро', w: ['вечер','ночь','полдень'] }
 ];
 var QUIZ_SCIENCE = [
   { q: 'H₂O — это…', a: 'вода', w: ['кислород','водород','соль'] },
@@ -4880,7 +5080,9 @@ var QUIZ_SCIENCE = [
   { q: 'Химический символ кислорода?', a: 'O', w: ['H','C','Au'] },
   { q: 'Химический символ углерода?', a: 'C', w: ['O','U','Ca'] },
   { q: 'ДНК хранит…', a: 'наследственную информацию', w: ['энергию','воздух','тепло'] },
-  { q: 'Первый закон Ньютона — про…', a: 'инерцию', w: ['гравитацию','трение','магнит'] }
+  { q: 'Первый закон Ньютона — про…', a: 'инерцию', w: ['гравитацию','трение','магнит'] },
+  { q: 'Химический символ золота?', a: 'Au', w: ['Ag','Fe','Gd'] },
+  { q: 'Какой газ преобладает в атмосфере Земли?', a: 'азот', w: ['кислород','углекислый газ','аргон'] }
 ];
 var QUIZ_HISTORY = [
   { q: 'Первый человек в космосе?', a: 'Гагарин', w: ['Терешкова','Армстронг','Титов'] },
@@ -4890,7 +5092,11 @@ var QUIZ_HISTORY = [
   { q: 'Куликовская битва была в…', a: '1380', w: ['1240','1382','1480'] },
   { q: 'Первый полёт братьев Райт — год?', a: '1903', w: ['1899','1914','1930'] },
   { q: 'Колумб достиг Америки в…', a: '1492', w: ['1500','1453','1517'] },
-  { q: 'Октябрьская революция — год?', a: '1917', w: ['1905','1922','1914'] }
+  { q: 'Октябрьская революция — год?', a: '1917', w: ['1905','1922','1914'] },
+  { q: 'Кто изобрёл книгопечатание в Европе?', a: 'Гутенберг', w: ['Галилей','Да Винчи','Ньютон'] },
+  { q: 'Год первого полёта человека на Луну?', a: '1969', w: ['1961','1965','1972'] },
+  { q: 'Бородинское сражение произошло в…', a: '1812', w: ['1805','1825','1854'] },
+  { q: 'Столица Древнего Египта во времена Нового царства?', a: 'Фивы', w: ['Карфаген','Вавилон','Спарта'] }
 ];
 
 /* --- cards: shared deck --- */
@@ -4983,54 +5189,6 @@ function startBlackjack() {
       icon: 'dice', score: chips, unit: 'фишек', rank: bj ? 'блек-джек' : won ? 'победа' : 'проигрыш',
       stats: 'Ты: ' + pv + ' · ИИ: ' + dv,
       share: 'Блэкджек: ' + chips + ' фишек' + (bj ? ' (блек-джек!)' : ''),
-      again: begin
-    });
-  }
-  lobby();
-}
-
-/* --- war --- */
-function startWar() {
-  var bag = timerBag(), left = [], right = [], rounds = 0, active = false;
-  gameCleanup = bag.clear;
-  function lobby() { gameLobby('layers', 'Война', 'Карты сравниваются, старшая забирает обе. Тузы — старшие.', 'Начать', begin); }
-  function begin() {
-    bag.clear(); rounds = 0;
-    var d = freshDeck();
-    left = d.slice(0, 26); right = d.slice(26, 52);
-    render(null, null, '');
-    bag.every(function () { playRound(); }, 900);
-  }
-  function playRound() {
-    if (!left.length || !right.length) { bag.clear(); return finish(); }
-    rounds++;
-    var a = left.shift(), b = right.shift();
-    var pile = [a, b];
-    if (a.r === b.r) {
-      for (var k = 0; k < 3; k++) { if (left.length) pile.push(left.shift()); if (right.length) pile.push(right.shift()); }
-      a = left.shift(); b = right.shift();
-      if (!a || !b) { bag.clear(); return finish(); }
-      pile.push(a, b);
-    }
-    if (a.r > b.r) left = left.concat(pile); else right = right.concat(pile);
-    haptic(4);
-    render(a, b, 'раунд ' + rounds);
-    if (!left.length || !right.length) { bag.clear(); bag.after(finish, 600); }
-  }
-  function render(a, b, note) {
-    gameBody.innerHTML =
-      '<div class="word-play">' +
-        '<div class="mini-top"><span>Ты: <b>' + left.length + '</b></span><span>ИИ: <b>' + right.length + '</b></span></div>' +
-        '<div class="bj-row">' + (b ? cardHtml(b, false) : '<div class="playing-card down">?</div>') + (a ? cardHtml(a, false) : '<div class="playing-card down">?</div>') + '</div>' +
-        '<div class="word-hint">' + note + '</div>' +
-      '</div>';
-  }
-  function finish() {
-    var won = left.length > right.length;
-    gameFinish({
-      icon: 'layers', score: left.length, unit: 'карт', rank: won ? 'победа' : left.length === right.length ? 'ничья' : 'поражение',
-      stats: 'Раундов: ' + rounds,
-      share: 'Война: ' + left.length + ' карт против ' + right.length,
       again: begin
     });
   }
@@ -5176,28 +5334,23 @@ function startQueens() {
     render();
   }
   function conflicts(cell) {
-    var x = cell % N, y = Math.floor(cell / N), out = [];
-    for (var q in queens) {
-      if (!queens[q]) continue;
-      var qi = parseInt(q, 10), qx = qi % N, qy = Math.floor(qi / N);
-      if (qx === x || qy === y || Math.abs(qx - x) === Math.abs(qy - y)) out.push(qi);
-    }
-    return out;
+    return MonoCore.queensConflicts(queens, cell, N);
   }
   function render() {
     var cells = '', placed = 0;
+    var valid = true;
     for (var i = 0; i < N * N; i++) {
       var has = !!queens[i];
       if (has) placed++;
       var bad = has && conflicts(i).length > 0;
-      cells += '<button class="board-cell' + (bad ? ' sudoku-bad' : '') + '" data-i="' + i + '">' + (has ? '♛' : '') + '</button>';
+      if (bad) valid = false;
+      var shade = ((Math.floor(i / N) + (i % N)) % 2 === 0) ? 'checker-light' : 'checker-dark';
+      cells += '<button class="board-cell ' + shade + (bad ? ' sudoku-bad' : '') + '" data-i="' + i + '">' + (has ? '♛' : '') + '</button>';
     }
-    var valid = true;
-    for (var q in queens) if (queens[q] && conflicts(parseInt(q, 10)).length) valid = false;
     gameBody.innerHTML =
       '<div class="word-play">' +
         '<div class="mini-top"><span>Ферзи: <b>' + placed + ' / 8</b></span><button class="g-toggle" id="qqReset">сброс</button></div>' +
-        '<div class="board-grid" style="grid-template-columns:repeat(' + N + ',1fr)">' + cells + '</div>' +
+        '<div class="board-grid" style="grid-template-columns:repeat(' + N + ',1fr);gap:1px">' + cells + '</div>' +
         '<div class="word-hint">' + (valid ? 'конфликтов нет' : 'есть бьющие пары') + '</div>' +
       '</div>';
     $('#qqReset').onclick = function () { queens = {}; render(); };
@@ -5206,6 +5359,7 @@ function startQueens() {
         if (ended) return;
         var i = parseInt(b.dataset.i, 10);
         queens[i] = !queens[i];
+        if (!queens[i]) delete queens[i];
         haptic(4);
         var count = Object.keys(queens).filter(function (k) { return queens[k]; }).length;
         if (count === 8) {
@@ -5410,160 +5564,6 @@ function startMahjong() {
   }
   lobby();
 }
-
-/* --- sudoku 9x9 --- */
-function startSudoku9() {
-  var bag = timerBag(), sol = [], board = [], given = [], sel = -1, mistakes = 0, begun = 0, ended = false;
-  gameCleanup = bag.clear;
-  function lobby() { gameLobby('grid', 'Судоку 9×9', 'Классическое судоку: 1–9 без повторов в строках, столбцах и блоках 3×3.', 'Начать', begin); }
-  function patternValue(r, c) { return (3 * (r % 3) + Math.floor(r / 3) + c) % 9 + 1; }
-  function begin() {
-    bag.clear(); ended = false; mistakes = 0; sel = -1; begun = Date.now();
-    sol = []; board = []; given = [];
-    for (var r = 0; r < 9; r++) for (var c = 0; c < 9; c++) sol.push(patternValue(r, c));
-    board = sol.slice();
-    var idxs = shuffleArr(Array.from({ length: 81 }, function (_, i) { return i; }));
-    for (var k = 0; k < 32; k++) board[idxs[k]] = 0;
-    for (var i = 0; i < 81; i++) given[i] = board[i] !== 0;
-    render();
-    bag.every(function () {
-      var t = $('#sd9Time'); if (t) t.textContent = ((Date.now() - begun) / 1000).toFixed(1) + ' с';
-    }, 100);
-  }
-  function render() {
-    var cells = '';
-    for (var i = 0; i < 81; i++) {
-      var cls = 'board-cell sudoku-cell' + (i === sel ? ' sudoku-sel' : '') + (given[i] ? ' sudoku-given' : '');
-      cells += '<button class="' + cls + '" data-i="' + i + '">' + (board[i] || '') + '</button>';
-    }
-    var keys = '';
-    for (var n = 1; n <= 9; n++) keys += '<button class="key-btn" data-n="' + n + '">' + n + '</button>';
-    keys += '<button class="key-btn erase" data-n="0">стереть</button>';
-    gameBody.innerHTML =
-      '<div class="word-play">' +
-        '<div class="mini-top"><span>Ошибки: <b id="sd9Err">' + mistakes + '</b></span><span id="sd9Time">0.0 с</span></div>' +
-        '<div class="board-grid" id="sd9Grid" style="grid-template-columns:repeat(9,1fr)">' + cells + '</div>' +
-        '<div class="keypad" style="grid-template-columns:repeat(5,1fr)">' + keys + '</div>' +
-        '<div class="word-hint">выбери клетку, потом цифру</div>' +
-      '</div>';
-    $$('#sd9Grid .board-cell').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var i = parseInt(b.dataset.i, 10);
-        if (given[i]) return;
-        sel = i; render();
-      });
-    });
-    $$('.keypad .key-btn').forEach(function (b) {
-      b.addEventListener('click', function () { put(parseInt(b.dataset.n, 10)); });
-    });
-  }
-  function put(n) {
-    if (ended || sel < 0) return;
-    board[sel] = n;
-    if (n !== 0 && n !== sol[sel]) { mistakes++; haptic(15); var e = $('#sd9Err'); if (e) e.textContent = mistakes; }
-    else if (n !== 0) { haptic(5); blip(); }
-    render();
-    var won = true;
-    for (var i = 0; i < 81; i++) if (board[i] !== sol[i]) { won = false; break; }
-    if (won) { ended = true; bag.clear(); finish(); }
-  }
-  function finish() {
-    var ms = Date.now() - begun;
-    var rank = mistakes === 0 ? 'чисто' : mistakes <= 3 ? 'аккуратно' : 'добрался';
-    gameFinish({
-      icon: 'grid', score: mistakes, unit: 'ошибок', rank: rank,
-      stats: 'Время: ' + (ms / 1000).toFixed(1) + ' с',
-      share: 'Судоку 9×9: решено с ' + mistakes + ' ошибками за ' + (ms / 1000).toFixed(1) + ' с',
-      again: begin
-    });
-  }
-  lobby();
-}
-
-/* --- nonogram 10x10 --- */
-function startNonogram10() {
-  var PATTERN = [
-    [0,0,0,0,1,1,0,0,0,0],
-    [0,0,0,0,1,1,0,0,0,0],
-    [0,0,0,1,1,1,1,0,0,0],
-    [0,0,0,1,1,1,1,0,0,0],
-    [0,0,1,1,1,1,1,1,0,0],
-    [0,0,1,1,1,1,1,1,0,0],
-    [0,1,1,1,1,1,1,1,1,0],
-    [0,1,1,1,1,1,1,1,1,0],
-    [0,0,1,1,0,0,1,1,0,0],
-    [0,1,1,0,0,0,0,1,1,0]
-  ];
-  var N = 10, state = [], ended = false, begun = 0, bag = timerBag();
-  gameCleanup = bag.clear;
-  function clues(line) {
-    var out = [], run = 0;
-    line.forEach(function (v) { if (v) run++; else if (run) { out.push(run); run = 0; } });
-    if (run) out.push(run);
-    return out.length ? out : [0];
-  }
-  var rowClues = PATTERN.map(clues);
-  var colClues = [];
-  for (var c = 0; c < N; c++) colClues.push(clues(PATTERN.map(function (r) { return r[c]; })));
-  function lobby() { gameLobby('image', 'Нонограмма 10×10', 'Закрашивай клетки по подсказкам. Повторный тап — крестик, потом пусто.', 'Начать', begin); }
-  function begin() {
-    bag.clear(); ended = false; begun = Date.now();
-    state = [];
-    for (var i = 0; i < N * N; i++) state.push(0);
-    render();
-    bag.every(function () {
-      var t = $('#nc10Time'); if (t) t.textContent = ((Date.now() - begun) / 1000).toFixed(1) + ' с';
-    }, 100);
-  }
-  function render() {
-    var maxC = Math.max.apply(null, colClues.map(function (x) { return x.length; }));
-    var head = '<span></span>';
-    colClues.forEach(function (cl) {
-      var col = [];
-      for (var k = cl.length; k < maxC; k++) col.push('');
-      col = col.concat(cl);
-      head += '<span class="nc-clue">' + col.join('<br>') + '</span>';
-    });
-    var rows = '';
-    for (var y = 0; y < N; y++) {
-      rows += '<span class="nc-clue-row">' + rowClues[y].join(' ') + '</span>';
-      for (var x = 0; x < N; x++) {
-        var i = y * N + x;
-        var cls = 'board-cell nc-cell' + (state[i] === 1 ? ' nc-filled' : state[i] === 2 ? ' nc-cross' : '');
-        rows += '<button class="' + cls + '" data-i="' + i + '">' + (state[i] === 2 ? '×' : '') + '</button>';
-      }
-    }
-    gameBody.innerHTML =
-      '<div class="word-play">' +
-        '<div class="mini-top"><span>Нонограмма 10×10</span><span id="nc10Time">0.0 с</span></div>' +
-        '<div class="nono-grid" style="grid-template-columns:auto repeat(' + N + ',1fr)">' + head + rows + '</div>' +
-        '<div class="word-hint">тап: пусто → заливка → крестик</div>' +
-      '</div>';
-    $$('#gameBody .nc-cell').forEach(function (b) {
-      b.addEventListener('click', function () { tap(parseInt(b.dataset.i, 10)); });
-    });
-  }
-  function tap(i) {
-    if (ended) return;
-    state[i] = (state[i] + 1) % 3;
-    haptic(4);
-    render();
-    var won = true;
-    for (var k = 0; k < N * N; k++) if ((state[k] === 1) !== (PATTERN[Math.floor(k / N)][k % N] === 1)) { won = false; break; }
-    if (won) { ended = true; bag.clear(); finish(); }
-  }
-  function finish() {
-    var ms = Date.now() - begun;
-    gameFinish({
-      icon: 'image', score: (ms / 1000).toFixed(1), unit: 'с', rank: ms < 60000 ? 'быстро' : 'собрал',
-      stats: 'Картинка 10×10 собрана',
-      share: 'Нонограмма 10×10: собрал за ' + (ms / 1000).toFixed(1) + ' с',
-      again: begin
-    });
-  }
-  lobby();
-}
-
 
 /* --- runner --- */
 function startRunner() {
@@ -5992,37 +5992,38 @@ function startDarts() {
 
 /* --- word ladder --- */
 function startLadder() {
-  var bag = timerBag(), begun = 0, ended = false, cur = null, step = 0, mistakes = 0;
-  var PUZZLES = [
-    { start: 'сон', path: ['сок', 'бок', 'бой', 'вой'] },
-    { start: 'мир', path: ['пир', 'пар', 'пан'] },
-    { start: 'дом', path: ['дым', 'дам', 'там', 'сам'] }
-  ];
+  var bag = timerBag(), begun = 0, ended = false, cur = null, chain = [], mistakes = 0;
+  var PUZZLES = [{"start":"сон","target":"вой","opt":3},{"start":"мир","target":"пан","opt":3},{"start":"дом","target":"сам","opt":2},{"start":"кот","target":"сон","opt":2},{"start":"нос","target":"рот","opt":2},{"start":"лес","target":"нос","opt":2},{"start":"мак","target":"ток","opt":2},{"start":"лук","target":"сок","opt":2},{"start":"сом","target":"рак","opt":3}];
   var DICT = {};
-  PUZZLES.forEach(function (p) { DICT[p.start] = 1; p.path.forEach(function (w) { DICT[w] = 1; }); });
-  ['кот','кит','бит','сан','тон','нос','рот','год','ход','лад','рад','дар','жар','мар','бой','вой','сок','бок','мир','пир','пар','пан','дом','дым','дам','там','сам','сон'].forEach(function (w) { DICT[w] = 1; });
+  ["сон","сок","бок","бой","вой","мир","пир","пар","пан","дом","дым","дам","там","сам","кот","кит","бит","сан","тон","нос","рот","год","ход","лад","рад","дар","жар","мар","мак","так","рак","бак","лак","пак","сак","ток","рок","сук","лук","жук","пук","тук","ком","сом","лом","том","ром","вом","гам","жам","вам","нам","хам","лес","вес","бес","нес","пес","мел","сел","тел","дел","вел","гел","рос","пос","кок","пот","лоб","боб","зоб","моб","лор","сор","вор","хор","бор","гор","мор","тор","шар","вар","кар","нар","тар","цар","бар","сыр","тир","мыл","был","рыл","выл","тыл","пил","бил","вил","лил","мил","сил","пол","кол","мол","вол","гол","дол","сол","тол","рол","поп","топ","коп","лоп","моп","роп","мот","бот","вот","дот","лот","сот","тот","под","род","йод","код","мод","сод","вод","сад","гад","зад","мад","над","пад","ряд","вид","миг","риг","фиг","луг","дуг","руг","суг","туг","пуг","бык","мык","рык","сык","тык","тик","пик","лик","мик","ник","сик","дик","кик","мок","нок","лок","коз","воз","поз","роз","бос","кос","лос","сос","тос","тис","рис","лис","бис","мис","кис","вис","дис","нис","щит","хит","сит","нит","мит","лит","вит","жит"].forEach(function (w) { DICT[w] = 1; });
   gameCleanup = bag.clear;
   function lobby() { gameLobby('spell', 'Лестница слов', 'Меняй ровно одну букву за шаг и дойди до целевого слова.', 'Начать', begin); }
   function begin() {
-    bag.clear(); ended = false; mistakes = 0; step = 0; begun = Date.now();
+    bag.clear(); ended = false; mistakes = 0; begun = Date.now();
     cur = PUZZLES[rnd(PUZZLES.length)];
-    render('старт: ' + cur.start);
+    chain = [cur.start];
+    render('старт: ' + cur.start + ' → цель: ' + cur.target);
     bag.every(function () {
       var t = $('#ldTime'); if (t) t.textContent = ((Date.now() - begun) / 1000).toFixed(1) + ' с';
     }, 100);
   }
   function render(msg) {
-    var chain = [cur.start];
-    for (var i = 0; i < step; i++) chain.push(cur.path[i]);
     gameBody.innerHTML =
       '<div class="word-play">' +
-        '<div class="mini-top"><span>Шаг: <b>' + step + ' / ' + cur.path.length + '</b></span><span id="ldTime">0.0 с</span></div>' +
-        '<div class="word-scramble" style="letter-spacing:4px">' + chain.join(' → ') + '</div>' +
-        '<div class="word-hint">цель: ' + cur.path[cur.path.length - 1] + ' · меняй ровно одну букву</div>' +
+        '<div class="mini-top"><span>Шаги: <b>' + (chain.length - 1) + '</b></span><span id="ldTime">0.0 с</span></div>' +
+        '<div class="word-scramble" style="letter-spacing:4px;font-size:var(--text-xl)">' + chain.join(' → ') + '</div>' +
+        '<div class="word-hint">цель: <b>' + cur.target + '</b> · ориентир: ' + cur.opt + ' шага</div>' +
         '<div class="g-form"><input class="g-input" id="ldInput" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="3" placeholder="слово"><button class="g-btn" id="ldOk">Ок</button></div>' +
-        '<div class="guess-hint" id="ldHint">' + (msg || '') + '</div>' +
+        '<div class="dpad-row"><button class="g-tonal" id="ldUndo" type="button"' + (chain.length <= 1 ? ' disabled' : '') + '>Назад</button></div>' +
+        '<div class="guess-hint" id="ldHint">' + escHtml(msg || '') + '</div>' +
       '</div>';
     $('#ldOk').onclick = submit;
+    $('#ldUndo').onclick = function () {
+      if (ended || chain.length <= 1) return;
+      chain.pop();
+      haptic(4);
+      render('откат на «' + chain[chain.length - 1] + '»');
+    };
     var inp = $('#ldInput');
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
     inp.focus();
@@ -6031,26 +6032,31 @@ function startLadder() {
   function submit() {
     if (ended) return;
     var inp = $('#ldInput'); if (!inp) return;
-    var v = inp.value.trim().toLowerCase();
-    var from = step === 0 ? cur.start : cur.path[step - 1];
-    var target = cur.path[cur.path.length - 1];
-    if (v.length !== from.length || hamming(v, from) !== 1 || !DICT[v]) {
+    var v = inp.value.trim().toLowerCase().replace(/ё/g, 'е');
+    var from = chain[chain.length - 1];
+    if (chain.indexOf(v) >= 0) {
       mistakes++; haptic(15);
-      render('не подходит: нужна буква одна и слово из словаря');
+      render('это слово уже было в цепочке');
       return;
     }
-    step++;
+    if (v.length !== from.length || hamming(v, from) !== 1 || !DICT[v]) {
+      mistakes++; haptic(15);
+      render('нужна 1 другая буква и слово из словаря');
+      return;
+    }
+    chain.push(v);
     haptic(6); blip();
-    if (v === target) { ended = true; bag.clear(); return finish(); }
+    if (v === cur.target) { ended = true; bag.clear(); return finish(); }
     render('отлично, дальше');
   }
   function finish() {
     var ms = Date.now() - begun;
-    var rank = mistakes === 0 ? 'без ошибок' : mistakes <= 2 ? 'хорошо' : 'добрался';
+    var steps = chain.length - 1;
+    var rk = steps <= cur.opt && mistakes === 0 ? 'идеально' : mistakes <= 2 ? 'хорошо' : 'добрался';
     gameFinish({
-      icon: 'spell', score: (ms / 1000).toFixed(1), unit: 'с', rank: rank,
-      stats: 'Ошибок: ' + mistakes + ' · слов в цепочке: ' + (step + 1),
-      share: 'Лестница слов: дошёл за ' + (ms / 1000).toFixed(1) + ' с, ошибок ' + mistakes,
+      icon: 'spell', score: steps, unit: 'шагов', rank: rk,
+      stats: chain.join(' → ') + ' · ошибок: ' + mistakes,
+      share: 'Лестница слов: ' + cur.start + ' → ' + cur.target + ' за ' + steps + ' шагов',
       again: begin
     });
   }
@@ -6058,16 +6064,23 @@ function startLadder() {
 }
 
 /* --- crossword square --- */
+var CW_LAST = -1;
 function startCrossword() {
-  var SOL = ['К','О','Т','О','С','А','Т','А','К'];
-  var CELLS = [0,1,2,3,4,5,6,7,8];
-  var sel = -1, mistakes = 0, ended = false, vals = [];
+  var PUZZLES = [{"rows":["КОТ","ОСА","ТАК"],"clues":["1. Домашнее животное с усами","2. Полосатое насекомое","3. Синоним «этаким образом»"]},{"rows":["ДОМ","ОСА","МАК"],"clues":["1. Жильё человека","2. Жалящее насекомое","3. Цветок с красными лепестками"]},{"rows":["КОД","ОСА","ДАМ"],"clues":["1. Шифр или программа","2. Полосатая букашка","3. «Я ___ тебе книгу»"]},{"rows":["СОН","ОСА","НАМ"],"clues":["1. Ночной отдых","2. Жалящая муха","3. Кому? ___"]},{"rows":["РОТ","ОСА","ТАМ"],"clues":["1. Им говорят и едят","2. Полосатое насекомое","3. Не здесь, а ___"]},{"rows":["БАР","АРА","РАК"],"clues":["1. Стойка с напитками","2. Яркий попугай","3. Речной обитатель с клешнями"]},{"rows":["КОМ","ОСА","МАТ"],"clues":["1. Снежный шар","2. Жалящее насекомое","3. Решающий ход в шахматах"]},{"rows":["ЛОБ","ОСА","БАР"],"clues":["1. Верхняя часть лица","2. Полосатое насекомое","3. Место с напитками"]}];
+  var cur = PUZZLES[0], SOL = [], letters = [], sel = -1, mistakes = 0, ended = false, vals = [];
   gameCleanup = function () {};
-  function lobby() { gameLobby('grid', 'Кросс-сетка', 'Заполни сетку 3×3: по горизонтали и вертикали — слова. Выбери клетку и букву.', 'Начать', begin); }
+  function lobby() { gameLobby('grid', 'Кросс-сетка', 'Заполни сетку 3×3 по подсказкам: по горизонтали и вертикали — слова.', 'Начать', begin); }
   function begin() {
-    ended = false; sel = -1; mistakes = 0;
-    vals = [];
-    for (var i = 0; i < 9; i++) vals.push('');
+    ended = false; sel = 0; mistakes = 0;
+    var idx = rnd(PUZZLES.length);
+    if (PUZZLES.length > 1 && idx === CW_LAST) idx = (idx + 1) % PUZZLES.length;
+    CW_LAST = idx;
+    cur = PUZZLES[idx];
+    SOL = cur.rows.join('').split('');
+    var uniq = {};
+    SOL.forEach(function (ch) { uniq[ch] = 1; });
+    letters = Object.keys(uniq);
+    vals = new Array(9).fill('');
     render();
   }
   function render(msg) {
@@ -6075,15 +6088,15 @@ function startCrossword() {
     for (var i = 0; i < 9; i++) {
       cells += '<button class="board-cell cw-cell' + (i === sel ? ' sudoku-sel' : '') + '" data-i="' + i + '">' + vals[i] + '</button>';
     }
-    var letters = ['К','О','Т','А','С'];
     var keys = letters.map(function (l) { return '<button class="key-btn" data-l="' + l + '">' + l + '</button>'; }).join('');
     keys += '<button class="key-btn erase" data-l="">стереть</button>';
     gameBody.innerHTML =
       '<div class="word-play">' +
         '<div class="mini-top"><span>Ошибки: <b>' + mistakes + '</b></span><span>3×3</span></div>' +
-        '<div class="board-grid" style="grid-template-columns:repeat(3,1fr);max-width:300px">' + cells + '</div>' +
+        '<p class="cw-clues">' + cur.clues.map(escHtml).join('<br>') + '</p>' +
+        '<div class="board-grid" style="grid-template-columns:repeat(3,1fr);max-width:280px">' + cells + '</div>' +
         '<div class="keypad" style="grid-template-columns:repeat(3,1fr);max-width:340px">' + keys + '</div>' +
-        '<div class="guess-hint" id="cwHint">' + (msg || 'строки и столбцы — слова') + '</div>' +
+        '<div class="guess-hint" id="cwHint">' + escHtml(msg || 'выбери клетку и букву') + '</div>' +
         '<div class="dpad-row"><button class="g-btn" id="cwCheck">Проверить</button></div>' +
       '</div>';
     $$('#gameBody .cw-cell').forEach(function (b) {
@@ -6097,6 +6110,7 @@ function startCrossword() {
   function put(l) {
     if (ended || sel < 0) return;
     vals[sel] = l;
+    if (l && sel < 8) sel++;
     haptic(4);
     render();
   }
@@ -6109,75 +6123,11 @@ function startCrossword() {
     render('не всё верно — ошибки: ' + mistakes);
   }
   function finish() {
-    var rank = mistakes === 0 ? 'без ошибок' : mistakes <= 2 ? 'хорошо' : 'добрался';
+    var rk = mistakes === 0 ? 'без ошибок' : mistakes <= 2 ? 'хорошо' : 'добрался';
     gameFinish({
-      icon: 'grid', score: mistakes, unit: 'ошибок', rank: rank,
-      stats: 'Сетка 3×3 · кот / оса / так',
+      icon: 'grid', score: mistakes, unit: 'ошибок', rank: rk,
+      stats: 'Слова: ' + cur.rows.join(' / ').toLowerCase(),
       share: 'Кросс-сетка: собрал с ' + mistakes + ' ошибками',
-      again: begin
-    });
-  }
-  lobby();
-}
-
-/* --- melody by rhythm --- */
-function startMelody() {
-  var bag = timerBag(), round = 0, score = 0, ended = false, answer = null, playing = false;
-  var GENRES = [
-    { id: 'march', name: 'Марш', bpm: 500, pat: [4, 2, 2, 2] },
-    { id: 'waltz', name: 'Вальс', bpm: 380, pat: [3, 1, 1] },
-    { id: 'rumba', name: 'Румба', bpm: 300, pat: [2, 1, 2, 1, 2] },
-    { id: 'tango', name: 'Танго', bpm: 620, pat: [5, 1, 1, 4] }
-  ];
-  gameCleanup = bag.clear;
-  function lobby() { gameLobby('music', 'Угадай ритм', 'Слушай ритм и выбирай жанр. 8 раундов.', 'Начать', begin); }
-  function begin() {
-    bag.clear(); ended = false; round = 0; score = 0;
-    nextRound();
-  }
-  function playGenre(g) {
-    ensureAudio();
-    if (!settings.sound || !actx) return;
-    var bars = 2, beat = g.bpm;
-    for (var b = 0; b < bars; b++) {
-      var acc = 0;
-      for (var i = 0; i < g.pat.length; i++) {
-        var strong = g.pat[i] >= 4;
-        tone(strong ? 1180 : 760, b * g.pat.length * beat / 1000 + acc * beat / 1000, strong ? 0.12 : 0.07, 'square', strong ? 0.1 : 0.05);
-        acc += g.pat[i];
-      }
-    }
-  }
-  function nextRound() {
-    round++;
-    if (round > 8) { ended = true; return finish(); }
-    answer = GENRES[rnd(GENRES.length)];
-    var opts = shuffleArr(GENRES.slice());
-    gameBody.innerHTML =
-      '<div class="word-play">' +
-        '<div class="mini-top"><span>Раунд: <b>' + round + ' / 8</b></span><span>счёт: <b>' + score + '</b></span></div>' +
-        '<button class="g-btn" id="mlPlay">Слушать</button>' +
-        '<div class="math-grid" id="mlOpts">' + opts.map(function (o) { return '<button class="math-opt" data-id="' + o.id + '" style="font-size:var(--text-lg)">' + o.name + '</button>'; }).join('') + '</div>' +
-        '<div class="word-hint">темп и акценты подскажут жанр</div>' +
-      '</div>';
-    $('#mlPlay').onclick = function () { playing = true; playGenre(answer); haptic(5); };
-    $$('#mlOpts .math-opt').forEach(function (b) {
-      b.addEventListener('click', function () { pick(b.dataset.id, b); });
-    });
-  }
-  function pick(id, btn) {
-    if (ended) return;
-    if (playing && id === answer.id) { score++; btn.classList.add('correct'); blip(); haptic(6); }
-    else { btn.classList.add('wrong'); haptic(15); }
-    playing = false;
-    bag.after(nextRound, 650);
-  }
-  function finish() {
-    var rank = score >= 7 ? 'музыкальный слух' : score >= 5 ? 'хороший слух' : 'ещё послушать';
-    gameFinish({
-      icon: 'music', score: score, unit: 'из 8', rank: rank,
-      stats: 'Марш · вальс · румба · танго',
-      share: 'Угадай ритм: ' + score + ' из 8 — ' + rank,
       again: begin
     });
   }
@@ -6300,72 +6250,6 @@ function startReactSound() {
 }
 
 
-/* --- sudoku 4x4 --- */
-function startSudoku4() {
-  var bag = timerBag(), sol = [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1], board = [], given = [], sel = -1, mistakes = 0, begun = 0, ended = false;
-  gameCleanup = bag.clear;
-  function lobby() { gameLobby('grid', 'Судоку 4×4', 'Цифры 1–4 без повторов в строках, столбцах и блоках 2×2.', 'Начать', begin); }
-  function begin() {
-    bag.clear(); ended = false; mistakes = 0; sel = -1; begun = Date.now();
-    board = sol.slice();
-    var idxs = shuffleArr([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
-    for (var k = 0; k < 7; k++) board[idxs[k]] = 0;
-    given = board.map(function (v) { return v !== 0; });
-    render();
-    bag.every(function () {
-      var t = $('#sd4Time'); if (t) t.textContent = ((Date.now() - begun) / 1000).toFixed(1) + ' с';
-    }, 100);
-  }
-  function render() {
-    var cells = '';
-    for (var i = 0; i < 16; i++) {
-      var cls = 'board-cell' + (i === sel ? ' sudoku-sel' : '') + (given[i] ? ' sudoku-given' : '');
-      cells += '<button class="' + cls + '" data-i="' + i + '">' + (board[i] || '') + '</button>';
-    }
-    var keys = '';
-    for (var n = 1; n <= 4; n++) keys += '<button class="key-btn" data-n="' + n + '">' + n + '</button>';
-    keys += '<button class="key-btn erase" data-n="0">стереть</button>';
-    gameBody.innerHTML =
-      '<div class="word-play">' +
-        '<div class="mini-top"><span>Ошибки: <b id="sd4Err">' + mistakes + '</b></span><span id="sd4Time">0.0 с</span></div>' +
-        '<div class="board-grid" id="sd4Grid" style="grid-template-columns:repeat(4,1fr)">' + cells + '</div>' +
-        '<div class="keypad" style="grid-template-columns:repeat(5,1fr)">' + keys + '</div>' +
-        '<div class="word-hint">выбери клетку, потом цифру</div>' +
-      '</div>';
-    $$('#sd4Grid .board-cell').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var i = parseInt(b.dataset.i, 10);
-        if (given[i]) return;
-        sel = i; render();
-      });
-    });
-    $$('.keypad .key-btn').forEach(function (b) {
-      b.addEventListener('click', function () { put(parseInt(b.dataset.n, 10)); });
-    });
-  }
-  function put(n) {
-    if (ended || sel < 0) return;
-    board[sel] = n;
-    if (n !== 0 && n !== sol[sel]) { mistakes++; haptic(15); var e = $('#sd4Err'); if (e) e.textContent = mistakes; }
-    else if (n !== 0) { haptic(5); blip(); }
-    render();
-    var won = true;
-    for (var i = 0; i < 16; i++) if (board[i] !== sol[i]) { won = false; break; }
-    if (won) { ended = true; bag.clear(); finish(); }
-  }
-  function finish() {
-    var ms = Date.now() - begun;
-    var rank = mistakes === 0 ? 'чисто' : mistakes <= 2 ? 'аккуратно' : 'добрался';
-    gameFinish({
-      icon: 'grid', score: mistakes, unit: 'ошибок', rank: rank,
-      stats: 'Время: ' + (ms / 1000).toFixed(1) + ' с',
-      share: 'Судоку 4×4: решено с ' + mistakes + ' ошибками',
-      again: begin
-    });
-  }
-  lobby();
-}
-
 /* --- reaction by color --- */
 function startReactColor() {
   var bag = timerBag(), round = 0, times = [], phase = 'idle', goAt = 0, goTimer = null, target = -1;
@@ -6438,7 +6322,9 @@ var QUIZ_GEOGRAPHY = [
   { q: 'Полюс холода в России?', a: 'Оймякон', w: ['Якутск','Норильск','Воркута'] },
   { q: 'Самая глубокая океаническая впадина?', a: 'Марианская', w: ['Тонга','Пуэрто-Рико','Зондская'] },
   { q: 'Самое большое озеро мира?', a: 'Каспийское море', w: ['Байкал','Виктория','Мичиган'] },
-  { q: 'Фудзияма — вулкан в какой стране?', a: 'Японии', w: ['Китае','Корее','Индонезии'] }
+  { q: 'Фудзияма — вулкан в какой стране?', a: 'Японии', w: ['Китае','Корее','Индонезии'] },
+  { q: 'Самое глубокое озеро мира?', a: 'Байкал', w: ['Танганьика','Верхнее','Виктория'] },
+  { q: 'На каком материке находится река Амазонка?', a: 'Южная Америка', w: ['Африка','Азия','Северная Америка'] }
 ];
 var QUIZ_ANIMALS = [
   { q: 'Детёныш коровы?', a: 'телёнок', w: ['жеребёнок','козлёнок','ягнёнок'] },
@@ -6450,7 +6336,9 @@ var QUIZ_ANIMALS = [
   { q: 'Детёныш кошки?', a: 'котёнок', w: ['щенок','цыплёнок','утёнок'] },
   { q: 'Детёныш медведя?', a: 'медвежонок', w: ['волчонок','лисёнок','зайчонок'] },
   { q: 'Детёныш лягушки?', a: 'головастик', w: ['тритон','черепаха','жабёнок'] },
-  { q: 'Детёныш курицы?', a: 'цыплёнок', w: ['утёнок','гусёнок','котёнок'] }
+  { q: 'Детёныш курицы?', a: 'цыплёнок', w: ['утёнок','гусёнок','котёнок'] },
+  { q: 'Самое быстрое наземное животное?', a: 'гепард', w: ['лев','антилопа','волк'] },
+  { q: 'Самое крупное животное на Земле?', a: 'синий кит', w: ['африканский слон','кашалот','косатка'] }
 ];
 var QUIZ_FOOD = [
   { q: 'Главный ингредиент гуляша?', a: 'говядина', w: ['свинина','курица','баранина'] },
@@ -6462,7 +6350,9 @@ var QUIZ_FOOD = [
   { q: 'Из чего делают какао-напиток?', a: 'бобов какао', w: ['кофейных зёрен','чая','цикория'] },
   { q: 'Какой продукт получают из молока ферментацией?', a: 'кефир', w: ['масло','сливки','сыр'] },
   { q: 'Зерно для манной каши?', a: 'пшеница', w: ['рис','овёс','гречка'] },
-  { q: 'Традиционный ингредиент хумуса?', a: 'нут', w: ['фасоль','чечевица','горох'] }
+  { q: 'Традиционный ингредиент хумуса?', a: 'нут', w: ['фасоль','чечевица','горох'] },
+  { q: 'Из какой крупы готовят плов?', a: 'рис', w: ['гречка','пшено','булгур'] },
+  { q: 'Японское блюдо из риса и рыбы?', a: 'суши', w: ['рамен','удон','темпура'] }
 ];
 var QUIZ_SPORT = [
   { q: 'Сколько игроков в футбольной команде на поле?', a: '11', w: ['9','10','12'] },
@@ -6474,29 +6364,31 @@ var QUIZ_SPORT = [
   { q: 'Центр мишени в дартсе называется?', a: 'яблочко', w: ['десятка','звезда','крона'] },
   { q: 'В каком спорте побеждают, поставив мат?', a: 'шахматы', w: ['шашки','го','нарды'] },
   { q: 'Сколько сетов в мужском теннисе на турнирах «Большого шлема»?', a: '5', w: ['3','4','6'] },
-  { q: 'Перчатка и бита — экипировка какого спорта?', a: 'бейсбол', w: ['крикет','софтбол','лакрос'] }
+  { q: 'Перчатка и бита — экипировка какого спорта?', a: 'бейсбол', w: ['крикет','софтбол','лакрос'] },
+  { q: 'Сколько игроков в волейбольной команде на площадке?', a: '6', w: ['5','7','8'] },
+  { q: 'Какой удар в боксе самый короткий и быстрый?', a: 'джеб', w: ['хук','апперкот','свинг'] }
 ];
 
 var GAME_INFO = {
   reaction: 'Жди зелёного поля и жми как можно быстрее. Три попытки — считается среднее время.',
   stroop: 'Слово написано цветом — жми кнопку именно этого цвета чернил, а не само слово.',
   taps: 'Тапай по кругу как можно чаще за 10 секунд.',
-  aim: 'Тапай по появляющимся целям. Всего 15 целей, промахи учитываются.',
+  aim: 'Тапай по появляющимся целям. Выбери 10, 15 или 25 целей в лобби.',
   whack: 'Жми по кротам (+1), не трогай бомбы (−2). 20 секунд, клетка одна за раз.',
-  math: 'Решай примеры и выбирай верный ответ. Ошибка — минус очко.',
+  math: 'Решай примеры и выбирай верный ответ. Ошибка — минус очко. Операция выбирается в лобби.',
   order: 'Нажимай числа от 1 до 9 по порядку в перемешанной сетке.',
-  memory: 'Открывай по две карточки и находи одинаковые. Меньше ходов — лучше.',
-  simon: 'Запоминай и повторяй последовательность мигающих плиток с цифрами 1–4.',
+  memory: 'Открывай по две карточки и находи пары. Выбери 6, 8 или 12 пар в лобби.',
+  simon: 'Запоминай и повторяй последовательность мигающих плиток с цифрами 1–4. Скорость задаётся в лобби.',
   anagram: 'Собери слово из перемешанных букв за 30 секунд.',
   guess: 'Угадай число от 1 до 100 по подсказкам «больше/меньше». Восемь попыток.',
   ttt: 'Ты — крестик (×). Собери три в ряд раньше ИИ.',
   merge: 'Свайпай по полю, чтобы складывать одинаковые плитки. Цель — плитка 2048.',
-  snake: 'Собирай еду и не врезайся в стены и в себя. Свайп, стрелки или кнопки снизу.',
-  mines: 'Открывай безопасные клетки; цифра — сколько мин рядом. Режим флага — пометить мину.',
-  p15: 'Тапай по плитке рядом с пустой клеткой, чтобы двигать её. Собери числа по порядку.',
+  snake: 'Собирай еду и не врезайся в стены и в себя. Скорость настраивается в лобби.',
+  mines: 'Открывай безопасные клетки; цифра — сколько мин рядом. Размер поля выбирается в лобби.',
+  p15: 'Тапай по плитке рядом с пустой клеткой, чтобы собрать числа по порядку. Размер выбирается в лобби.',
   mastermind: 'Угадай код из 4 цветов за 8 попыток. ● — цвет и место, ○ — цвет есть, не там.',
   breakout: 'Двигай платформу пальцем и разбей все блоки мячом.',
-  flappy: 'Тапай, чтобы птичка махала крыльями, и пролётай между трубами.',
+  flappy: 'Тапай, чтобы птичка махала крыльями, и пролетай между трубами. Зазор выбирается в лобби.',
   pong: 'Двигай левую ракетку пальцем. Матч до 5 очков.',
   stop: 'Останови секундомер ровно на 3.00 секунды. Идеал ±0.05 — два очка, рядом — одно.',
   odd: 'В каждом наборе три элемента похожи, а один лишний. Тапни лишний.',
@@ -6505,81 +6397,57 @@ var GAME_INFO = {
   hang: 'Угадывай буквы слова. Шесть ошибок — конец.',
   chimp: 'Запомни, где лежат числа, потом нажми их по порядку уже без подсказок.',
   dodge: 'Веди точку пальцем и уклоняйся от падающих блоков. Три жизни.',
-  lights: 'Тап по клетке гасит её и соседей. Цель — всё тёмное. Ходы считаются.',
+  lights: 'Тап по клетке гасит её и соседей. Цель — всё тёмное. Размер сетки выбирается в лобби.',
   fizz: 'Делится на 3 — Fizz, на 5 — Buzz, на оба — FizzBuzz, иначе само число.',
-  echo: 'Набирай показываемые слова на скорость. 25 секунд.',
-  fall: 'Лови лаймовые квадраты, избегай красных. Пять промахов — конец.',
-  tower: 'Переложи башню целиком на правый колышек. Большой диск нельзя класть на маленький.',
-  sudoku: 'Заполни сетку цифрами без повторов в строках, столбцах и блоках.',
+  tower: 'Переложи башню целиком на правый колышек. Количество дисков выбирается в лобби.',
+  sudoku: 'Заполни сетку без повторов в строках, столбцах и блоках. Размер 4×4, 6×6 или 9×9.',
   reversi: 'Ставь диски так, чтобы окружить диски соперника и перевернуть их в свои.',
-  gomoku: 'Собери 5 своих подряд по вертикали, горизонтали или диагонали.',
+  gomoku: 'Собери 5 своих подряд по вертикали, горизонтали или диагонали. Уровень ИИ — в лобби.',
   connect: 'Бросай диски в колонки и собери 4 в ряд раньше ИИ.',
   mancala: 'Сей семена по кругу против часовой стрелки. Последний в магазин даёт ещё ход.',
   nim: 'Забирай фишки из одной кучки. Кто забрал последнюю — выиграл.',
   battleship: 'Расставь флот, стреляй по полю соперника и потопи все его корабли первым.',
   checkers: 'Ходи по диагонали, прыгай через фигуры соперника. Дойдя до края, шашка становится дамкой (K).',
   peg: 'Прыгай шашкой через соседнюю в пустую клетку. Меньше шашек останется — лучше.',
-  tetris: 'Складывай фигуры в полные линии. Опускай, вращай и двигай — кнопками или стрелками.',
+  tetris: 'Складывай фигуры в полные линии. Начальный уровень выбирается в лобби.',
   asteroids: 'Веди корабль пальцем, тап — выстрел. Не дай камням тебя сбить.',
   invaders: 'Двигай пушку пальцем, тапай для выстрела и не дай пришельцам спуститься.',
   frogger: 'Перепрыгни дорогу до финиша, уворачиваясь от машин. Свайп, стрелки или кнопки.',
   pacman: 'Съешь все точки и убегай от призраков.',
   wsearch: 'Тапни первую и последнюю буквы слова в сетке букв.',
-  nonogram: 'Закрашивай клетки по подсказкам слева и сверху. Тап: пусто → заливка → крестик.',
+  nonogram: 'Закрашивай клетки по подсказкам слева и сверху. Размер 5×5 или 8×8 выбирается в лобби.',
   bulls: 'Угадай 4-значный код: бык — цифра на месте, корова — цифра есть, но не там.',
-  wordle: 'Угадай слово из 5 букв за 6 попыток. Цвета подскажут буквы.',
-  sokoban: 'Толкай ящики на точки, сам не застревай в углах. Свайп, стрелки или кнопки.',
+  wordle: 'Угадай слово из 5 букв за 6 попыток. Цвета подскажут, какие буквы на месте.',
+  sokoban: 'Толкай ящики на точки, не застревай в углах. 8 уровней с отменой хода.',
+  quiz: '10 вопросов по выбранной теме или вперемешку. Три ошибки — конец раунда.',
   blackjack: 'Набери 21 или ближе. «Ещё» — взять карту, «Хватит» — остановиться.',
-  war: 'Карты сравниваются автоматически, старшая забирает обе. Тузы — старшие.',
   higher: 'Угадывай, будет ли следующая карта выше, ниже или равна текущей.',
   pokerdice: 'Бросай пять костей, удерживай нужные и собери лучшую комбинацию за 3 броска.',
-  queens: 'Расставь 8 ферзей так, чтобы никто никого не бил.',
+  queens: 'Расставь 8 ферзей на доске так, чтобы ни один не бил другого.',
   dots: 'Ставь стороны между точками. Замкнул квадрат — он твой, и ход ещё раз.',
   mahjong: 'Убирай пары свободных плиток. Свободна та, у которой слева или справа пусто.',
-  sudoku9: 'Классическое судоку 9×9: цифры 1–9 без повторов в строках, столбцах и блоках.',
-  nonogram10: 'Нонограмма 10×10 по подсказкам слева и сверху.',
   runner: 'Тапай, чтобы прыгать через блоки. Скорость растёт.',
   golf: 'Тап — зафиксировать направление, ещё тап — сила удара. Загони мяч в лунку.',
   basket: 'Держи палец — сила растёт. Отпусти — бросок в кольцо.',
   penalty: 'Тапни в угол ворот. Вратарь прыгает в случайную сторону.',
   bowling: 'Жми «Бросок» как можно ближе к центру дорожки.',
   darts: 'Прицел гуляет — тапни точно по мишени. Девять дротиков.',
-  ladder: 'Меняй ровно одну букву за шаг и дойди от слова к целевому.',
-  crossword: 'Заполни сетку 3×3 буквами так, чтобы строки и столбцы были словами.',
-  melody: 'Слушай ритм и выбирай жанр: марш, вальс, румба или танго.',
+  ladder: 'Меняй ровно одну букву за шаг и дойди до целевого слова через допустимые слова.',
+  crossword: 'Заполни сетку 3×3 по подсказкам так, чтобы строки и столбцы были словами.',
   compare: 'Жми большую из двух цифр. 20 секунд, числа сближаются.',
   reactsound: 'Три попытки: жми сразу после звукового сигнала.',
-  maze: 'Доведи точку до выхода из лабиринта. Свайп, стрелки или кнопки снизу.',
-  geese: 'Кидай кубик и иди вперёд. Гуси дают ещё ход, змеи увозят назад, кто первый на финише.',
-  chain: 'Каждое следующее слово начинается с буквы, которой закончилось предыдущее.',
+  reactcolor: 'Один из четырёх квадратов вспыхнет цветом — жми именно по нему.',
+  maze: 'Доведи точку до выхода из случайного лабиринта. Размер поля выбирается в лобби.',
+  geese: 'Кидай кубик и иди вперёд. Клетки-гуси дают ещё ход, змеи увозят назад.',
   oddshape: 'В сетке фигур одна отличается по форме или цвету — найди её.',
   rhythm: 'Тапни в момент, когда сжимающееся кольцо совпадёт с неподвижной мишенью.',
-  remember: 'Запомни список слов, потом набери те, что помнишь.',
-  sudoku4: 'Мини-судоку 4×4: цифры 1–4 без повторов.',
-  reactcolor: 'Один из четырёх квадратов вспыхнет цветом — жми именно по нему.',
-  maze: 'Доведи точку до выхода из лабиринта. Свайп, стрелки или кнопки.',
-  geese: 'Кидай кубик и иди вперёд. Клетки-гуси дают ещё ход, змеи увозят назад.',
-  chain: 'Каждое следующее слово начинается с буквы, которой закончилось предыдущее.',
-  oddshape: 'В сетке фигур одна отличается от остальных — найди её.',
-  rhythm: 'Тапни ровно в момент, когда кольцо сойдётся с мишенью.',
-  remember: 'Запомни список слов, потом набери их по памяти.'
-};
-var INFO_ALIAS = {
-  'tower3': 'tower', 'tower5': 'tower', 'tower6': 'tower', 'tower7': 'tower',
-  'mines8': 'mines', 'mines10': 'mines', 'mines12': 'mines',
-  'p15-3': 'p15', 'p15-5': 'p15',
-  'lights4': 'lights', 'lights5': 'lights',
-  'math-add': 'math', 'math-sub': 'math', 'math-mul': 'math', 'math-div': 'math',
-  'memory12': 'memory', 'memory18': 'memory', 'memory6': 'memory',
-  'snake-slow': 'snake', 'snake-fast': 'snake', 'tetris-lvl3': 'tetris', 'tetris-lvl6': 'tetris', 'flappy-narrow': 'flappy', 'gomoku-easy': 'gomoku',
-  'tetris-lvl3': 'tetris', 'tetris-lvl6': 'tetris',
-  'flappy-narrow': 'flappy', 'gomoku-easy': 'gomoku'
+  remember: 'Запомни список слов, потом набери те, что помнишь.'
 };
 
 function showGameInfo(gid) {
   var def = GAMES[gid];
   if (!def) return;
-  var text = GAME_INFO[gid] || GAME_INFO[INFO_ALIAS[gid]] || 'Открой игру и нажми «Начать».';
+  var text = GAME_INFO[gid] || 'Открой игру и нажми «Начать».';
   var t = $('#infoTitle'), x = $('#infoText'), sc = $('#infoScrim');
   if (!sc) return;
   if (t) t.textContent = def.title;
@@ -6600,26 +6468,49 @@ function closeInfo() {
 
 
 /* --- maze --- */
+var MAZE_SIZE = 9;
 function startMaze() {
-  var MAP = [
-    '#########',
-    '#S......#',
-    '#.#####.#',
-    '#.#...#.#',
-    '#.#.#.#.#',
-    '#...#..E#',
-    '#########'
-  ];
-  var H = MAP.length, W = MAP[0].length, bag = timerBag(), px = 1, py = 1, begun = 0, ended = false;
+  var N = MAZE_SIZE, MAP = [], bag = timerBag(), px = 1, py = 1, begun = 0, ended = false;
   gameCleanup = function () { bag.clear(); document.removeEventListener('keydown', onKey); };
-  function lobby() { gameLobby('route', 'Лабиринт', 'Доведи точку до выхода. Свайп по полю, стрелки или кнопки.', 'Начать', begin); }
+  function generate(size) {
+    var grid = [];
+    for (var y = 0; y < size; y++) {
+      var row = [];
+      for (var x = 0; x < size; x++) row.push('#');
+      grid.push(row);
+    }
+    function carve(cx, cy) {
+      grid[cy][cx] = '.';
+      var dirs = shuffleArr([[0, -2], [2, 0], [0, 2], [-2, 0]]);
+      for (var i = 0; i < dirs.length; i++) {
+        var nx = cx + dirs[i][0], ny = cy + dirs[i][1];
+        if (nx > 0 && ny > 0 && nx < size - 1 && ny < size - 1 && grid[ny][nx] === '#') {
+          grid[cy + dirs[i][1] / 2][cx + dirs[i][0] / 2] = '.';
+          carve(nx, ny);
+        }
+      }
+    }
+    carve(1, 1);
+    grid[1][1] = 'S';
+    grid[size - 2][size - 2] = 'E';
+    return grid;
+  }
+  function lobby() {
+    gameLobby('route', 'Лабиринт', 'Доведи точку до выхода. Свайп по полю, стрелки или кнопки.', 'Начать', begin, {
+      modes: [{ id: 9, label: '9×9' }, { id: 11, label: '11×11' }, { id: 13, label: '13×13' }],
+      current: N,
+      onMode: function (m) { MAZE_SIZE = N = m; }
+    });
+  }
   function begin() {
     bag.clear(); ended = false; begun = Date.now();
-    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (MAP[y][x] === 'S') { px = x; py = y; }
+    N = MAZE_SIZE;
+    MAP = generate(N);
+    px = 1; py = 1;
     gameBody.innerHTML =
       '<div class="word-play">' +
-        '<div class="mini-top"><span>Лабиринт</span><span id="mzTime">0.0 с</span></div>' +
-        '<div class="board-grid" id="mzGrid" style="grid-template-columns:repeat(' + W + ',1fr)"></div>' +
+        '<div class="mini-top"><span>Лабиринт ' + N + '×' + N + '</span><span id="mzTime">0.0 с</span></div>' +
+        '<div class="board-grid" id="mzGrid" style="grid-template-columns:repeat(' + N + ',1fr);gap:1px"></div>' +
         '<div class="ctl-row">' +
           '<button class="snake-btn" data-dir="left" aria-label="Влево">' + ICONS.chevLeft + '</button>' +
           '<button class="snake-btn" data-dir="up" aria-label="Вверх">' + ICONS.chevUp + '</button>' +
@@ -6643,6 +6534,7 @@ function startMaze() {
         else move(dy > 0 ? 'down' : 'up');
       });
     }
+    document.removeEventListener('keydown', onKey);
     document.addEventListener('keydown', onKey);
     render();
     bag.every(function () {
@@ -6661,7 +6553,7 @@ function startMaze() {
     var nx = px, ny = py;
     if (d === 'up') ny--; else if (d === 'down') ny++;
     else if (d === 'left') nx--; else nx++;
-    if (nx < 0 || ny < 0 || nx >= W || ny >= H || MAP[ny][nx] === '#') return;
+    if (nx < 0 || ny < 0 || nx >= N || ny >= N || MAP[ny][nx] === '#') return;
     px = nx; py = ny; haptic(4);
     if (MAP[py][px] === 'E') { ended = true; bag.clear(); document.removeEventListener('keydown', onKey); return finish(); }
     render();
@@ -6669,7 +6561,7 @@ function startMaze() {
   function render() {
     var g = $('#mzGrid'); if (!g) return;
     var html = '';
-    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
       var ch = MAP[y][x];
       var inner = '';
       if (ch === '#') inner = '';
@@ -6684,8 +6576,8 @@ function startMaze() {
     var rank = ms < 15000 ? 'быстро' : ms < 40000 ? 'прошёл' : 'добрался';
     gameFinish({
       icon: 'route', score: (ms / 1000).toFixed(1), unit: 'с', rank: rank,
-      stats: 'Выход найден',
-      share: 'Лабиринт: вышел за ' + (ms / 1000).toFixed(1) + ' с — ' + rank,
+      stats: 'Лабиринт ' + N + '×' + N + ' пройден',
+      share: 'Лабиринт ' + N + '×' + N + ': вышел за ' + (ms / 1000).toFixed(1) + ' с — ' + rank,
       again: begin
     });
   }
@@ -6767,62 +6659,7 @@ function startGeese() {
   lobby();
 }
 
-/* --- word chain --- */
-function startChain() {
-  var bag = timerBag(), left = 60000, chain = [], used = {}, ended = false;
-  var DICT = ['яблоко','окно','облако','океан','нож','жар','рак','лук','куб','бак','кипарис','слон','нос','носорог','год','дом','мост','танк','арбуз','зонт','торт','танец','цена','арена','аист','ток','кот','сок','трактор','река','арка','акт','топор','рот','токарь','рыба','ананас','сон','носорог','голос','сосна','ананас'];
-  gameCleanup = bag.clear;
-  function lobby() { gameLobby('spell', 'Цепочка слов', 'Каждое следующее слово начинается с буквы, которой закончилось предыдущее.', 'Начать', begin); }
-  function begin() {
-    bag.clear(); ended = false; left = 60000;
-    var start = DICT[rnd(DICT.length)];
-    chain = [start]; used = {}; used[start] = true;
-    render('первое слово: ' + start);
-    bag.every(function () {
-      left -= 100;
-      var t = $('#chTime'); if (t) t.textContent = Math.max(0, left / 1000).toFixed(1) + ' с';
-      if (left <= 0) { ended = true; bag.clear(); finish(); }
-    }, 100);
-  }
-  function render(msg) {
-    var need = chain[chain.length - 1].slice(-1).toUpperCase();
-    gameBody.innerHTML =
-      '<div class="word-play">' +
-        '<div class="mini-top"><span>Счёт: <b>' + (chain.length - 1) + '</b></span><span id="chTime">60.0 с</span></div>' +
-        '<div class="word-scramble" style="font-size:var(--text-lg);letter-spacing:2px">' + chain.join(' → ') + '</div>' +
-        '<div class="word-hint">следующее слово с буквы «' + need + '»</div>' +
-        '<div class="g-form"><input class="g-input" id="chInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="слово"><button class="g-btn" id="chOk">Ок</button></div>' +
-        '<div class="guess-hint" id="chHint">' + (msg || '') + '</div>' +
-      '</div>';
-    $('#chOk').onclick = submit;
-    var inp = $('#chInput');
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
-    inp.focus();
-  }
-  function submit() {
-    if (ended) return;
-    var inp = $('#chInput'); if (!inp) return;
-    var v = inp.value.trim().toLowerCase();
-    var last = chain[chain.length - 1];
-    if (!v || v[0] !== last[last.length - 1]) { haptic(15); render('не с той буквы'); return; }
-    if (used[v]) { haptic(15); render('уже было'); return; }
-    if (DICT.indexOf(v) < 0) { haptic(15); render('нет такого слова в словарике'); return; }
-    chain.push(v); used[v] = true;
-    blip(); haptic(6);
-    render('отлично, дальше');
-  }
-  function finish() {
-    var n = chain.length - 1;
-    var rank = n >= 12 ? 'цепочка мастер' : n >= 7 ? 'словесная цепь' : 'разминка';
-    gameFinish({
-      icon: 'spell', score: n, unit: 'слов', rank: rank,
-      stats: 'Цепочка: ' + chain.join(' → '),
-      share: 'Цепочка слов: ' + n + ' слов подряд — ' + rank,
-      again: begin
-    });
-  }
-  lobby();
-}
+
 
 /* --- odd shape --- */
 function startOddShape() {
@@ -7018,17 +6855,25 @@ var QUIZ_BODY = [
   { q: 'Сколько зубов у взрослого?', a: '32', w: ['28','30','36'] },
   { q: 'Нормальная температура тела?', a: '36.6', w: ['36.0','37.2','38.0'] },
   { q: 'Что переносит кислород в крови?', a: 'эритроциты', w: ['тромбоциты','лейкоциты','плазма'] },
-  { q: 'Какой орган очищает кровь?', a: 'почки', w: ['печень','селезёнка','лёгкие'] }
+  { q: 'Какой орган очищает кровь?', a: 'почки', w: ['печень','селезёнка','лёгкие'] },
+  { q: 'Сколько пар рёбер у человека?', a: '12', w: ['10','14','8'] },
+  { q: 'Какая мышца самая сильная по удельной силе?', a: 'жевательная', w: ['бицепс','икроножная','плечевая'] },
+  { q: 'Где находится самый маленький сустав и косточки?', a: 'в ухе', w: ['в кисти','в стопе','в носу'] },
+  { q: 'Какой витамин вырабатывается кожей на солнце?', a: 'D', w: ['C','B12','A'] }
 ];
 var QUIZ_SPACE = [
   { q: 'Ближайшая к Солнцу планета?', a: 'Меркурий', w: ['Венера','Марс','Земля'] },
   { q: 'Красная планета — это…', a: 'Марс', w: ['Венера','Юпитер','Сатурн'] },
   { q: 'Спутник Земли?', a: 'Луна', w: ['Фобос','Европа','Титан'] },
   { q: 'Самая большая планета?', a: 'Юпитер', w: ['Сатурн','Нептун','Уран'] },
-  { q: 'Планета с кольцами — самая известная?', a: 'Сатурн', w: ['Юпитер','Марс','Венера'] },
+  { q: 'Планета с самыми заметными кольцами?', a: 'Сатурн', w: ['Юпитер','Марс','Венера'] },
   { q: 'Расстояние от Земли до Солнца примерно?', a: '150 млн км', w: ['15 млн км','1.5 млрд км','15 млрд км'] },
-  { q: 'Звезда по имени нашего Солнца — тип?', a: 'жёлтый карлик', w: ['гигант','белый карлик','нейтронная'] },
-  { q: 'Сколько планет в Солнечной системе?', a: '8', w: ['7','9','10'] }
+  { q: 'Спектральный тип нашего Солнца?', a: 'жёлтый карлик', w: ['гигант','белый карлик','нейтронная'] },
+  { q: 'Сколько планет в Солнечной системе?', a: '8', w: ['7','9','10'] },
+  { q: 'Самая горячая планета Солнечной системы?', a: 'Венера', w: ['Меркурий','Марс','Юпитер'] },
+  { q: 'Ближайшая к Земле галактика-соседка?', a: 'Андромеды', w: ['Треугольника','Сомбреро','Водоворот'] },
+  { q: 'Как называется крупнейший вулкан на Марсе?', a: 'Олимп', w: ['Этна','Везувий','Фудзи'] },
+  { q: 'Первый искусственный спутник Земли запущен в…', a: '1957', w: ['1961','1953','1969'] }
 ];
 var QUIZ_CINEMA = [
   { q: '«Титаник» снял режиссёр…', a: 'Кэмерон', w: ['Спилберг','Нолан','Тарантино'] },
@@ -7038,7 +6883,11 @@ var QUIZ_CINEMA = [
   { q: '«Криминальное чтиво» снял…', a: 'Тарантино', w: ['Нолан','Спилберг','Скорсезе'] },
   { q: 'Форреста Гампа сыграл актёр…', a: 'Том Хэнкс', w: ['Брэд Питт','Лео ДиКаприо','Джонни Депп'] },
   { q: 'Жанр «Матрицы» прежде всего…', a: 'фантастика', w: ['драма','комедия','вестерн'] },
-  { q: 'Мультфильм «Простоквашино» — это…', a: 'советский мультсериал', w: ['американский фильм','японское аниме','спектакль'] }
+  { q: 'Мультфильм «Простоквашино» — это…', a: 'советский мультсериал', w: ['американский фильм','японское аниме','спектакль'] },
+  { q: '«Интерстеллар» снял режиссёр…', a: 'Нолан', w: ['Финчер','Скотт','Кэмерон'] },
+  { q: 'Кто снял фильм «Унесённые призраками»?', a: 'Миядзаки', w: ['Синкай','Отомо','Такахата'] },
+  { q: 'Кто сыграл Нео в «Матрице»?', a: 'Киану Ривз', w: ['Брэд Питт','Том Круз','Уилл Смит'] },
+  { q: 'Какой режиссёр снял «Парк юрского периода»?', a: 'Спилберг', w: ['Лукас','Земикис','Кэмерон'] }
 ];
 var QUIZ_MUSIC = [
   { q: 'Сколько струн у классической гитары?', a: '6', w: ['4','5','7'] },
@@ -7048,36 +6897,9 @@ var QUIZ_MUSIC = [
   { q: '«Времена года» написал…', a: 'Вивальди', w: ['Гендель','Бах','Глюк'] },
   { q: 'Самый маленький инструмент смычковой группы?', a: 'скрипка', w: ['альт','виолончель','контрабас'] },
   { q: 'Сколько нот в октаве (без повтора верхней)?', a: '7', w: ['5','6','8'] },
-  { q: 'Темп «аллегро» — это…', a: 'быстро', w: ['медленно','умеренно','очень тихо'] }
+  { q: 'Темп «аллегро» — это…', a: 'быстро', w: ['медленно','умеренно','очень тихо'] },
+  { q: 'Сколько струн у скрипки?', a: '4', w: ['3','5','6'] },
+  { q: 'Кто написал балет «Лебединое озеро»?', a: 'Чайковский', w: ['Прокофьев','Стравинский','Рахманинов'] },
+  { q: 'Обозначение тихого звучания в нотах?', a: 'piano (p)', w: ['forte (f)','staccato','legato'] },
+  { q: 'Как называется высокий женский голос?', a: 'сопрано', w: ['альт','баритон','тенор'] }
 ];
-
-function showQualityRow() {
-  var row = $('#qualityRow');
-  if (!row) return;
-  var btns = $('#qualityBtns');
-  if (btns && !btns.children.length) {
-    btns.innerHTML = [1,2,3,4,5].map(function (n) {
-      return '<button class="quality-btn" data-q="' + n + '">' + n + '</button>';
-    }).join('');
-    $$('.quality-btn', btns).forEach(function (b) {
-      b.addEventListener('click', function () {
-        var k = todayStr();
-        var rec = historyMap[k] || { s: 0, m: 0 };
-        rec.q = rec.q || [];
-        rec.q.push(parseInt(b.dataset.q, 10));
-        historyMap[k] = rec;
-        MonoStore.setJSON(HISTK, historyMap);
-        renderStats();
-        hideQualityRow();
-        toast('Оценка сохранена');
-        haptic(6);
-      });
-    });
-  }
-  row.hidden = false;
-}
-function hideQualityRow() {
-  var row = $('#qualityRow');
-  if (row) row.hidden = true;
-}
-

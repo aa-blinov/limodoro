@@ -29,7 +29,22 @@ jobs:
       - name: Install
         run: yarn install --frozen-lockfile
 
-      - name: Test the core
+      - name: Verify version consistency
+        run: |
+          M_VER="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)"
+          H_VER="$(sed -n 's/.*<span class="ver">Limodoro \([^<]*\)<\/span>.*/\1/p' assets/index.html)"
+          P_VER="$(node -p "require('./package.json').version")"
+          echo "manifest=$M_VER html=$H_VER package=$P_VER"
+          test "$M_VER" = "$H_VER"
+          case "$P_VER" in
+            "$M_VER"|"$M_VER".*) ;;
+            *) echo "package.json version $P_VER does not match $M_VER"; exit 1 ;;
+          esac
+
+      - name: Check JS syntax
+        run: node --check assets/core.js && node --check assets/app.js && node --check assets/games.js && node --check assets/boot.js
+
+      - name: Test the core, globals and controller
         run: yarn test
 
       - name: Smoke-test the games
@@ -47,7 +62,6 @@ jobs:
           [ -x "$SDKMGR" ] || SDKMGR="$(command -v sdkmanager)"
           yes | "$SDKMGR" --licenses >/dev/null || true
           "$SDKMGR" --install "platforms;android-34" "build-tools;34.0.0"
-
 
       - name: Build the APK
         run: |

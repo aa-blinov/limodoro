@@ -10,46 +10,48 @@ from the parts that touch one.
 
 ```
 assets/core.js   pure logic, no DOM, exported for Node tests
-assets/app.js    controller: timer, settings, themes, audio, stats
-assets/games.js  game registry and 114 games
-assets/boot.js   initialisation, loaded last
-assets/index.html markup and the script tags in order
-assets/styles.css design tokens and styles
-src/cloud/timer/neo/MainActivity.java  WebView container and JS bridge
-src/cloud/timer/neo/TimerService.java  foreground countdown and alarm
+assets/app.js    controller: timer, settings, themes, audio, stats, backup, lazy loader
+assets/games.js  game registry and 72 games (lazy-loaded on Games tab)
+assets/boot.js   initialisation, loaded last on startup
+assets/index.html markup and eager script tags in order
+assets/styles.css design tokens and styles (including landscape layout)
+src/cloud/timer/neo/MainActivity.java  WebView container, file chooser, audio, JS bridge
+src/cloud/timer/neo/TimerService.java  foreground countdown, AlarmManager, chronometer, alarm
 ```
 
 | Module | What it is responsible for |
 | --- | --- |
-| `core.js` | Formatting, plurals, clamping, phase transitions, date keys, haptic patterns, the storage wrapper. |
-| `app.js` | Timer state, settings, themes, sounds, statistics, and the glue to the native bridge. |
-| `games.js` | `GAME_DEFS`, filters, the grid, and every game implementation. |
-| `boot.js` | Calls the initialisers after all parts are defined. |
-| `MainActivity` | Hosts the WebView and exposes `NativeBridge`. |
-| `TimerService` | Keeps the countdown alive with the screen off and fires the alarm. |
+| `core.js` | Formatting, plurals, clamping, phase transitions, date keys, haptic patterns, ring tick bounds, sound allowlist, history merging, restore outcome, backup validation, Wordle/Queens pure helpers, storage wrapper. |
+| `app.js` | Timer state, settings, themes, audio/ambience, statistics, session rating, backup export/import, lazy game loader, and native bridge glue. |
+| `games.js` | `GAME_DEFS` (72 distinct games), search, filters, recents, lobby mode selectors, grid, and every game implementation. |
+| `boot.js` | Calls initialisers after eager modules are defined. |
+| `MainActivity` | Hosts the WebView, tracks foreground state, persists theme bars, handles file chooser and atomic sound import, unifies `USAGE_ALARM` audio, and exposes `NativeBridge`. |
+| `TimerService` | Keeps the countdown accurate with the screen off using `elapsedRealtime()`, `AlarmManager`, a native Notification chronometer (API 24+), `START_STICKY` recovery, live config updates, and timed alarm playback with a stop action. |
 
 ## The data flow
 
 ```
 user input -> app.js -> core.js (pure decisions)
                      -> localStorage (through MonoStore)
-                     -> NativeBridge -> TimerService (countdown)
-TimerService alarm -> NativeBridge flag -> app.js consumes it once
+                     -> NativeBridge -> TimerService (elapsedRealtime + AlarmManager)
+TimerService alarm -> checks MainActivity.appInForeground
+                   -> if backgrounded: short timed WakeLock + alarm notification + native_alarm flag
+app.js resumes / completes -> NativeBridge.consumeNativeAlarm() clears flag and stops service
 ```
 
 The JavaScript tick is paused while the document is hidden; the native service
-is the source of truth during that time and leaves a flag that the page
-consumes on return, so the alarm never fires twice.
+is the source of truth during that time, skips duplicate notifications while
+the activity is in the foreground, and leaves a committed flag consumed on
+return so the alarm never fires twice.
 
 ## Decisions worth knowing about
 
-### Classic scripts, not ES modules
+### Classic scripts, lazy games
 
-The four JavaScript files are classic scripts in a fixed order. ES modules would
-require `type="module"`, which older Android WebViews handle unevenly, and a
-bundler would hide the file boundaries that make this codebase readable. The
-cost is that load order is a contract: `core.js`, `app.js`, `games.js`,
-`boot.js`, exactly as the script tags say.
+The four JavaScript files are classic scripts sharing global scope. `core.js`,
+`app.js`, and `boot.js` load eagerly in fixed order, while `games.js` loads
+lazily on the first visit to the Games tab to keep cold startup fast without
+introducing ES modules or a bundler.
 
 ### A pure core in a browser script
 
@@ -65,22 +67,23 @@ malformed counter is worse than a timer that starts from defaults.
 
 ### Games are isolated
 
-All game code lives in `games.js`. The timer controller knows only
-`openGame`/`closeGame`; opening a game pauses a running timer, which keeps the
-main screen and the break screen from competing for attention.
+All game code lives in `games.js`, while timer statistics and session rating
+(`showQualityRow` / `hideQualityRow`) stay in `app.js`. Opening a game pauses a
+running timer, keeping the main screen and the break screen from competing for
+attention.
 
 ### The build has no Gradle
 
-`scripts/build.sh` runs aapt, javac, d8, zipalign and apksigner in sequence.
-This keeps the repository light and the build transparent, at the cost of doing
-by hand what a Gradle plugin would do automatically.
+`scripts/build.sh` runs aapt, javac, d8, zipalign and apksigner in sequence,
+auto-discovering tools from `$ANDROID_HOME/build-tools/*`. Signing requires
+`KS_PASS` with no hardcoded default password.
 
 ## Boundaries
 
 - `core.js` may not touch the DOM, timers, storage directly, or the network.
 - `app.js` may call `core.js` and `NativeBridge`; it may not define games.
 - `games.js` may call the controller for haptics, toasts and results; it may not
-  change timer semantics.
-- Native code may not contain product logic; it runs the countdown and returns
-  events.
+  change timer semantics or own timer statistics UI.
+- Native code may not contain product logic; it runs the countdown, audio and
+  file pickers and returns events.
 - No module may make a network request. The product is offline by design.

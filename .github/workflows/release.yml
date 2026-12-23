@@ -18,10 +18,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Check the tag matches the manifest
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '18'
+          cache: yarn
+
+      - name: Check the tag and versions match
         run: |
           TAG="${GITHUB_REF_NAME#v}"
           NAME="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)"
+          HTML_VER="$(sed -n 's/.*<span class="ver">Limodoro \([^<]*\)<\/span>.*/\1/p' assets/index.html)"
+          PKG_VER="$(node -p "require('./package.json').version")"
           case "$TAG" in
             "$NAME"|"$NAME".*) ;;
             *)
@@ -29,6 +36,20 @@ jobs:
               exit 1
               ;;
           esac
+          test "$NAME" = "$HTML_VER"
+          case "$PKG_VER" in
+            "$NAME"|"$NAME".*) ;;
+            *) echo "package.json version $PKG_VER does not match $NAME"; exit 1 ;;
+          esac
+
+      - name: Install
+        run: yarn install --frozen-lockfile
+
+      - name: Test the core, globals and controller
+        run: yarn test
+
+      - name: Smoke-test the games
+        run: yarn test:games
 
       - uses: actions/setup-java@v6
         with:
@@ -42,7 +63,6 @@ jobs:
           [ -x "$SDKMGR" ] || SDKMGR="$(command -v sdkmanager)"
           yes | "$SDKMGR" --licenses >/dev/null || true
           "$SDKMGR" --install "platforms;android-34" "build-tools;34.0.0"
-
 
       - name: Build the signed APK
         env:

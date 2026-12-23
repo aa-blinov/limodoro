@@ -3,8 +3,11 @@
 restoreState();
 buildSoundList();
 buildFlavorRow();
-buildGameGrid();
-initGameFilters();
+if (typeof buildGameGrid === 'function' && typeof initGameFilters === 'function') {
+  initGameFilters();
+  buildGameGrid();
+  gamesInitialized = true;
+}
 initOnboarding();
 var nt = $('#navTimer'), ng = $('#navGames');
 if (nt) nt.addEventListener('click', function () { setTab('timer'); });
