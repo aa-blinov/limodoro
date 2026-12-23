@@ -54,10 +54,11 @@ zero unless they export their history.
 ## Capabilities and Constraints
 
 Capabilities: configurable focus, short and long breaks; long-break interval;
-auto-start; six built-in sounds plus imported audio; adjustable haptics; light,
-dark and system themes with six accent palettes; daily goal and history; a
-quality rating; and 114 games across logic, reaction, memory, arcade and board
-categories.
+auto-start; six built-in sounds plus atomic imported audio; adjustable haptics;
+light, dark and system themes with six accent palettes; landscape and
+split-screen support; daily goal and history; quality rating; JSON export and
+validated backup import; and 72 distinct games across reaction, logic, word and
+arcade categories with search, recents, and in-lobby mode selectors.
 
 Constraints, stated plainly:
 
@@ -81,11 +82,13 @@ documents. Motion is quick and functional, never the point.
 ## Evidence on Hand
 
 Real: the Android source, the four JavaScript modules, the test suite
-(`tests/core.test.js`, 40 assertions), the jsdom smoke test that opens all 114
-games, and a signed APK built by `scripts/build.sh`.
+(`tests/core.test.js`, 114 assertions; `tests/globals.test.js`, 300
+declarations plus version/password checks; `tests/app.test.js`, 53 assertions),
+the jsdom game test (`tests/smoke-games.js`) that opens and starts all 72 games
+and checks gameplay invariants, and APKs built by `scripts/build.sh`.
 
 Not available: user counts, retention, testimonials, screenshots from a
-physical device, or any measurement made outside a desktop jsdom environment.
+physical device, or any measurement made outside a desktop/headless browser.
 
 ## Product Principles
 
