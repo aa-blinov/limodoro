@@ -42,7 +42,7 @@ jobs:
           esac
 
       - name: Check JS syntax
-        run: node --check assets/core.js && node --check assets/app.js && node --check assets/games.js && node --check assets/boot.js
+        run: for f in assets/*.js; do node --check "$f" || exit 1; done
 
       - name: Test the core, globals and controller
         run: yarn test

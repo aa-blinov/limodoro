@@ -9,6 +9,58 @@ Keep a Changelog format.
 
 - Nothing yet.
 
+## 6.21.0 — 2026-12-25
+
+### Added
+
+- 100 new offline mini-games across five lazy-loaded thematic packs (80 to 180
+  total, 540 stars): `pack-arcade.js` (20 Canvas arcade/physics games),
+  `pack-puzzle.js` (20 solver-verified logic and paper puzzles),
+  `pack-board.js` (20 classic board and strategy games with verified mate-in-1
+  chess puzzles), `pack-cards.js` (20 card, solitaire, dice, and casino games),
+  and `pack-brain.js` (20 word, trivia, music, perception, and brain games),
+  with live filter chip counts, expanded `VIRAL_IDS`, and `registerGame()`.
+- Unified Limodoro emblem across the Android launcher icon (`res/mipmap-*`
+  legacy full-bleed icons plus API 26+ adaptive icon in
+  `res/mipmap-anydpi-v26/ic_launcher.xml` and `ic_launcher_foreground.png`),
+  in-app topbar `.brand-mark` (`assets/logo.png`), favicon, and onboarding
+  step 0.
+
+### Changed
+
+- Replaced the 550 ms `document.startViewTransition()` clip-path reveal and
+  `body` color/background transitions with an instant single-frame theme switch
+  using `html.theme-switching`, eliminating WebView stalls and dropped rapid
+  taps while caching `lastAppliedTheme` and `lastAppliedFlavor` to skip
+  redundant `NativeBridge.setTheme` calls on flavor-only updates.
+- Added CSS containment (`contain: layout style`, `content-visibility: auto`,
+  `contain-intrinsic-size: auto 116px`) and transform-only transitions on
+  `.game-tile` for fast theme switching and scrolling across all 180 tiles.
+- Cached hot timer/theme DOM refs in `els`, memoized `stroke-dashoffset` and
+  ring-thumb transforms, and aligned timer ticks from 100 ms to 250 ms to match
+  the `.ring-prog` transition.
+- Allocated the fullscreen `#fx` confetti canvas lazily only while particles
+  are active, keeping it hidden and unallocated at rest.
+- Updated `FLAVORS` to store high-contrast dark and light swatch colors so
+  accent dots remain visible on light surfaces, and updated inline `<head>`
+  startup script to set `colorScheme` and `<meta name="theme-color">` before
+  first paint.
+- Updated onboarding step 2 copy to reflect 180 offline mini-games.
+
+### Fixed
+
+- Fixed `#testHaptic` mutating `settings.haptics` for 900 ms (closing settings
+  during that window persisted `haptics: true`) by adding an optional `force`
+  parameter to `buzz(name, force)`.
+- Guarded `openDialog()` close timeout with `!sc.classList.contains('show')` so
+  a stale timer cannot hide a newly reopened dialog.
+- Added `pointerId` tracking and `{ passive: false }` `pointermove` handling to
+  `sheetDrag`.
+- Fixed landscape `.main` grid to define 4 rows with `.timer` spanning `1 / 5`
+  and `.dock` placed in row 4.
+- Replaced fixed inline width on `#ambSeg` with responsive CSS constraints for
+  narrow 360 px viewports.
+
 ## 6.20.0 — 2026-12-23
 
 ### Fixed

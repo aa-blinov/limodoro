@@ -360,6 +360,59 @@ async function run() {
     env.dom.window.close();
   }
 
+  // 10. Instant theme switching, light flavor dots, non-mutating #testHaptic, lazy #fx, unified logo
+  {
+    const env = makeEnv({ seedStorage: { 'pomo.v2.onboarded': '1' } });
+    const { win, doc, bridgeCalls } = env;
+
+    // #fx starts hidden and unallocated while idle
+    check(doc.getElementById('fx').hidden === true, '#fx canvas stays hidden on initial load');
+
+    // Brand mark uses unified logo.png and onboarding step 0 renders .ob-logo
+    const markImg = doc.querySelector('.brand-mark img[src="logo.png"]');
+    check(!!markImg, 'topbar brand-mark renders logo.png');
+    win.openOnboarding();
+    check(!!doc.querySelector('#obArt img.ob-logo[src="logo.png"]'), 'onboarding step 0 renders .ob-logo');
+    win.closeOnboarding();
+
+    // Rapid dark <-> light toggles never drop clicks
+    const themeBtn = doc.getElementById('themeBtn');
+    const startTheme = doc.documentElement.dataset.theme;
+    bridgeCalls.length = 0;
+    themeBtn.click();
+    themeBtn.click();
+    themeBtn.click();
+    themeBtn.click();
+    check(doc.documentElement.dataset.theme === startTheme, '4 rapid theme toggles do not drop clicks');
+    check(bridgeCalls.filter((c) => c.fn === 'setTheme').length === 4, 'NativeBridge.setTheme called once per actual theme change');
+
+    // Switch to light and verify flavor dot colors adapt for high contrast on light surface
+    themeBtn.click();
+    const expectedAfterClick = startTheme === 'dark' ? 'light' : 'dark';
+    check(doc.documentElement.dataset.theme === expectedAfterClick, 'switched to opposite theme');
+    const uwDot = doc.querySelector('#flavorRow .flavor-dot[data-flavor="ultra-white"]');
+    check(!!uwDot, 'ultra-white flavor dot exists');
+    if (expectedAfterClick === 'light') {
+      check(/rgb\(93,\s*98,\s*107\)|#5d626b/i.test(uwDot.style.background), 'ultra-white dot uses dark slate #5d626b on light theme: ' + uwDot.style.background);
+    }
+
+    // Flavor switch updates dataset.flavor without redundantly calling NativeBridge.setTheme
+    bridgeCalls.length = 0;
+    const mangoDot = doc.querySelector('#flavorRow .flavor-dot[data-flavor="mango"]');
+    mangoDot.click();
+    check(doc.documentElement.dataset.flavor === 'mango', 'flavor click updated dataset.flavor');
+    check(bridgeCalls.filter((c) => c.fn === 'setTheme').length === 0, 'flavor click does not redundantly call NativeBridge.setTheme');
+
+    // #testHaptic triggers vibration even when settings.haptics === false without mutating settings
+    win.settings.haptics = false;
+    bridgeCalls.length = 0;
+    doc.getElementById('testHaptic').click();
+    check(bridgeCalls.some((c) => c.fn === 'buzzPower' || c.fn === 'buzz'), '#testHaptic triggers buzz even when haptics disabled');
+    check(win.settings.haptics === false, '#testHaptic does NOT mutate settings.haptics');
+
+    env.dom.window.close();
+  }
+
   console.log('APP CONTROLLER TESTS PASSED (' + passed + ' assertions)');
 }
 

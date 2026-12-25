@@ -1,7 +1,7 @@
 # Limodoro
 
 A pomodoro timer for Android in the style of the [blinov.monster](https://blinov.monster)
-blog: dark ground, lime accent, JetBrains Mono and Literata, and 80 small games
+blog: dark ground, lime accent, JetBrains Mono and Literata, and 180 small games
 for the breaks. It runs offline, with no account and no network requests.
 
 ## Install
@@ -35,10 +35,13 @@ through `ANDROID_HOME` or the default locations and writes the result to
   progress and scoreboards).
 - **Theming**: light, dark and system modes, six accent palettes, and
   landscape/split-screen support.
-- **Games** on their own tab: 80 distinct offline games including 8 viral hits
-  (Block Blast, Suika, Water Sort, Connections, Flow, Zip, Stack, Solitaire),
-  search, recent shortcuts, in-lobby mode selectors, 1-3 star mastery, per-game
-  Top-5 scoreboards, and a global scoreboard modal, loaded lazily on first visit.
+- **Games** on their own tab: 180 distinct offline games across arcade, logic,
+  board, card, word, and reaction categories (including Block Blast, Suika,
+  Water Sort, Connections, Flow, Zip, Stack, Solitaire, Doodle Jump, Bubble
+  Shooter, Pinball, Match-3, Rush Hour, Lines 98, Spider, Durak, and Spelling
+  Bee), search, recent shortcuts, in-lobby mode selectors, 1-3 star mastery,
+  per-game Top-5 scoreboards, and a global scoreboard modal, loaded lazily on
+  first visit.
 
 ## Screenshots
 
@@ -59,14 +62,14 @@ boot step; the layers and their boundaries are described in
 ```sh
 yarn install
 yarn test              # core logic, global-scope/version check, controller tests
-yarn test:games        # opens, starts and verifies all 80 games in jsdom
+yarn test:games        # opens, starts and verifies all 180 games in jsdom
 yarn build             # builds the APK
 ```
 
 Layout: `assets/core.js` (pure functions, no DOM), `assets/app.js` (timer,
-settings, themes, audio, statistics), `assets/games.js` (80 games, lazy-loaded),
-`assets/boot.js` (startup), `src/cloud/timer/neo/` (the WebView and the
-foreground service), `tests/`.
+settings, themes, audio, statistics), `assets/games.js` + `assets/pack-*.js`
+(180 games across 5 lazy-loaded packs), `assets/boot.js` (startup),
+`src/cloud/timer/neo/` (the WebView and the foreground service), `tests/`.
 
 Signing: the key is not in the repository. Put it in `keys/keystore.jks` to sign
 a build, or set `SKIP_SIGN=1` to get an unsigned APK.

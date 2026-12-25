@@ -5,14 +5,25 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 const dir = require('path').join(__dirname, '..', 'assets') + '/';
 let html = fs.readFileSync(dir + 'index.html', 'utf8');
 const css = fs.readFileSync(dir + 'styles.css', 'utf8');
-const files = { core: 'core.js', app: 'app.js', games: 'games.js', boot: 'boot.js' };
+const files = {
+  core: 'core.js',
+  app: 'app.js',
+  games: 'games.js',
+  pArcade: 'pack-arcade.js',
+  pPuzzle: 'pack-puzzle.js',
+  pBoard: 'pack-board.js',
+  pCards: 'pack-cards.js',
+  pBrain: 'pack-brain.js',
+  boot: 'boot.js'
+};
 const src = {};
 for (const k in files) src[k] = fs.readFileSync(dir + files[k], 'utf8');
+const allGameSrc = [src.games, src.pArcade, src.pPuzzle, src.pBoard, src.pCards, src.pBrain].join('\n');
 
 html = html.replace('<link rel="stylesheet" href="styles.css">', () => '<style>' + css + '</style>');
 html = html.replace('<script src="core.js"></script>', () => '<script>' + src.core + '</script>');
 html = html.replace('<script src="app.js"></script>', () => '<script>' + src.app + '</script>');
-html = html.replace('<script src="boot.js"></script>', () => '<script>' + src.games + '\n' + src.boot + '</script>');
+html = html.replace('<script src="boot.js"></script>', () => '<script>' + allGameSrc + '\n' + src.boot + '</script>');
 
 const errs = [];
 const vc = new VirtualConsole();
@@ -33,8 +44,27 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
   await wait(250);
+  const defs = w.GAME_DEFS || [];
   const ids = Object.keys(w.GAMES || {});
-  if (ids.length !== 80) errs.push('expected 80 games, found ' + ids.length);
+  if (ids.length !== 180) errs.push('expected 180 games, found ' + ids.length);
+  if (defs.length !== ids.length) errs.push('GAME_DEFS length ' + defs.length + ' != GAMES keys ' + ids.length);
+
+  // Verify unique titles, valid icons, valid tags
+  const validTags = new Set(['аркады', 'логика', 'настолки', 'карты', 'слова', 'реакция']);
+  const seenTitles = new Set();
+  for (const def of defs) {
+    if (seenTitles.has(def.title)) errs.push('duplicate game title: ' + def.title);
+    seenTitles.add(def.title);
+    if (!w.ICONS || !w.ICONS[def.icon]) errs.push('missing icon "' + def.icon + '" for game ' + def.id);
+    if (!validTags.has(def.tag)) errs.push('invalid tag "' + def.tag + '" for game ' + def.id);
+  }
+
+  // Zero direct localStorage and zero emoji in any pack file
+  const emojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{2604}\u{2614}\u{2615}\u{26C4}-\u{26C8}\u{26CE}-\u{26CF}\u{26F0}-\u{26FA}\u{26FD}\u{2702}\u{2705}\u{2708}-\u{270D}\u{2728}\u{274C}\u{274E}\u{2753}-\u{2755}\u{2757}\u{2795}-\u{2797}\u{27B0}\u{27BF}]/u;
+  for (const pk of ['pArcade', 'pPuzzle', 'pBoard', 'pCards', 'pBrain']) {
+    if (/localStorage/.test(src[pk])) errs.push(files[pk] + ' accesses localStorage directly');
+    if (emojiRe.test(src[pk])) errs.push(files[pk] + ' contains emoji');
+  }
 
   // Verify every game has GAME_INFO + GAME_SCORE_META, opens lobby, starts cleanly, and closes cleanly
   let opened = 0, started = 0;
@@ -47,20 +77,20 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         errs.push('missing GAME_SCORE_META for: ' + id);
       }
       w.openGame(id);
-      await wait(10);
+      await wait(8);
       const body = d.getElementById('gameBody');
       if (!body || !body.innerHTML.trim()) errs.push('empty lobby: ' + id);
       const startBtn = d.getElementById('gStart') || d.querySelector('#gameBody .g-btn');
       if (startBtn) {
         startBtn.click();
-        await wait(24);
+        await wait(16);
         if (!body.innerHTML.trim()) errs.push('empty gameplay body after start: ' + id);
         started++;
       } else {
         errs.push('missing start button in lobby: ' + id);
       }
       w.closeGame();
-      await wait(4);
+      await wait(3);
       opened++;
     } catch (e) {
       errs.push('game ' + id + ': ' + e.message);
@@ -74,8 +104,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const infoBtns = d.querySelectorAll('.game-tile .gt-info');
   if (infoBtns.length !== ids.length) errs.push('expected ' + ids.length + ' .gt-info buttons, got ' + infoBtns.length);
 
-  // Targeted invariant: zero raw rAF game loops outside startLoop / CSS class reveal
-  const rawRafs = [...src.games.matchAll(/requestAnimationFrame\(/g)].length;
+  // Targeted invariant: zero raw rAF game loops outside startLoop / CSS class reveal across games.js + all 5 packs
+  const rawRafs = [...allGameSrc.matchAll(/requestAnimationFrame\(/g)].length;
   if (rawRafs > 4) errs.push('unexpected raw requestAnimationFrame count: ' + rawRafs);
 
   // Targeted invariant: Wordle — >= 300 strictly 5-letter unique words
@@ -116,7 +146,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     w.closeGame();
     // Tile must display best score and stars
     const gpSumText = d.getElementById('gpSummary').textContent;
-    if (!gpSumText.includes('1 / 80')) errs.push('gpSummary did not update: ' + gpSumText);
+    if (!gpSumText.includes('1 / 180')) errs.push('gpSummary did not update: ' + gpSumText);
   } catch (e) { errs.push('scoreboard invariant: ' + e.message); }
 
   // Targeted invariant: Queens — 1 queen has 0 bad cells; valid 8-queens triggers win
@@ -280,6 +310,30 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       await wait(10);
       if (!d.querySelector('#gameBody .vstick .vstick-knob')) errs.push(sid + ' missing virtual thumbstick');
       if (d.querySelector('#gameBody .ctl-row .snake-btn')) errs.push(sid + ' still has legacy .ctl-row arrow buttons');
+      w.closeGame();
+      await wait(5);
+    }
+    // Targeted playable checks across the 5 new packs (100 new games)
+    const packChecks = [
+      'doodle', 'bubble', 'pinball',
+      'kakuro', 'pipes', 'rushhour', 'match3',
+      'chessmini', 'hex', 'lines98',
+      'spider', 'durak', 'farkle', 'setcards',
+      'spellingbee', 'boggle', 'melodyecho', 'circledraw', 'countdown'
+    ];
+    for (const pid of packChecks) {
+      w.openGame(pid);
+      const sb = d.getElementById('gStart');
+      if (!sb) { errs.push('pack check missing #gStart: ' + pid); w.closeGame(); continue; }
+      sb.click();
+      await wait(15);
+      const body = d.getElementById('gameBody');
+      if (!body || !body.innerHTML.trim()) errs.push('pack check empty body: ' + pid);
+      if (pid === 'doodle' || pid === 'bubble' || pid === 'pinball' || pid === 'circledraw') {
+        if (!d.getElementById('gCanvas') && !body.textContent.includes('Нужен экран')) errs.push(pid + ' missing #gCanvas');
+      }
+      if (pid === 'spellingbee' && !d.querySelector('#gameBody .pk-hive-btn')) errs.push('spellingbee missing .pk-hive-btn');
+      if (pid === 'melodyecho' && d.querySelectorAll('#gameBody .pk-piano button').length !== 7) errs.push('melodyecho piano keys != 7');
       w.closeGame();
       await wait(5);
     }

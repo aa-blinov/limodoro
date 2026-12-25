@@ -17,7 +17,8 @@ var sbFilterTab = 'played';
 
 var VIRAL_IDS = [
   'blockblast', 'suika', 'watersort', 'connections', 'flow', 'zip', 'stack', 'solitaire',
-  'merge', 'tetris', 'wordle', 'sudoku', 'mines'
+  'doodle', 'bubble', 'pinball', 'match3', 'rushhour', 'lines98', 'spider', 'durak',
+  'spellingbee', 'merge', 'tetris', 'wordle', 'sudoku', 'mines'
 ];
 
 var GAME_DEFS = [
@@ -106,21 +107,22 @@ var GAMES = {};
 GAME_DEFS.forEach(function (d) { GAMES[d.id] = d; });
 
 var GAME_TAGS = {
-  blockblast: 'логика', watersort: 'логика', flow: 'логика', zip: 'логика', solitaire: 'логика',
+  blockblast: 'логика', watersort: 'логика', flow: 'логика', zip: 'логика',
   connections: 'слова', suika: 'аркады', stack: 'аркады',
+  solitaire: 'карты', blackjack: 'карты', higher: 'карты', pokerdice: 'карты',
+  ttt: 'настолки', reversi: 'настолки', gomoku: 'настолки', connect: 'настолки',
+  mancala: 'настолки', nim: 'настолки', battleship: 'настолки', checkers: 'настолки',
+  peg: 'настолки', dots: 'настолки', mahjong: 'настолки', geese: 'настолки',
   reaction: 'реакция', taps: 'реакция', aim: 'реакция', whack: 'реакция',
   order: 'реакция', pairs: 'реакция', chimp: 'реакция', stop: 'реакция',
   compare: 'реакция', reactsound: 'реакция', reactcolor: 'реакция',
-  oddshape: 'реакция', rhythm: 'реакция', higher: 'реакция',
+  oddshape: 'реакция', rhythm: 'реакция',
   stroop: 'логика', math: 'логика', memory: 'логика', simon: 'логика',
-  ttt: 'логика', merge: 'логика', mines: 'логика', p15: 'логика',
+  merge: 'логика', mines: 'логика', p15: 'логика',
   mastermind: 'логика', odd: 'логика', seq: 'логика', lights: 'логика',
-  fizz: 'логика', tower: 'логика', sudoku: 'логика', reversi: 'логика',
-  gomoku: 'логика', connect: 'логика', mancala: 'логика', nim: 'логика',
-  battleship: 'логика', checkers: 'логика', peg: 'логика', nonogram: 'логика',
-  bulls: 'логика', sokoban: 'логика', quiz: 'логика', blackjack: 'логика',
-  pokerdice: 'логика', queens: 'логика', dots: 'логика', mahjong: 'логика',
-  maze: 'логика', geese: 'логика', remember: 'логика',
+  fizz: 'логика', tower: 'логика', sudoku: 'логика', nonogram: 'логика',
+  bulls: 'логика', sokoban: 'логика', quiz: 'логика', queens: 'логика',
+  maze: 'логика', remember: 'логика',
   wsearch: 'слова', wordle: 'слова', anagram: 'слова', guess: 'слова',
   hang: 'слова', ladder: 'слова', crossword: 'слова',
   snake: 'аркады', breakout: 'аркады', flappy: 'аркады', pong: 'аркады',
@@ -295,6 +297,16 @@ var GAME_INFO = {
   rhythm: 'Попадай по 4 дорожкам в ритм с оценками PERFECT / GOOD / MISS и синтезом нот.',
   remember: 'Запомни набор слов и отметь их среди лишних после паузы.'
 };
+
+function registerGame(d) {
+  if (!d || !d.id || GAMES[d.id]) return;
+  var entry = { id: d.id, title: d.title, icon: d.icon || 'grid', enter: d.enter, tag: d.tag || 'логика' };
+  GAME_DEFS.push(entry);
+  GAMES[d.id] = entry;
+  GAME_TAGS[d.id] = entry.tag;
+  GAME_SCORE_META[d.id] = d.meta;
+  GAME_INFO[d.id] = d.info;
+}
 
 function loadGameProgress() {
   var raw = MonoStore.getJSON(GAME_PROGRESS_KEY);
@@ -556,6 +568,11 @@ function buildGameGrid() {
   refreshGamesProgressUI();
   renderHitsStrip();
   renderRecentGames();
+  $$('#gameFilters .filter-chip').forEach(function (b) {
+    var f = b.dataset.filter;
+    var cnt = f === 'все' ? GAME_DEFS.length : GAME_DEFS.filter(function (d) { return d.tag === f; }).length;
+    b.textContent = f + ' (' + cnt + ')';
+  });
   var map = loadGameProgress();
   var q = gameSearchQuery.trim().toLowerCase();
   var list = GAME_DEFS.filter(function (d) {

@@ -57,11 +57,11 @@ Capabilities: configurable focus, short and long breaks; long-break interval;
 auto-start; six built-in sounds plus atomic imported audio; adjustable haptics;
 light, dark and system themes with six accent palettes; landscape and
 split-screen support; daily goal and history; quality rating; JSON export and
-validated backup import (including game progress); and 80 distinct offline
-games (including 8 viral hits: Block Blast, Suika, Water Sort, Connections, Flow,
-Zip, Stack, Solitaire) across reaction, logic, word and arcade categories with
-search, recents, in-lobby mode selectors, 1-3 star mastery, Top-5 personal
-scoreboards, and a global scoreboard modal.
+validated backup import (including game progress); and 180 distinct offline
+games across arcade, logic, board, card, word and reaction categories (the
+original 80 games plus 5 lazy-loaded packs of 20 games each) with search,
+recents, in-lobby mode selectors, 1-3 star mastery, Top-5 personal scoreboards,
+and a global scoreboard modal.
 
 Constraints, stated plainly:
 
@@ -85,12 +85,12 @@ documents. Motion is quick and functional, never the point.
 
 ## Evidence on Hand
 
-Real: the Android source, the four JavaScript modules, the test suite
-(`tests/core.test.js`, 190 assertions; `tests/globals.test.js`, 349
-declarations plus version/password checks; `tests/app.test.js`, 56 assertions),
-the jsdom game test (`tests/smoke-games.js`) that opens and starts all 80 games
-and checks gameplay and progress invariants, headless Chromium verification of
-all 80 games at 412x915, and APKs built by `scripts/build.sh`.
+Real: the Android source, the eager JavaScript modules and lazy-loaded game
+packs, the test suite (`tests/core.test.js`, `tests/globals.test.js`,
+`tests/app.test.js`), the jsdom game test (`tests/smoke-games.js`) that opens
+and starts all 180 games and checks gameplay and progress invariants, headless
+Chromium verification of all 180 games at 412x915, and APKs built by
+`scripts/build.sh`.
 
 Not available: user counts, retention, testimonials, screenshots from a
 physical device, or any measurement made outside a desktop/headless browser.

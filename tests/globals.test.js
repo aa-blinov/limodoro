@@ -21,7 +21,7 @@ const WINDOW_NAMES = [
   'outerWidth', 'outerHeight', 'devicePixelRatio', 'screenX', 'screenY'
 ];
 
-const files = ['app.js', 'games.js', 'boot.js'];
+const files = ['app.js', 'games.js', 'pack-arcade.js', 'pack-puzzle.js', 'pack-board.js', 'pack-cards.js', 'pack-brain.js', 'boot.js'];
 let checked = 0;
 
 function checkIdent(name, file, lineNo) {

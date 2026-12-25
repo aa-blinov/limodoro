@@ -1,8 +1,8 @@
 {
   "name": "limodoro",
-  "version": "6.20.0",
+  "version": "6.21.0",
   "private": true,
-  "description": "Pomodoro timer for Android in the blinov.monster style, with 80 break games.",
+  "description": "Pomodoro timer for Android in the blinov.monster style, with 180 break games.",
   "engines": {
     "node": ">=18"
   },
